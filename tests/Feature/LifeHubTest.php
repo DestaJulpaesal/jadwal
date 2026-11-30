@@ -384,6 +384,11 @@ class LifeHubTest extends TestCase
         ])->assertUnprocessable();
         $this->post(route('user.obligations.pay', $obligation), [
             'due_on' => '2026-11-15',
+            'paid_on' => '1999-12-31',
+            'amount_paid' => '250.000',
+        ])->assertSessionHasErrors('paid_on');
+        $this->post(route('user.obligations.pay', $obligation), [
+            'due_on' => '2026-11-15',
             'paid_on' => '2026-11-15',
             'amount_paid' => '250.000',
             'wallet_id' => $wallet->id,
@@ -395,6 +400,35 @@ class LifeHubTest extends TestCase
 
         $this->delete(route('user.obligations.payments.cancel', [$obligation, $payment]))->assertRedirect();
         $this->assertDatabaseMissing('obligation_payments', ['id' => $payment->id]);
+    }
+
+    public function test_loan_and_repayment_dates_do_not_precede_the_supported_range(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-11 03:00:00', 'UTC'));
+        $user = User::factory()->create();
+        $wallet = $user->wallets()->create(['name' => 'Bank', 'type' => WalletType::Bank]);
+
+        $this->actingAs($user)->post(route('user.loans.store'), [
+            'direction' => 'lent',
+            'counterparty' => 'Budi',
+            'amount' => '100.000',
+            'loan_date' => '1999-12-31',
+            'wallet_id' => $wallet->id,
+        ])->assertSessionHasErrors('loan_date');
+        $this->assertDatabaseCount('loans', 0);
+
+        $loan = $user->loans()->create([
+            'direction' => 'lent',
+            'counterparty' => 'Budi',
+            'amount' => 100_000,
+            'loan_date' => '2026-11-01',
+        ]);
+        $this->post(route('user.loans.repay', $loan), [
+            'amount' => '10.000',
+            'paid_on' => '1999-12-31',
+            'wallet_id' => $wallet->id,
+        ])->assertSessionHasErrors('paid_on');
+        $this->assertDatabaseCount('loan_repayments', 0);
     }
 
     public function test_obligation_edits_preserve_locked_schedule_after_a_payment(): void

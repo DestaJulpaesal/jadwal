@@ -45,7 +45,9 @@ class GoalDirectionTest extends TestCase
             ->assertOk()
             ->assertSee('Menurunkan')
             ->assertSee('Riwayat progres')
-            ->assertSee('Batalkan progres');
+            ->assertSee('Batalkan progres')
+            ->assertSee('class="surface-card p-5"', false)
+            ->assertDontSee('concept-card-yellow');
         $this->post(route('user.goals.updates.store', $goal), [
             'amount' => -6,
             'recorded_on' => '2026-11-01',

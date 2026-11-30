@@ -170,6 +170,29 @@ class TaskRecurrenceTest extends TestCase
         $this->assertSame('2026-03-08 10:30:00', $next->ends_at->timezone('America/New_York')->format('Y-m-d H:i:s'));
     }
 
+    public function test_uncompleting_a_task_clears_completion_timestamp(): void
+    {
+        $this->travelTo(Carbon::parse('2026-11-02 12:00:00', 'UTC'));
+        $user = User::factory()->create();
+        $completed = TaskStatus::create(['name' => 'Selesai', 'is_completed' => true]);
+        $task = $user->tasks()->create([
+            'title' => 'Buka kembali tugas',
+            'task_status_id' => $completed->id,
+            'completed_at' => '2026-11-02 10:00:00',
+        ]);
+        $pending = TaskStatus::create(['name' => 'Belum selesai', 'is_completed' => false]);
+
+        $this->actingAs($user)
+            ->put(route('user.tasks.update', $task), [
+                'title' => $task->title,
+                'task_status_id' => $pending->id,
+                'recurrence' => 'none',
+            ])
+            ->assertRedirect(route('user.tasks.index'));
+
+        $this->assertNull($task->fresh()->completed_at);
+    }
+
     public function test_weekly_recurrence_requires_at_least_one_valid_day(): void
     {
         $user = User::factory()->create();

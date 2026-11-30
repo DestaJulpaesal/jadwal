@@ -138,4 +138,23 @@ class UserStreakTest extends TestCase
             'completed_at' => '2026-11-09 16:00:00',
         ]);
     }
+
+    public function test_streak_uses_the_users_local_midnight_boundary(): void
+    {
+        $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+        $completed = TaskStatus::create(['name' => 'Selesai']);
+        $user->tasks()->create([
+            'title' => 'Sebelum tengah malam lokal',
+            'task_status_id' => $completed->id,
+            'completed_at' => '2026-11-09 16:59:59',
+        ]);
+
+        $summary = app(\App\Services\ActivityStreak::class)->summary($user, '2026-11-09');
+        $this->assertTrue($summary['activeToday']);
+        $this->assertSame(1, $summary['currentStreak']);
+
+        $nextDay = app(\App\Services\ActivityStreak::class)->summary($user, '2026-11-10');
+        $this->assertFalse($nextDay['activeToday']);
+        $this->assertSame(1, $nextDay['currentStreak']);
+    }
 }

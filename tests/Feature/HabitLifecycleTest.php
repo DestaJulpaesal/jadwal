@@ -43,6 +43,8 @@ class HabitLifecycleTest extends TestCase
             ->assertOk()
             ->assertViewHas('habits', fn ($habits) => $habits->pluck('id')->all() === [$active->id])
             ->assertSee(route('user.habits.check-in', $active), false)
+            ->assertSee('Aksi lainnya untuk Kebiasaan aktif')
+            ->assertSee('Aksi kebiasaan: Kebiasaan aktif')
             ->assertDontSee(route('user.habits.check-in', $upcoming), false);
 
         foreach ([
