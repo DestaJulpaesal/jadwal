@@ -2,7 +2,7 @@
 
 ## Status
 
-Fase 7 has a nonce-based CSP with three reversible modes. `.env.example` starts new environments in `CSP_MODE=report`, so violations can be observed without blocking resources. The `config/security.php` fallback remains `off` when the variable is omitted, which is the immediate rollback mode. No claim is made that every route is violation-free or ready for enforcement.
+Fase 7 has a nonce-based CSP with three reversible modes. `.env.example` starts new environments in `CSP_MODE=report`, so violations can be observed without blocking resources. The `config/security.php` fallback is `report` when the variable is omitted. Use explicit `CSP_MODE=off` for immediate rollback. No claim is made that every route is violation-free or ready for enforcement.
 
 | Mode | Response header | Use |
 |---|---|---|

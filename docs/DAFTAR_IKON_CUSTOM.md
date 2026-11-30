@@ -12,7 +12,8 @@ Set ikon buatan khusus untuk project ini. Bukan dari library pihak ketiga, jadi 
 
 Sprite dan komponen Blade sudah tersedia di root project:
 
-- `public/icons/sprite.svg` berisi semua ikon khusus.
+- `public/icons/sprite.svg` berisi ikon legacy khusus; komponen `<x-icon>` masih diperlukan untuk ikon yang belum punya padanan Konsep B.
+- `<x-concept-icon>` memakai sprite inline `components/concept-b-sprite.blade.php` dan menjadi standar untuk ikon dengan padanan Konsep B.
 - `resources/views/components/icon.blade.php` menyediakan `<x-icon>`.
 - `/styleguide` menampilkan pratinjau set ikon di lingkungan lokal.
 

@@ -4,7 +4,7 @@ Fondasi visual ini dibuat untuk aplikasi sehari-hari yang digunakan terutama lew
 
 ## Arah visual
 
-Ramah, tenang, terpercaya, dan mudah dibaca. Permukaan terang berada di atas latar lembut; hijau menandai tindakan utama, sementara aksen pastel membedakan kartu fitur tanpa menggantikan warna status. Hindari gradien dekoratif, bayangan tebal, dan ornamen yang tidak membantu pekerjaan.
+Ramah, tenang, terpercaya, dan mudah dibaca. Gunakan permukaan netral di atas latar lembut; hijau menandai tindakan utama dan progres, sementara warna semantik menandai status. Hindari gradien dekoratif, bayangan tebal, dan ornamen yang tidak membantu pekerjaan.
 
 ## Token desain
 
@@ -22,9 +22,8 @@ Token didefinisikan di `tailwind.config.js` dan `resources/css/tokens.css`.
 | Peringatan | `#85520b` |
 | Bahaya | `#a3312c` |
 | Informasi | `#245d81` |
-| Aksen pastel | kuning `#ffd23f`, hijau `#7ee8b4`, pink `#ff9ec4`, biru `#8fb1ff`, oranye `#ffa95c` |
 
-Warna semantik (`primary`, sukses, peringatan, bahaya, informasi) menyampaikan tindakan atau status. Aksen pastel dipakai sebagai latar/ornamen fitur dan kartu, bukan sebagai pengganti label status atau warna kontrol utama. Gunakan satu aksen pastel dengan permukaan netral per kartu; jangan menambah palet baru.
+Warna semantik (`primary`, sukses, peringatan, bahaya, informasi) menyampaikan tindakan atau status. Gunakan kartu standar berpermukaan netral dengan border lembut dan shadow tipis; aksen hijau hanya untuk aksi utama dan progres. Jangan memakai warna dekoratif pastel sebagai latar kartu atau menambah palet baru. Warna-soft semantik tetap boleh dipakai untuk ikon dan status.
 
 Pasangan teks dan permukaan yang dipakai komponen melampaui WCAG AA 4,5:1. Pada tema terang: ink/surface 15,04:1, muted/surface 6,52:1, muted/canvas 6,12:1, dan primary/surface 6,39:1; teks status di latar soft berada pada rentang 6,04–6,48:1. Pada tema gelap: ink/surface 11,70:1, muted/surface 7,80:1, primary/foreground tombol 8,91:1, dan teks status di latar soft berada pada rentang 6,58–7,81:1. Rasio dihitung dari token sRGB dengan rumus WCAG; ukur kembali pasangan baru dan jangan memakai warna sebagai satu-satunya penanda status.
 
@@ -34,7 +33,8 @@ Gunakan skala Tailwind yang tersedia untuk jarak (kelipatan 4 px), sudut 8 px un
 
 ## Komponen Blade
 
-- `<x-icon name="kalender" />`: gunakan ikon outline di `public/icons/sprite.svg`; stroke mengikuti `currentColor`, tanpa blok aksen warna di dalam glyph. Nama ikon harus berasal dari daftar pada `DAFTAR_IKON_CUSTOM.md`.
+- `<x-concept-icon name="home" />`: standar ikon Konsep B untuk navigasi dan fitur yang punya padanan. Sprite inline didefinisikan oleh `components/concept-b-sprite.blade.php`.
+- `<x-icon name="kalender" />`: sistem legacy yang masih dipakai untuk ikon tanpa padanan Konsep B, termasuk password toggle dan notifikasi; gunakan sprite `public/icons/sprite.svg`. Jangan menggambar padanan baru tanpa keputusan desain.
 - `<x-primary-button>` dan `.btn-primary`: satu aksi utama per bagian.
 - `<x-secondary-button>` dan `.btn-secondary`: aksi pendamping atau batal.
 - `<x-danger-button>` dan `.btn-danger`: tindakan yang menghapus atau berdampak besar.
@@ -106,7 +106,7 @@ Gunakan bahasa Indonesia sehari-hari, kalimat ringkas, dan kata kerja yang menje
 ## Menambah halaman atau fitur
 
 1. Pastikan route dan perilaku backend yang ada tidak diubah; gunakan layout `layouts.user`, `layouts.admin`, atau komponen `x-guest-layout`.
-2. Mulai halaman dengan `<x-page-header>` dan gunakan token dari Tailwind config/CSS, bukan nilai warna atau radius baru.
+2. Mulai halaman dengan `<x-page-header>`, gunakan `surface-card` untuk kartu, dan pakai token dari Tailwind config/CSS, bukan nilai warna atau radius baru.
 3. Gunakan kembali komponen Blade untuk tombol, kolom, status, pesan, keadaan kosong, dan konfirmasi.
 4. Pertahankan label terlihat, hubungan `aria-describedby`, `aria-invalid`, fokus keyboard, serta target sentuh minimal 44 px.
 5. Untuk form, pertahankan nama field dan error bag; tambahkan atribut HTML yang membantu validasi awal tanpa menggantikan validasi server.

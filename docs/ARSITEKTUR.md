@@ -4,11 +4,11 @@
 
 Dokumen ini dimulai sebagai audit **Fase 0**. Atas arahan pemilik project, implementasi diteruskan hingga Fase 9 tanpa jeda. Modul utama sudah dibangun; bagian "Validasi akhir" mencatat status hasil eksekusi terbaru dan pekerjaan yang belum dapat dibuktikan.
 
-## 1. Temuan audit
+## 1. Temuan audit historis (sebelum modul domain)
 
 Audit dilakukan pada project di root ini: `C:\jadwal\list`. Yang dibaca meliputi route, controller, model, policy, form request, middleware, migrasi, seeder, factory, seluruh kelas test, layout dan komponen Blade, ikon, token CSS/Tailwind, locale, konfigurasi, `README.md`, serta `docs/DESIGN_SYSTEM.md`.
 
-### Stack dan struktur yang ada
+### Kondisi saat audit (historis)
 
 - PHP `^8.3`, Laravel `^13`, Blade, Tailwind CSS 3, Alpine CSP, Vite 6, dan SQLite pada `.env.example`. `config/database.php` memakai fallback `sqlite` dan mendukung `transaction_mode=IMMEDIATE` untuk koneksi SQLite.
 - Bahasa aplikasi `id`, fallback `id`, zona waktu aplikasi `UTC`. Zona waktu pengguna disimpan pada `users.timezone` dan divalidasi saat profil diperbarui.
@@ -21,7 +21,7 @@ Audit dilakukan pada project di root ini: `C:\jadwal\list`. Yang dibaca meliputi
 - Jumlah test Unit dan Feature dapat berubah; gunakan hasil run terbaru sebagai acuan, bukan angka tetap dalam dokumen.
 - `.env.example` di root aplikasi menggunakan SQLite. Ada subfolder `list/` dengan beberapa berkas lama/duplikat, termasuk `.env.example` yang berbeda; acuan fase berikutnya adalah root aplikasi ini, bukan salinan parsial tersebut.
 
-### Skema lama yang harus tetap utuh
+### Skema saat audit (historis)
 
 - `users`: identitas, email, password, `role`, `is_active`, `timezone`, dan timestamps.
 - `categories`: milik pengguna, nama, warna.
@@ -30,7 +30,7 @@ Audit dilakukan pada project di root ini: `C:\jadwal\list`. Yang dibaca meliputi
 - Foreign key pemilik pada kategori dan tugas memakai cascade. Migrasi jadwal yang ada mengubah data `due_date` lama dari interpretasi waktu Jakarta ke UTC. Riwayat migrasi lama juga pernah menghapus tabel fitur tugas yang tidak dipakai; jangan membalik atau mengubah migrasi tersebut.
 - Route yang sudah ada dan harus dipertahankan: beranda, kalender, CRUD tugas dan tandai selesai, profil, autentikasi, serta manajemen akun admin. Teks, input `datetime-local`, warna inline kategori, dan ID `mobileNavigationMenu` dikunci oleh test yang ada.
 
-### Pola implementasi yang bisa dipakai ulang
+### Pola yang tercatat saat audit (historis)
 
 - Tampilan: `layouts.user`, `layouts.admin`, `layouts.guest`, dan `layouts.error`.
 - Komponen: `x-icon`, `x-field`, input/label/error, tombol primer/sekunder/bahaya, `x-alert`, `x-toast`, `x-modal`, `x-confirm-action`, `x-empty-state`, `x-page-header`, `x-status-badge`, `x-task-actions`, dan `x-skeleton`. `/styleguide` hanya tersedia di environment `local`.
@@ -105,7 +105,7 @@ Entitas baru dan cakupan datanya:
 
 `AgendaService` hanya membaca dan menyatukan data menjadi DTO; tidak menambah tabel agenda.
 
-## 3. Keputusan desain dan asumsi
+## 3. Keputusan desain awal (catatan historis)
 
 1. **Kompatibilitas:** semua migrasi fitur baru bersifat additive. Tabel/kolom lama, route dan nama route yang ada tetap dipertahankan. Kolom pengaturan pengguna baru memiliki default yang aman.
 2. **Pemilik dan otorisasi:** query modul selalu berangkat dari relasi pengguna yang login, referensi `*_id` divalidasi terhadap pemilik, route binding dibatasi pemilik, dan setiap model memiliki policy. Policy modul pengguna menolak admin secara eksplisit; middleware `active`/`verified` saja bukan pengganti otorisasi data.
@@ -123,7 +123,7 @@ Entitas baru dan cakupan datanya:
 14. **Navigasi bertahap:** item akhir yang diminta adalah Beranda, Tugas, Kebiasaan, Keuangan, dan Lainnya; Kalender, Target, Profil, Keluar berada di Lainnya. Tombol tambah membuka enam jenis pilihan. Karena route beberapa modul belum ada, tautan tersebut baru diaktifkan bersama modul yang benar-benar bisa digunakan; ID `mobileNavigationMenu` tetap.
 15. **UI:** semua layar baru memakai layout, komponen, ikon outline, dan token yang sudah ada. Tabel menjadi kartu di ponsel, target sentuh minimal 44 px, status tetap terbaca sebagai teks, dan pemeriksaan layar 360 px dilakukan saat modul UI dibangun. Tidak menambah dependency, library grafik, framework JS, atau ilustrasi.
 
-## 4. Ikon dan komponen yang direncanakan
+## 4. Rencana ikon dan komponen awal (historis)
 
 Ikon baru ditambahkan ke sprite 24×24 yang ada dan ke whitelist `x-icon`, dengan stroke, ujung, dan gaya outline yang sama. Ikon yang dibutuhkan:
 
@@ -142,7 +142,7 @@ Komponen Blade reusable baru:
 
 Komponen dan ikon baru dimasukkan ke `/styleguide` saat implementasi, dengan dokumentasi sistem desain yang konsisten dengan sprite aktual. Tidak ada ilustrasi baru karena `public/ilustrasi/` tidak tersedia.
 
-## 5. Rencana fase
+## 5. Rencana fase awal (historis; fase telah dilaksanakan)
 
 Urutan dan batas fase mengikuti brief. Atas arahan pemilik, fase-fase dikerjakan berkesinambungan sampai penutupan, bukan dihentikan untuk menunggu persetujuan di antara fase.
 
@@ -173,8 +173,8 @@ Untuk setiap fase, cakupan test mencakup isolasi antar pengguna, IDOR pada ID pa
 ## 7. Validasi akhir dan keputusan
 
 - Implementasi mencakup migrasi, model, factory, policy kepemilikan, form request, controller, view, agenda terpadu, email digest opt-in, ringkasan laporan, dan test untuk fitur baru.
-- Run lokal terbaru: `php artisan test` **294 lulus, 1.956 assertion**; Pint lulus; Larastan level 5 melaporkan 0 diagnosis.
-- Vite build, E2E Playwright (4 tes), receipt parser (16 tes), dan bundle check lulus: JS 38,51 KB gzip dan CSS 19,76 KB gzip, di bawah budget masing-masing 50/20 KB.
+- Hasil validasi lokal terbaru dan angka test dipelihara di [PROGRESS.md](./PROGRESS.md); angka dari checkpoint lama tidak digunakan sebagai status saat ini.
+- Vite build, E2E Playwright, receipt parser, dan bundle check telah dijalankan; hasil terukur dan status terkininya dicatat di [PROGRESS.md](./PROGRESS.md).
 - `npm audit` dan Composer audit locked bersih. Symfony diperbarui ke versi patch 7.4.24 untuk mengatasi advisori yang terdeteksi; Guzzle hanya menjadi dependensi transitif Laravel dan Web Push.
 - Backup JDBAK2 streaming lulus round-trip, tamper rejection, dan restore kompatibilitas JDBAK1. Pengukuran SQLite sintetis 64,1 MiB mencatat puncak 10 MiB pada create dan restore JDBAK2.
 - Data demo hanya di-seed pada environment `local`.

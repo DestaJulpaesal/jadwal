@@ -29,7 +29,7 @@ SESSION_DRIVER=database
 SESSION_SECURE_COOKIE=true
 SESSION_ENCRYPT=true
 CACHE_DRIVER=file
-QUEUE_CONNECTION=sync
+QUEUE_CONNECTION=database
 
 LOG_CHANNEL=daily
 LOG_LEVEL=warning
@@ -163,7 +163,7 @@ Jalankan setelah deployment pada server produksi; langkah-langkah ini belum dapa
 
 ## Memverifikasi migrasi FK kategori tugas
 
-Sebelum rilis yang mengubah skema SQLite, pastikan backup terenkripsi selesai dan dapat dibaca. Catat jumlah tugas sebelum migrasi, lalu bandingkan setelahnya; migration FK kategori tidak boleh mengurangi jumlah baris `tasks`.
+Sebelum rilis yang mengubah skema SQLite, pastikan backup terenkripsi selesai dan dapat dibaca. Catat jumlah tugas sebelum migrasi, lalu bandingkan setelahnya; migration FK kategori tidak boleh mengurangi jumlah baris `tasks`. Dua migration bernama `2026_11_17_000000_add_direction_to_goals_and_signed_goal_updates` dan `2026_11_17_000000_add_task_recurrence_fields` tidak di-rename; Laravel menjalankannya menurut urutan nama file.
 
 ```sh
 sqlite3 "$DB_DATABASE" "SELECT COUNT(*) FROM tasks;"
