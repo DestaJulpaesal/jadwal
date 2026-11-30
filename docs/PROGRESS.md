@@ -28,7 +28,7 @@ Dokumen ini menggantikan catatan harian/per-fase yang tidak kronologis. Catatan 
 
 ## Verifikasi akhir prompt perbaikan
 
-- PHPUnit: 300 tes lulus, 2.047 assertion.
+- PHPUnit: 302 tes lulus, 2.055 assertion.
 - Pint: lulus.
 - Larastan: lulus, 0 diagnosis.
 - Migrasi fresh + seeding: lulus.
