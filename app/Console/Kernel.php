@@ -13,6 +13,7 @@ class Kernel extends ConsoleKernel
     protected function schedule(Schedule $schedule): void
     {
         $schedule->command('app:send-daily-digest')->everyMinute()->withoutOverlapping();
+        $schedule->command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
         $schedule->command('app:backup-database')->dailyAt('02:30')->onOneServer()->withoutOverlapping();
         $schedule->command('app:backup-status')->dailyAt('03:30')->onOneServer()->withoutOverlapping();
         $schedule->command('app:prune-stale-data')->dailyAt('03:00')->withoutOverlapping();
