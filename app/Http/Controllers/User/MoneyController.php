@@ -2,24 +2,17 @@
 
 namespace App\Http\Controllers\User;
 
-use App\Enums\LoanDirection;
 use App\Enums\MoneyCategoryType;
 use App\Enums\TransactionType;
 use App\Enums\WalletType;
 use App\Http\Controllers\Controller;
 use App\Models\MoneyCategory;
-use App\Models\Obligation;
 use App\Models\Transaction;
 use App\Models\Wallet;
-use App\Services\BudgetProgress;
-use App\Services\LoanBalance;
-use App\Services\MonthlyCategoryReport;
-use App\Services\MonthlySummary;
-use App\Services\ObligationSchedule;
 use App\Services\WalletBalance;
+use App\Services\MoneyPageData;
 use App\Support\Db as DatabaseTransaction;
 use App\Support\Feedback;
-use App\Support\MonthRange;
 use App\Support\Rupiah;
 use App\Support\UserClock;
 use Closure;
@@ -31,167 +24,11 @@ use Illuminate\Validation\ValidationException;
 
 class MoneyController extends Controller
 {
-    public function index(
-        Request $request,
-        WalletBalance $balances,
-        MonthlySummary $summary,
-        MonthlyCategoryReport $categoryReport,
-        ObligationSchedule $obligationSchedule,
-        LoanBalance $loanBalances,
-        BudgetProgress $budgetProgressService,
-        UserClock $clock
-    ) {
+    public function index(Request $request, MoneyPageData $pageData)
+    {
         $this->authorize('viewAny', Transaction::class);
-        $user = $request->user();
-        $today = $clock->date($user);
-        $filters = $request->validate([
-            'month' => ['nullable', 'date_format:Y-m'],
-            'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets', 'reports'])],
-            'status' => ['nullable', Rule::in(['active', 'archived'])],
-        ]);
-        $month = $filters['month'] ?? substr($today, 0, 7);
-        $monthRange = MonthRange::fromString($month);
-        $previousRange = $monthRange->previous();
-        $section = $filters['section'] ?? 'overview';
-        $status = $filters['status'] ?? 'active';
-        $statusOptions = [
-            'active' => __('ui.entity_status.active'),
-            'archived' => __('ui.entity_status.archived'),
-        ];
-        $needsWalletData = in_array($section, ['transactions', 'wallets'], true);
-        $wallets = $needsWalletData
-            ? $balances->forUser($user, $section === 'wallets' && $status === 'archived')
-            : collect();
-        $negativeWallets = $section === 'wallets' && $status === 'archived'
-            ? collect()
-            : $wallets->filter(fn (Wallet $wallet) => $wallet->calculated_balance < 0)->values();
-        $transactions = $section === 'transactions'
-            ? $user->transactions()->with(['wallet', 'destinationWallet', 'moneyCategory'])
-                ->whereBetween('occurred_on', [
-                    $monthRange->start->toDateString(),
-                    $monthRange->end->toDateString(),
-                ])->orderByDesc('occurred_on')->orderByDesc('id')->paginate(15)->withQueryString()
-            : collect();
-        $categories = $needsWalletData
-            ? $user->moneyCategories()
-                ->when($section === 'wallets' && $status === 'archived',
-                    fn ($query) => $query->whereNotNull('archived_at'),
-                    fn ($query) => $query->whereNull('archived_at'))
-                ->withCount(['transactions', 'obligations', 'budgets'])
-                ->orderBy('type')->orderBy('name')->get()
-            : collect();
-        $previousMonth = $previousRange->key();
-        $monthLabel = $monthRange->start->translatedFormat('F Y');
-        $previousMonthLabel = $previousRange->start->translatedFormat('F');
-        $needsSummary = in_array($section, ['overview', 'reports'], true);
-        $totals = $needsSummary ? $summary->forMonth($user, $month) : ['income' => 0, 'expense' => 0, 'net' => 0];
-        $previous = $section === 'reports'
-            ? $summary->forMonth($user, $previousMonth)
-            : ['income' => 0, 'expense' => 0, 'net' => 0];
-        $budgetProgress = collect();
-        $budgetCategories = collect();
-        if ($section === 'overview') {
-            $budgetProgress = $budgetProgressService->forMonth($user, $monthRange);
-            $budgetCategories = $user->moneyCategories()
-                ->where('type', MoneyCategoryType::Expense->value)
-                ->whereNull('archived_at')
-                ->orderBy('name')
-                ->get();
-        }
-        $plannedObligations = collect();
-        if ($section === 'overview') {
-            $plannedObligations = $user->obligations()
-                ->whereNull('archived_at')
-                ->with(['payments', 'wallet', 'moneyCategory'])
-                ->get()
-                ->map(function (Obligation $obligation) use ($monthRange, $obligationSchedule) {
-                    $dueDate = $obligationSchedule->duePeriods(
-                        $obligation,
-                        $monthRange->start->toDateString(),
-                        $monthRange->end->toDateString()
-                    )[0] ?? null;
 
-                    if ($dueDate === null) {
-                        return null;
-                    }
-
-                    $obligation->setAttribute('planned_due_on', $dueDate);
-
-                    return $obligation;
-                })
-                ->filter()
-                ->sortBy('planned_due_on')
-                ->values();
-        }
-        $plannedTotal = (int) $plannedObligations->sum('amount');
-        $plannedLoans = collect();
-        if ($section === 'overview') {
-            $plannedLoans = $user->loans()
-                ->whereNull('archived_at')
-                ->whereNotNull('due_on')
-                ->with('repayments')
-                ->get()
-                ->map(function ($loan) use ($monthRange, $loanBalances, $today) {
-                    $monthDate = $monthRange->start;
-                    $remaining = $loanBalances->remaining($loan);
-                    $isOverdue = $monthRange->key() === substr($today, 0, 7)
-                        && $loan->due_on->toDateString() < $today;
-
-                    if ($remaining === 0 || (! $loan->due_on->isSameMonth($monthDate) && ! $isOverdue)) {
-                        return null;
-                    }
-
-                    $loan->setAttribute('planned_amount', $remaining);
-                    $loan->setAttribute('planned_status', $isOverdue ? 'overdue' : 'due');
-
-                    return $loan;
-                })
-                ->filter()
-                ->sortBy('due_on')
-                ->values();
-        }
-        $plannedLoanIncome = (int) $plannedLoans
-            ->where('direction', LoanDirection::Lent)
-            ->sum('planned_amount');
-        $plannedLoanExpense = (int) $plannedLoans
-            ->where('direction', LoanDirection::Borrowed)
-            ->sum('planned_amount');
-        $reportCategories = $section === 'reports'
-            ? $categoryReport->topExpenses($user, $monthRange)
-            : collect();
-        $largest = (int) $reportCategories->max('total');
-        $comparison = $section !== 'reports' || $previous['expense'] === 0
-            ? null
-            : (int) round(($totals['expense'] - $previous['expense']) * 100 / $previous['expense']);
-        $walletTypes = WalletType::cases();
-
-        return view('user.money.index', compact(
-            'wallets',
-            'negativeWallets',
-            'transactions',
-            'categories',
-            'totals',
-            'month',
-            'monthLabel',
-            'today',
-            'walletTypes',
-            'previous',
-            'previousMonth',
-            'previousMonthLabel',
-            'reportCategories',
-            'largest',
-            'comparison',
-            'plannedObligations',
-            'plannedTotal',
-            'plannedLoans',
-            'plannedLoanIncome',
-            'plannedLoanExpense',
-            'section',
-            'status',
-            'statusOptions',
-            'budgetProgress',
-            'budgetCategories'
-        ));
+        return view('user.money.index', $pageData->forRequest($request));
     }
 
     public function storeWallet(Request $request)

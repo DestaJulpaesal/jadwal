@@ -29,57 +29,10 @@
         @endif
         @if ($section === 'overview')
         @include('user.money.budgets')
-        <section class="concept-card concept-card-white">
-            <div class="concept-card-header">
-                <div><h2 class="text-lg font-semibold">Rencana pengeluaran</h2><p class="text-sm">Tagihan dan cicilan yang belum dibayar pada bulan ini.</p></div>
-                <strong class="text-lg" data-private>{{ rupiah($plannedTotal) }}</strong>
-            </div>
-            <ul class="concept-list">
-                @forelse ($plannedObligations as $obligation)
-                    <li class="concept-item">
-                        <div class="min-w-0 flex-1">
-                            <p class="font-medium">{{ $obligation->title }}</p>
-                            <p class="text-sm">{{ $obligation->kind->label() }} · jatuh tempo {{ $obligation->planned_due_on->translatedFormat('j M Y') }}</p>
-                        </div>
-                        <strong class="shrink-0" data-private>{{ rupiah($obligation->amount) }}</strong>
-                    </li>
-                @empty
-                    <li class="py-4 text-sm text-muted">Tidak ada tagihan atau cicilan yang belum dibayar pada bulan ini. <a class="font-semibold underline" href="{{ route('user.obligations.index', ['create' => 'obligation']) }}">Tambah pengingat</a></li>
-                @endforelse
-            </ul>
-        </section>
-        <section class="concept-card concept-card-white">
-            <div class="concept-card-header">
-                <div><h2 class="text-lg font-semibold">Rencana utang dan piutang</h2><p class="text-sm">Sisa pembayaran atau penerimaan yang jatuh tempo bulan ini atau masih terlambat.</p></div>
-                <div class="text-right text-sm">
-                    <p class="text-success">Piutang masuk: <strong data-private>{{ rupiah($plannedLoanIncome) }}</strong></p>
-                    <p class="text-danger">Utang keluar: <strong data-private>{{ rupiah($plannedLoanExpense) }}</strong></p>
-                </div>
-            </div>
-            <ul class="concept-list">
-                @forelse ($plannedLoans as $loan)
-                    <li class="concept-item">
-                        <div class="min-w-0 flex-1">
-                            <p class="font-medium">{{ $loan->direction->label() }} · {{ $loan->counterparty }}</p>
-                            <p class="text-sm">
-                                @if ($loan->planned_status === 'overdue')
-                                    <span class="font-semibold text-danger">Terlambat</span> ·
-                                @endif
-                                {{ __('ui.agenda.due') }} {{ $loan->due_on->translatedFormat('j M Y') }}
-                            </p>
-                        </div>
-                        <strong class="shrink-0 {{ $loan->direction === \App\Enums\LoanDirection::Lent ? 'text-success' : 'text-danger' }}" data-private>
-                            {{ $loan->direction === \App\Enums\LoanDirection::Lent ? '+' : '−' }}{{ rupiah($loan->planned_amount) }}
-                        </strong>
-                    </li>
-                @empty
-                    <li class="py-4 text-sm text-muted">Tidak ada utang atau piutang yang jatuh tempo atau terlambat. <a class="font-semibold underline" href="{{ route('user.loans.index', ['create' => 'loan']) }}">Tambah catatan</a></li>
-                @endforelse
-            </ul>
-        </section>
+        @include('user.money.partials.planned')
         @endif
         @if ($section === 'reports')
-        <section class="concept-card concept-card-white">
+        <section class="surface-card p-5">
             <div class="concept-card-header">
                 <div class="concept-heading mb-0"><x-concept-icon name="rc" /><div><h2 class="text-lg font-semibold">Laporan bulanan</h2><p class="text-sm">Bandingkan pengeluaran dan lihat kategori terbesar.</p></div></div>
             </div>
@@ -113,7 +66,7 @@
         </section>
         @endif
         @if ($section === 'wallets')
-        <section class="concept-card concept-card-white">
+        <section class="surface-card p-5">
             <div class="concept-card-header">
                 <div class="concept-heading mb-0"><x-concept-icon name="wl" /><div><h2 class="text-lg font-semibold">Dompet</h2><p class="text-sm">Saldo saat ini di setiap tempat penyimpanan uang.</p></div></div>
             </div>
@@ -224,7 +177,7 @@
                 <x-button type="button" class="mt-4" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'wallet-create')">Tambah dompet</x-button>
             @endif
         </section>
-        <section class="concept-card concept-card-white">
+        <section class="surface-card p-5">
             <div class="concept-card-header">
                 <div><h2 class="text-lg font-semibold">Kategori uang</h2><p class="text-sm">Kelompokkan pemasukan dan pengeluaran.</p></div>
                 <x-button type="button" variant="secondary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'money-category-create')">Tambah kategori</x-button>
@@ -286,7 +239,7 @@
         @endif
         @if ($section === 'transactions')
         <div class="money-panel-grid grid gap-5">
-            <section class="concept-card concept-card-white">
+            <section class="surface-card p-5">
                 <div class="concept-card-header">
                     <div><h2 class="text-lg font-semibold">Transaksi</h2><p class="text-sm">Catatan uang untuk bulan yang dipilih.</p></div>
                     <form method="GET" action="{{ route('user.money.index') }}" class="flex w-full items-end gap-2 sm:w-auto" data-auto-submit>
