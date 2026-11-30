@@ -79,16 +79,16 @@ Route::middleware(['auth', 'auth.session', 'active', 'admin'])->prefix('admin')-
     Route::patch('/categories/{category}', [AdminCategoryController::class, 'update'])->middleware('throttle:60,1')->name('categories.update');
     Route::delete('/categories/{category}', [AdminCategoryController::class, 'destroy'])->middleware('throttle:60,1')->name('categories.destroy');
     Route::patch('/users/{user}/status', [AdminController::class, 'toggleStatus'])
-        ->middleware('password.confirm')
+        ->middleware(['password.confirm', 'throttle:60,1'])
         ->name('users.status');
     Route::patch('/users/{user}/role', [AdminController::class, 'updateRole'])
-        ->middleware('password.confirm')
+        ->middleware(['password.confirm', 'throttle:60,1'])
         ->name('users.role');
     Route::post('/users/{user}/password-reset', [AdminController::class, 'sendPasswordResetLink'])
         ->middleware(['password.confirm', 'throttle:5,1'])
         ->name('users.password-reset');
     Route::delete('/users/{user}', [AdminController::class, 'destroy'])
-        ->middleware('password.confirm')
+        ->middleware(['password.confirm', 'throttle:5,1'])
         ->name('users.destroy');
 });
 
@@ -111,13 +111,22 @@ Route::middleware($dashboardMiddleware)->group(function () {
         Route::patch('tasks/{task}/complete', [UserTaskController::class, 'complete'])->middleware('throttle:60,1')->name('tasks.complete');
         Route::patch('tasks/bulk', [UserTaskController::class, 'bulk'])->middleware('throttle:60,1')->name('tasks.bulk');
         Route::delete('tasks/{task}/series', [UserTaskController::class, 'destroySeries'])->middleware('throttle:60,1')->name('tasks.destroy-series');
-        Route::resource('tasks', UserTaskController::class)->except(['show']);
+        Route::get('tasks', [UserTaskController::class, 'index'])->name('tasks.index');
+        Route::get('tasks/create', [UserTaskController::class, 'create'])->name('tasks.create');
+        Route::get('tasks/{task}/edit', [UserTaskController::class, 'edit'])->name('tasks.edit');
+        Route::post('tasks', [UserTaskController::class, 'store'])->middleware('throttle:60,1')->name('tasks.store');
+        Route::match(['put', 'patch'], 'tasks/{task}', [UserTaskController::class, 'update'])->middleware('throttle:60,1')->name('tasks.update');
+        Route::delete('tasks/{task}', [UserTaskController::class, 'destroy'])->middleware('throttle:60,1')->name('tasks.destroy');
         Route::post('habits/{habit}/check-in', [HabitController::class, 'checkIn'])->middleware('throttle:60,1')->name('habits.check-in');
         Route::delete('habits/{habit}/check-in', [HabitController::class, 'cancelCheckIn'])->middleware('throttle:60,1')->name('habits.check-in.cancel');
         Route::patch('habits/{habit}/archive', [HabitController::class, 'archive'])->middleware('throttle:60,1')->name('habits.archive');
         Route::patch('habits/{habit}/restore', [HabitController::class, 'restore'])->middleware('throttle:60,1')->name('habits.restore');
         Route::delete('habits/{habit}', [HabitController::class, 'destroy'])->middleware('throttle:60,1')->name('habits.destroy');
-        Route::resource('habits', HabitController::class)->except(['show', 'destroy'])->middleware('throttle:60,1');
+        Route::get('habits', [HabitController::class, 'index'])->name('habits.index');
+        Route::get('habits/create', [HabitController::class, 'create'])->name('habits.create');
+        Route::get('habits/{habit}/edit', [HabitController::class, 'edit'])->name('habits.edit');
+        Route::post('habits', [HabitController::class, 'store'])->middleware('throttle:60,1')->name('habits.store');
+        Route::match(['put', 'patch'], 'habits/{habit}', [HabitController::class, 'update'])->middleware('throttle:60,1')->name('habits.update');
         Route::get('/money', [MoneyController::class, 'index'])->name('money.index');
         Route::get('/reports', [ReportController::class, 'index'])->name('reports.index');
         Route::post('/budgets/copy-previous', [BudgetController::class, 'copyPrevious'])->middleware('throttle:30,1')->name('budgets.copy-previous');
@@ -173,7 +182,7 @@ Route::middleware($dashboardMiddleware)->group(function () {
 
 Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
     Route::get('/settings', [SettingsController::class, 'edit'])->name('settings.edit');
-    Route::patch('/settings', [SettingsController::class, 'update'])->name('settings.update');
+    Route::patch('/settings', [SettingsController::class, 'update'])->middleware('throttle:60,1')->name('settings.update');
     Route::post('/settings/push-subscriptions', [PushSubscriptionController::class, 'store'])
         ->middleware('throttle:10,1')
         ->name('settings.push-subscriptions.store');
@@ -186,8 +195,8 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         ->name('settings.exports');
     Route::get('/profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
-    Route::patch('/profile', [ProfileController::class, 'update'])->name('profile.update');
-    Route::delete('/profile', [ProfileController::class, 'destroy'])->name('profile.destroy');
+    Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:60,1')->name('profile.update');
+    Route::delete('/profile', [ProfileController::class, 'destroy'])->middleware('throttle:5,1')->name('profile.destroy');
 });
 
 require __DIR__.'/auth.php';
