@@ -10,20 +10,22 @@ use App\Models\Task;
 use App\Models\TaskStatus;
 use App\Models\User;
 use App\Services\TaskCompletion;
+use App\Services\TaskListQuery;
 use App\Services\TaskRecurrence;
+use App\Services\TaskBulkOperations;
 use App\Support\Db as DatabaseTransaction;
 use App\Support\Feedback;
-use App\Support\Like;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class TaskController extends Controller
 {
     public function __construct(
         private TaskCompletion $taskCompletion,
-        private TaskRecurrence $taskRecurrence
+        private TaskListQuery $taskListQuery,
+        private TaskRecurrence $taskRecurrence,
+        private TaskBulkOperations $taskBulkOperations,
     ) {}
 
     public function index(Request $request)
@@ -43,85 +45,14 @@ class TaskController extends Controller
             ],
             'sort' => ['nullable', Rule::in(['due', 'created', 'title'])],
         ]);
-        $query = auth()->user()->tasks()->with(['category', 'status']);
-
-        if (! empty($filters['search'])) {
-            $pattern = '%'.Like::escape($filters['search']).'%';
-            $query->where(function ($query) use ($pattern) {
-                $query->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])
-                    ->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern]);
-            });
-        }
-
-        if (! empty($filters['status_id'])) {
-            $query->where('task_status_id', $filters['status_id']);
-        }
-
-        if (! empty($filters['category_id'])) {
-            $query->where('category_id', $filters['category_id']);
-        }
-
-        $todayStartLocal = Carbon::now($request->user()->timezone)->startOfDay();
-        $todayStart = $todayStartLocal->copy()->utc();
-        $tomorrowStart = $todayStartLocal->copy()->addDay()->utc();
-        $nowUtc = Carbon::now('UTC');
-
-        match ($filters['due'] ?? null) {
-            'today' => $query->where('due_date', '>=', $todayStart)
-                ->where('due_date', '<', $tomorrowStart),
-            'upcoming' => $query->where('due_date', '>=', $tomorrowStart),
-            'overdue' => $query
-                ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true))
-                ->where(function ($query) use ($nowUtc) {
-                    $query->where(fn ($query) => $query->whereNotNull('due_date')->where('due_date', '<', $nowUtc))
-                        ->orWhere(fn ($query) => $query->whereNull('due_date')->whereNotNull('ends_at')->where('ends_at', '<', $nowUtc));
-                }),
-            'none' => $query->whereNull('due_date'),
-            default => null,
-        };
-
-        $sort = $filters['sort'] ?? 'due';
-        $query->orderByRaw('CASE WHEN EXISTS (SELECT 1 FROM task_statuses WHERE task_statuses.id = tasks.task_status_id AND task_statuses.is_completed = 1) THEN 1 ELSE 0 END');
-        match ($sort) {
-            'created' => $query->orderByDesc('tasks.created_at'),
-            'title' => $query->orderBy('tasks.title'),
-            default => $query->orderByRaw('CASE WHEN tasks.due_date IS NULL THEN 1 ELSE 0 END')
-                ->orderBy('tasks.due_date')
-                ->orderByDesc('tasks.created_at'),
-        };
-        $tasks = $query->orderBy('tasks.id')->paginate(10)->withQueryString();
-        $statuses = TaskStatus::orderBy('name')->get();
+        $list = $this->taskListQuery->paginate($request->user(), $filters);
         $categories = $this->availableCategories($request->user());
-        $completedStatus = $statuses->firstWhere('is_completed', true);
-        $counts = $request->user()->tasks()
-            ->selectRaw(
-                'COUNT(*) AS all_count,
-                COALESCE(SUM(CASE WHEN due_date >= ? AND due_date < ? THEN 1 ELSE 0 END), 0) AS today_count,
-                COALESCE(SUM(CASE WHEN due_date >= ? THEN 1 ELSE 0 END), 0) AS upcoming_count,
-                COALESCE(SUM(CASE
-                    WHEN NOT EXISTS (
-                        SELECT 1 FROM task_statuses
-                        WHERE task_statuses.id = tasks.task_status_id
-                            AND task_statuses.is_completed = 1
-                    ) AND (
-                        (due_date IS NOT NULL AND due_date < ?)
-                        OR (due_date IS NULL AND ends_at IS NOT NULL AND ends_at < ?)
-                    )
-                    THEN 1 ELSE 0
-                END), 0) AS overdue_count,
-                COALESCE(SUM(CASE WHEN task_status_id = ? THEN 1 ELSE 0 END), 0) AS completed_count',
-                [$todayStart, $tomorrowStart, $tomorrowStart, $nowUtc, $nowUtc, $completedStatus->id ?? 0]
-            )
-            ->first();
-        $taskCounts = [
-            'all' => (int) $counts->all_count,
-            'today' => (int) $counts->today_count,
-            'upcoming' => (int) $counts->upcoming_count,
-            'overdue' => (int) $counts->overdue_count,
-            'completed' => (int) $counts->completed_count,
-        ];
 
-        return view('user.tasks.index', compact('tasks', 'statuses', 'categories', 'filters', 'taskCounts', 'completedStatus'));
+        return view('user.tasks.index', [
+            ...$list,
+            'categories' => $categories,
+            'filters' => $filters,
+        ]);
     }
 
     public function create(Request $request)
@@ -142,7 +73,7 @@ class TaskController extends Controller
             null
         );
 
-        $result = DB::transaction(function () use ($validated, $request, $completedAt): array {
+        $result = DatabaseTransaction::immediate(function () use ($validated, $request, $completedAt): array {
             $category = $this->resolveCategory($validated, $request);
 
             $task = $request->user()->tasks()->create([
@@ -291,7 +222,7 @@ class TaskController extends Controller
     {
         $this->authorize('delete', $task);
 
-        DB::transaction(fn () => $this->deleteTaskOnly($task, auth()->user()));
+        $this->taskBulkOperations->deleteTaskOnly($task, auth()->user());
 
         return Feedback::success(redirect()->route('user.tasks.index'), __('ui.feedback.task_deleted'));
     }
@@ -299,23 +230,7 @@ class TaskController extends Controller
     public function destroySeries(Task $task)
     {
         $this->authorize('delete', $task);
-
-        DB::transaction(function () use ($task): void {
-            $user = auth()->user();
-            $seriesId = $task->recurrence_parent_id ?? $task->id;
-
-            $user->tasks()
-                ->where(function ($query) use ($seriesId): void {
-                    $query->whereKey($seriesId)->orWhere('recurrence_parent_id', $seriesId);
-                })
-                ->update([
-                    'recurrence' => 'none',
-                    'recurrence_days' => null,
-                    'recurrence_until' => null,
-                ]);
-
-            $user->tasks()->whereKey($task->id)->delete();
-        });
+        $this->taskBulkOperations->destroySeries(auth()->user(), $task);
 
         return Feedback::success(
             redirect()->route('user.tasks.index'),
@@ -329,66 +244,26 @@ class TaskController extends Controller
         $user = $request->user();
         $taskIds = array_map('intval', $validated['task_ids']);
         $action = $validated['action'];
-        $status = $action === 'complete'
-            ? TaskStatus::query()->where('is_completed', true)->first()
-            : ($action === 'status' ? TaskStatus::query()->findOrFail($validated['task_status_id']) : null);
+        $result = $this->taskBulkOperations->apply(
+            $user,
+            $taskIds,
+            $action,
+            $validated['task_status_id'] ?? null
+        );
 
-        if ($action === 'complete' && ! $status) {
+        if ($result['status_missing']) {
             return Feedback::error(
                 redirect()->route('user.tasks.index'),
                 __('ui.feedback.task_status_missing')
             );
         }
 
-        $recurrenceStopReasons = [];
-        DatabaseTransaction::immediate(function () use ($user, $taskIds, $action, $status, &$recurrenceStopReasons): void {
-            $tasks = $user->tasks()->whereIn('id', $taskIds)->orderBy('id')->lockForUpdate()->get();
-            if ($tasks->count() !== count(array_unique($taskIds))) {
-                abort(404);
-            }
-
-            foreach ($tasks as $task) {
-                $this->authorize($action === 'delete' ? 'delete' : 'update', $task);
-
-                if ($action === 'delete') {
-                    $this->deleteTaskOnly($task, $user, $taskIds);
-
-                    continue;
-                }
-
-                $wasCompleted = $task->status()->where('is_completed', true)->exists();
-                $isCompleted = $status->is_completed;
-                if ($action === 'complete' && $wasCompleted) {
-                    continue;
-                }
-
-                $task->update([
-                    'task_status_id' => $status->id,
-                    'completed_at' => $this->taskCompletion->forStatusTransition(
-                        $wasCompleted,
-                        $isCompleted,
-                        $task->completed_at
-                    ),
-                ]);
-
-                if (! $wasCompleted && $isCompleted) {
-                    $completedTask = $task->fresh();
-                    if ($this->taskRecurrence->createNext($completedTask, $user) === null) {
-                        $reason = $this->taskRecurrence->stopReason($completedTask, $user);
-                        if ($reason !== null) {
-                            $recurrenceStopReasons[] = $reason;
-                        }
-                    }
-                }
-            }
-        });
-
         $message = $action === 'delete'
             ? __('ui.feedback.task_bulk_deleted')
             : __('ui.feedback.task_bulk_updated');
-        if ($recurrenceStopReasons !== []) {
+        if ($result['recurrence_stop_reasons'] !== []) {
             $message .= ' '.__('ui.feedback.task_bulk_recurrence_stopped', [
-                'count' => count($recurrenceStopReasons),
+                'count' => count($result['recurrence_stop_reasons']),
             ]);
         }
 
@@ -439,28 +314,6 @@ class TaskController extends Controller
             ->where(fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $user->id))
             ->orderBy('name')
             ->get();
-    }
-
-    private function deleteTaskOnly(Task $task, User $user, array $beingDeleted = []): void
-    {
-        if ($task->recurrence_parent_id === null) {
-            $nextRoot = $user->tasks()
-                ->where('recurrence_parent_id', $task->id)
-                ->whereNotIn('id', $beingDeleted)
-                ->orderBy('occurrence_date')
-                ->orderBy('id')
-                ->first();
-
-            if ($nextRoot) {
-                $user->tasks()
-                    ->where('recurrence_parent_id', $task->id)
-                    ->where('id', '!=', $nextRoot->id)
-                    ->update(['recurrence_parent_id' => $nextRoot->id]);
-                $nextRoot->update(['recurrence_parent_id' => null]);
-            }
-        }
-
-        $user->tasks()->whereKey($task->id)->delete();
     }
 
     private function normalizeRecurrence(array $validated, User $user, ?Task $task = null): array
