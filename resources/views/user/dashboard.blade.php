@@ -32,7 +32,7 @@
                 </ol>
             </section>
         @endif
-        <section class="concept-card concept-card-blue concept-hero dashboard-wide" aria-label="Ringkasan hari ini">
+        <section class="surface-card concept-hero dashboard-wide p-5 sm:p-6" aria-label="Ringkasan hari ini">
             <svg class="concept-hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
             <svg class="concept-hero-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
             <p class="k">{{ now(auth()->user()->timezone)->translatedFormat('l, j F') }}</p>
@@ -70,7 +70,7 @@
         @endif
 
         @if (in_array('attention', $dashboardSections, true) || request('tab') === 'attention')
-        <section id="attention-heading" class="concept-card concept-card-pink dashboard-panel scroll-mt-24" aria-labelledby="attention-title">
+        <section id="attention-heading" class="surface-card dashboard-panel scroll-mt-24 p-5" aria-labelledby="attention-title">
             <div class="concept-card-header">
                 <div class="concept-heading mb-0"><x-concept-icon name="bl" /><h2 id="attention-title">Perlu perhatian</h2></div>
                 <p class="text-sm">Yang perlu dibereskan lebih dulu.</p>
@@ -97,7 +97,7 @@
         @endif
 
         @if (in_array('habits', $dashboardSections, true))
-        <section class="concept-card concept-card-green dashboard-panel" aria-labelledby="habits-heading">
+        <section class="surface-card dashboard-panel p-5" aria-labelledby="habits-heading">
             <div class="concept-card-header">
                 <div class="concept-heading mb-0"><x-concept-icon name="fl" /><div><h2 id="habits-heading" class="text-lg font-semibold">Kebiasaan hari ini</h2><p class="mt-1 text-sm" data-habit-completion-progress data-completed="{{ $doneHabits }}" data-total="{{ $todayHabits->count() }}" aria-live="polite"><span data-habit-completion-count>{{ $doneHabits }}</span> dari {{ $todayHabits->count() }} selesai</p></div></div>
                 <a href="{{ route('user.habits.index') }}" class="dashboard-action dashboard-action-secondary"><x-concept-icon name="fl" class="h-4 w-4" />Lihat semua</a>
@@ -132,7 +132,7 @@
         @endif
 
         @if (in_array('today_tasks', $dashboardSections, true))
-        <section class="concept-card concept-card-yellow dashboard-panel">
+        <section class="surface-card dashboard-panel p-5">
             <div class="concept-card-header">
                 <div class="concept-heading mb-0"><x-concept-icon name="cl" /><div><h2 class="text-lg font-semibold">Jadwal hari ini</h2><p class="mt-1 text-sm">Agenda yang sudah tiba atau akan dimulai hari ini.</p></div></div>
                 <a href="{{ route('user.tasks.index', ['due' => 'today']) }}" class="dashboard-action dashboard-action-secondary"><x-concept-icon name="tk" class="h-4 w-4" />Lihat semua tugas</a>
@@ -177,7 +177,7 @@
         @endif
 
         @if (in_array('upcoming', $dashboardSections, true))
-            <section class="concept-card concept-card-blue dashboard-panel">
+            <section class="surface-card dashboard-panel p-5">
                 <h2 class="text-lg font-semibold">7 hari mendatang</h2>
                 <p class="mt-1 text-sm text-muted">Lihat tugas yang akan datang agar bisa menyiapkan waktu.</p>
                 @forelse ($upcomingTasks as $task)
@@ -206,7 +206,7 @@
             </section>
         @endif
 
-        <section class="concept-card concept-card-purple dashboard-panel" aria-labelledby="goals-summary-heading">
+        <section class="surface-card dashboard-panel p-5" aria-labelledby="goals-summary-heading">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 id="goals-summary-heading" class="text-lg font-semibold">Target aktif</h2><p class="mt-1 text-sm text-muted">Langkah yang sedang kamu kejar.</p></div>
                 <a href="{{ route('user.goals.index') }}" class="dashboard-action-link">Kelola target</a>
@@ -228,7 +228,7 @@
         </section>
 
         @if (in_array('finance', $dashboardSections, true))
-        <section class="concept-card concept-card-orange dashboard-panel" aria-labelledby="money-summary-heading">
+        <section class="surface-card dashboard-panel p-5" aria-labelledby="money-summary-heading">
             <div class="flex flex-wrap items-center justify-between gap-3">
                 <div><h2 id="money-summary-heading" class="text-lg font-semibold">Ringkasan uang bulan ini</h2><p class="mt-1 text-sm text-muted">Saldo dihitung dari dompet dan catatan uangmu.</p></div>
                 <a href="{{ route('user.money.index') }}" class="dashboard-action-link">Buka ringkasan</a>

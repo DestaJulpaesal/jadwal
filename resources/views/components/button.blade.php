@@ -32,7 +32,6 @@
         'btn-quiet' => 'ghost',
         'btn-icon' => 'ghost',
         'go' => 'primary',
-        'global-search-button' => 'primary',
     ];
 
     foreach ($legacyVariants as $legacyClass => $legacyVariant) {

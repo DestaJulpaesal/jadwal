@@ -13,7 +13,7 @@
             $weekdays = array_merge([array_pop($weekdays)], $weekdays);
         }
 @endphp
-    <section id="user-calendar" class="concept-card concept-card-blue dashboard-wide" data-selected-day="{{ $selectedDate }}" aria-labelledby="user-calendar-heading">
+    <section id="user-calendar" class="surface-card dashboard-wide p-5" data-selected-day="{{ $selectedDate }}" aria-labelledby="user-calendar-heading">
         <header class="concept-card-header">
             <div>
                 <div class="concept-heading mb-0"><x-concept-icon name="cl" /><div><h2 id="user-calendar-heading" class="text-lg font-semibold">Kalender</h2><p class="mt-1 text-sm">Pilih tanggal untuk melihat agenda bulanan.</p></div></div>

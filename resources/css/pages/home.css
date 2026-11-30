@@ -24,16 +24,16 @@
 }
 
 .concept-home {
-    --home-ink: #1b1b1b;
-    --home-cream: #fff4d6;
-    --home-yellow: #ffd23f;
-    --home-green: #7ee8b4;
-    --home-pink: #ff9ec4;
-    --home-blue: #8fb1ff;
+    --home-ink: var(--color-ink);
+    --home-cream: var(--color-surface);
+    --home-yellow: var(--color-primary-100);
+    --home-green: var(--color-primary-100);
+    --home-pink: var(--color-surface);
+    --home-blue: var(--color-surface);
     min-height: 100vh;
     margin: 0;
     color: var(--home-ink);
-    background: #f1efe8;
+    background: var(--color-canvas);
     font: 600 15px/1.5 var(--font-sans), sans-serif;
 }
 
@@ -173,7 +173,9 @@
 }
 
 .home-button-primary {
-    background: var(--home-yellow);
+    border-color: var(--color-primary-700);
+    background: var(--color-primary-700);
+    color: var(--color-primary-foreground);
 }
 
 .home-button-secondary {
@@ -201,10 +203,10 @@
     min-height: 390px;
     overflow: hidden;
     padding: 34px;
-    border: 3px solid var(--home-ink);
-    border-radius: 30px;
-    background: var(--home-cream) radial-gradient(#e9d9a6 1.2px, transparent 1.4px) 0 0/16px 16px;
-    box-shadow: 6px 6px 0 var(--home-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--home-cream);
+    box-shadow: var(--shadow-card);
     animation: home-card-enter var(--dur-fast) var(--ease-enter) both;
 }
 
@@ -292,16 +294,16 @@
 .agenda-card {
     position: relative;
     padding: 24px;
-    border: 3px solid var(--home-ink);
-    border-radius: 25px;
-    background: #fff;
-    box-shadow: 5px 5px 0 var(--home-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
     animation: home-card-enter var(--dur-fast) var(--dur-page-stagger) var(--ease-enter) both;
 }
 
 .agenda-card:hover {
     transform: translateY(-3px);
-    box-shadow: 6px 8px 0 var(--home-ink);
+    box-shadow: var(--shadow-card);
 }
 
 .agenda-heading {
@@ -355,7 +357,7 @@
 
 .agenda-list li:hover {
     padding-inline: 5px;
-    background: #fffdf6;
+    background: var(--color-surface);
 }
 
 .agenda-list li + li {
@@ -446,11 +448,10 @@
 .feature-card {
     min-height: 188px;
     padding: 20px;
-    border: 2.5px solid var(--home-ink);
-    border-radius: 20px;
-    background-image: radial-gradient(rgb(27 27 27 / 9%) 1px, transparent 1.2px);
-    background-size: 13px 13px;
-    box-shadow: 4px 4px 0 var(--home-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
     transition: transform var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
     animation: home-card-enter var(--dur-fast) var(--ease-enter) both;
 }
@@ -465,7 +466,7 @@
 
 .feature-card:hover {
     transform: translateY(-5px) rotate(-.5deg);
-    box-shadow: 6px 8px 0 var(--home-ink);
+    box-shadow: var(--shadow-card);
 }
 
 .feature-icon {
@@ -535,8 +536,10 @@
     padding: 21px 24px;
     border: 2.5px solid var(--home-ink);
     border-radius: 22px;
-    background: var(--home-cream) radial-gradient(#e9d9a6 1.2px, transparent 1.4px) 0 0/16px 16px;
-    box-shadow: 4px 4px 0 var(--home-ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    background: var(--home-cream);
+    box-shadow: var(--shadow-card);
 }
 
 .footer-invite::before,
@@ -546,7 +549,7 @@
     height: 24px;
     border: 2px solid var(--home-ink);
     border-radius: 50%;
-    background: #f1efe8;
+    background: var(--color-canvas);
     content: "";
 }
 

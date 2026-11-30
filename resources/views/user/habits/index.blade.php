@@ -4,7 +4,7 @@
 
 @section('content')
     <div class="habits-page mx-auto max-w-5xl space-y-5">
-        <header class="concept-card concept-card-blue page-heading habit-hero mb-0">
+        <header class="surface-card page-heading habit-hero mb-0 p-5">
             <div class="habit-page-heading">
                 <span class="habit-heading-icon" aria-hidden="true"><x-concept-icon name="fl" class="h-10 w-10" /></span>
                 <div class="habit-hero-copy">
@@ -42,7 +42,7 @@
         </div>
         <div class="space-y-4">
             @forelse ($habits as $habit)
-                <article class="concept-card habit-card {{ $habit->today_log?->status->value === 'done' ? 'habit-card-done' : '' }}">
+                <article class="surface-card habit-card {{ $habit->today_log?->status->value === 'done' ? 'habit-card-done' : '' }}">
                     <span class="habit-card-accent" aria-hidden="true"></span>
                     <div class="habit-card-main">
                         <div class="habit-card-heading">
@@ -86,56 +86,64 @@
                             <strong>Aksi kebiasaan</strong>
                             <span>{{ $status === 'active' ? __('ui.habit.actions_active') : __('ui.habit.actions_other') }}</span>
                         </div>
-                        <x-button href="{{ route('user.habits.edit', $habit) }}" variant="secondary" class="habit-edit-button">Ubah kebiasaan</x-button>
                         @if ($status === 'active')
-                        @if ($habit->today_log?->status->value === 'done')
-                            <form method="POST" action="{{ route('user.habits.check-in.cancel', $habit) }}" data-optimistic-action="cancel-habit-checkin">
-                                @csrf
-                                @method('DELETE')
-                                <input type="hidden" name="log_date" value="{{ $today }}">
-                                <x-button variant="secondary" class="habit-main-action">Batalkan catatan hari ini</x-button>
-                            </form>
-                        @else
-                            <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex flex-wrap items-center gap-2" data-optimistic-action="habit-checkin">
-                                @csrf
-                                <input type="hidden" name="log_date" value="{{ $today }}">
-                                <input type="hidden" name="status" value="done">
-                                <details class="habit-checkin-details">
-                                    <summary>
-                                        <span class="habit-checkin-summary-copy">
-                                            <strong>Tambahkan detail aktivitas</strong>
-                                            <small>Opsional: durasi, jam mulai, dan hasil</small>
-                                        </span>
-                                        <span class="habit-checkin-summary-icon">+</span>
-                                    </summary>
-                                    <div class="habit-checkin-fields">
-                                        <label><span>Durasi (menit)</span><input name="duration_minutes" type="number" min="1" max="1440" placeholder="30"></label>
-                                        <label><span>Mulai jam</span><input name="performed_at" type="time" value="{{ $habit->schedule_times[\Illuminate\Support\Carbon::parse($today)->dayOfWeekIso] ?? $habit->preferred_time }}"></label>
-                                        <label class="habit-checkin-wide"><span>{{ $habit->goal_unit ? 'Hasil ('.$habit->goal_unit.')' : 'Hasil / catatan singkat' }}</span><input name="value" type="number" min="0" max="1000000" value="{{ $habit->goal_value }}" placeholder="Opsional"></label>
-                                    </div>
-                                </details>
-                                <x-button variant="primary" class="habit-main-action">Selesai hari ini</x-button>
-                                <x-button name="status" value="skipped" variant="secondary">Lewati hari ini</x-button>
-                            </form>
+                            @if ($habit->today_log?->status->value === 'done')
+                                <form method="POST" action="{{ route('user.habits.check-in.cancel', $habit) }}" data-optimistic-action="cancel-habit-checkin">
+                                    @csrf
+                                    @method('DELETE')
+                                    <input type="hidden" name="log_date" value="{{ $today }}">
+                                    <x-button variant="secondary" class="habit-main-action">Batalkan catatan hari ini</x-button>
+                                </form>
+                            @else
+                                <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex flex-wrap items-center gap-2" data-optimistic-action="habit-checkin">
+                                    @csrf
+                                    <input type="hidden" name="log_date" value="{{ $today }}">
+                                    <input type="hidden" name="status" value="done">
+                                    <details class="habit-checkin-details">
+                                        <summary>
+                                            <span class="habit-checkin-summary-copy">
+                                                <strong>Tambahkan detail aktivitas</strong>
+                                                <small>Opsional: durasi, jam mulai, dan hasil</small>
+                                            </span>
+                                            <span class="habit-checkin-summary-icon">+</span>
+                                        </summary>
+                                        <div class="habit-checkin-fields">
+                                            <label><span>Durasi (menit)</span><input name="duration_minutes" type="number" min="1" max="1440" placeholder="30"></label>
+                                            <label><span>Mulai jam</span><input name="performed_at" type="time" value="{{ $habit->schedule_times[\Illuminate\Support\Carbon::parse($today)->dayOfWeekIso] ?? $habit->preferred_time }}"></label>
+                                            <label class="habit-checkin-wide"><span>{{ $habit->goal_unit ? 'Hasil ('.$habit->goal_unit.')' : 'Hasil / catatan singkat' }}</span><input name="value" type="number" min="0" max="1000000" value="{{ $habit->goal_value }}" placeholder="Opsional"></label>
+                                        </div>
+                                    </details>
+                                    <x-button variant="primary" class="habit-main-action">Selesai hari ini</x-button>
+                                    <x-button name="status" value="skipped" variant="secondary">Lewati hari ini</x-button>
+                                </form>
+                            @endif
                         @endif
-                        @endif
-                        @if ($status === 'archived')
-                            <form method="POST" action="{{ route('user.habits.restore', $habit) }}">
-                                @csrf
-                                @method('PATCH')
-                                <x-button variant="secondary" class="habit-main-action" icon="kembali">Pulihkan kebiasaan</x-button>
-                            </form>
-                            <x-confirm-action :action="route('user.habits.destroy', $habit)"
-                                title="Hapus kebiasaan permanen?"
-                                :message="'Kebiasaan '.$habit->title.' dan seluruh riwayat catatannya akan dihapus permanen.'"
-                                label="Hapus permanen" />
-                        @else
-                            <x-confirm-action :action="route('user.habits.archive', $habit)" method="PATCH"
-                                title="Arsipkan kebiasaan?"
-                                :message="'Kebiasaan '.$habit->title.' akan disembunyikan dari daftar aktif. Riwayat aktivitasnya tetap tersimpan.'"
-                                label="Arsipkan kebiasaan" tone="secondary" icon="nonaktifkan" />
-                        @endif
+                        <x-button type="button" variant="secondary" icon="menu-aksi"
+                            aria-label="Aksi lainnya untuk {{ $habit->title }}"
+                            x-data
+                            x-on:click="$dispatch('open-modal', 'habit-actions-{{ $habit->id }}')">Aksi</x-button>
                     </div>
+                    <x-bottom-sheet name="habit-actions-{{ $habit->id }}" :title="'Aksi kebiasaan: '.$habit->title">
+                        <div class="space-y-3">
+                            <x-button href="{{ route('user.habits.edit', $habit) }}" variant="secondary" icon="ubah" class="w-full">Ubah kebiasaan</x-button>
+                            @if ($status === 'archived')
+                                <form method="POST" action="{{ route('user.habits.restore', $habit) }}">
+                                    @csrf
+                                    @method('PATCH')
+                                    <x-button variant="secondary" class="w-full" icon="kembali">Pulihkan kebiasaan</x-button>
+                                </form>
+                                <x-confirm-action :action="route('user.habits.destroy', $habit)"
+                                    title="Hapus kebiasaan permanen?"
+                                    :message="'Kebiasaan '.$habit->title.' dan seluruh riwayat catatannya akan dihapus permanen.'"
+                                    label="Hapus permanen" />
+                            @else
+                                <x-confirm-action :action="route('user.habits.archive', $habit)" method="PATCH"
+                                    title="Arsipkan kebiasaan?"
+                                    :message="'Kebiasaan '.$habit->title.' akan disembunyikan dari daftar aktif. Riwayat aktivitasnya tetap tersimpan.'"
+                                    label="Arsipkan kebiasaan" tone="secondary" icon="nonaktifkan" />
+                            @endif
+                        </div>
+                    </x-bottom-sheet>
                     <details class="habit-history">
                         <summary class="min-h-11 cursor-pointer font-medium text-primary-800"><span>Catatan 7 hari terakhir</span><span class="habit-history-chevron" aria-hidden="true">+</span></summary>
                         <div class="habit-history-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
@@ -180,14 +188,14 @@
             @empty
                 @if ($status !== 'active')
                     <x-empty-state
-                        class="concept-card"
+                        class="surface-card"
                         :title="__('ui.habit.empty_status', ['status' => strtolower($statusOptions[$status])])"
                         :description="__('ui.habit.empty_status_description')"
                     >
                         <x-slot:icon><x-concept-icon name="fl" class="h-7 w-7" /></x-slot:icon>
                     </x-empty-state>
                 @else
-                <section class="concept-card concept-card-yellow px-5 py-12 text-center">
+                <section class="surface-card px-5 py-12 text-center">
                     <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white"><x-concept-icon name="fl" class="h-7 w-7" /></span>
                     <h2 class="text-lg font-semibold">Belum ada kebiasaan</h2>
                     <p class="mt-2 text-sm text-muted">Mulai dengan satu kebiasaan kecil yang ingin dijaga.</p>

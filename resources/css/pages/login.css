@@ -1,11 +1,6 @@
 :root {
-    --ink: #1b1b1b;
-    --bg: #fff4d6;
-    --y: #ffd23f;
-    --g: #7ee8b4;
-    --p: #ff9ec4;
-    --b: #8fb1ff;
-    --o: #ffa95c;
+    --ink: var(--color-ink);
+    --bg: var(--color-canvas);
 }
 
 * {
@@ -39,7 +34,7 @@ body.concept-login-body {
 
 html {
     min-height: 100%;
-    background: #f1efe8;
+    background: var(--color-canvas);
     color: var(--ink);
     font: 14px/1.35 var(--font-sans), sans-serif;
 }
@@ -52,7 +47,7 @@ body.concept-login-body {
     flex-direction: column;
     justify-content: flex-start;
     align-items: flex-start;
-    background: #f1efe8;
+    background: var(--color-canvas);
     color: var(--ink);
 }
 
@@ -65,9 +60,10 @@ body.concept-login-body {
 .ph {
     width: 390px;
     max-width: 100%;
-    background: var(--bg) radial-gradient(#e9d9a6 1.2px, transparent 1.4px) 0 0/16px 16px;
-    border: 3px solid var(--ink);
-    border-radius: 30px;
+    background: var(--color-surface);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
     overflow: hidden;
     display: flex;
     flex-direction: column;
@@ -87,10 +83,10 @@ body.concept-login-body {
     align-items: center;
     gap: 7px;
     padding: 4px 11px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--color-line);
     border-radius: 999px;
     background: #fff;
-    box-shadow: 2px 2px 0 var(--ink);
+    box-shadow: var(--shadow-card);
     color: var(--ink);
     font-family: var(--font-sans), sans-serif;
     font-size: 13px;
@@ -111,7 +107,7 @@ body.concept-login-body {
 
 .auth-home-link:hover {
     transform: translate(-1px, -1px);
-    box-shadow: 3px 3px 0 var(--ink);
+    box-shadow: var(--shadow-card);
 }
 
 .auth-home-link:active {
@@ -123,16 +119,10 @@ body.concept-login-body {
     position: relative;
     padding: 14px;
     background: #fff;
-    border: 3px solid var(--ink);
-    border-radius: 20px;
-    box-shadow: 4px 4px 0 var(--ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-card);
+    box-shadow: var(--shadow-card);
 }
-
-.c.y { background: var(--y); }
-.c.g { background: var(--g); }
-.c.p { background: var(--p); }
-.c.b { background: var(--b); }
-.c.o { background: var(--o); }
 
 .row {
     display: flex;
@@ -185,9 +175,10 @@ h2 {
 .chip {
     display: inline-block;
     padding: 2px 10px;
-    border: 2px solid var(--ink);
+    border: 1px solid var(--color-line);
     border-radius: 99px;
-    background: #fff;
+    background: var(--color-primary-50);
+    color: var(--color-primary-800);
     font-family: var(--font-sans), sans-serif;
     font-size: 12px;
     font-weight: 700;
@@ -268,7 +259,7 @@ h2 {
 .register-hero {
     min-height: 154px;
     padding-right: 112px;
-    background: var(--g);
+    background: var(--color-surface);
 }
 
 .register-hero h1 {
@@ -336,7 +327,7 @@ h2 {
 
 .go.register-go {
     margin-top: 2px;
-    background: var(--g);
+    background: var(--color-primary-700);
 }
 
 .register-links {
@@ -373,13 +364,14 @@ h2 {
     gap: 10px;
     margin-bottom: 10px;
     padding: 5px 8px 5px 5px;
-    border: 2.5px solid var(--ink);
-    border-radius: 14px;
-    background: #fff;
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
 }
 
 .fld:focus-within {
-    box-shadow: 3px 3px 0 var(--ink);
+    border-color: var(--color-primary-600);
+    box-shadow: 0 0 0 3px var(--color-primary-100);
 }
 
 .fld input:focus {
@@ -397,7 +389,7 @@ h2 {
 .fld .ic svg {
     width: 30px;
     height: 30px;
-    filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(2px 3px 0 rgba(27, 27, 27, .28));
+    filter: none;
 }
 
 .fld input {
@@ -516,18 +508,18 @@ h2 {
     height: 54px;
     flex: 1;
     cursor: pointer;
-    border: 3px solid var(--ink);
-    border-radius: 16px;
-    background: var(--y);
-    box-shadow: 4px 4px 0 var(--ink);
-    color: var(--ink);
+    border: 1px solid var(--color-primary-700);
+    border-radius: var(--radius-control);
+    background: var(--color-primary-700);
+    box-shadow: none;
+    color: var(--color-primary-foreground);
     font-family: var(--font-sans), sans-serif;
     font-size: 17px;
     font-weight: 800;
 }
 
 .go:active {
-    transform: translate(4px, 4px);
+    transform: translateY(1px);
     box-shadow: none;
 }
 
@@ -561,10 +553,10 @@ h2 {
 
 .q {
     padding: 10px 2px 9px;
-    border: 2.5px solid var(--ink);
-    border-radius: 16px;
-    background: #fff;
-    box-shadow: 3px 3px 0 var(--ink);
+    border: 1px solid var(--color-line);
+    border-radius: var(--radius-control);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
     text-align: center;
     font-family: var(--font-sans), sans-serif;
     font-size: 12.5px;
@@ -583,7 +575,7 @@ h2 {
 
 .q:hover {
     transform: translateY(-2px);
-    box-shadow: 4px 5px 0 var(--ink);
+    box-shadow: var(--shadow-card);
 }
 
 .q:hover .ic svg {
@@ -592,7 +584,7 @@ h2 {
 
 .q:active {
     transform: translate(2px, 2px);
-    box-shadow: 1px 1px 0 var(--ink);
+    box-shadow: var(--shadow-card);
 }
 
 .q:active .ic svg {
@@ -801,10 +793,10 @@ h2 {
         display: block;
         min-height: 420px;
         padding: 30px;
-        border: 3px solid var(--ink);
-        border-radius: 30px;
-        background: var(--bg) radial-gradient(#e9d9a6 1.2px, transparent 1.4px) 0 0/16px 16px;
-        box-shadow: 6px 6px 0 var(--ink);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-card);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
     }
 
     .desktop-panel .hero-mascot {
@@ -825,9 +817,6 @@ h2 {
     .register-hero {
         min-height: 0;
         padding: 14px;
-        border: 0;
-        border-radius: 0;
-        box-shadow: none;
     }
 
     .register-hero h1 {
@@ -867,10 +856,10 @@ h2 {
         left: 30px;
         width: min(330px, calc(100% - 190px));
         padding: 12px;
-        border: 2.5px solid var(--ink);
-        border-radius: 16px;
-        background: #fff;
-        box-shadow: 3px 3px 0 var(--ink);
+        border: 1px solid var(--color-line);
+        border-radius: var(--radius-control);
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
         font-family: var(--font-sans), sans-serif;
         font-weight: 700;
     }

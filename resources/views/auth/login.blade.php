@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <section class="c b hero-card">
+    <section class="c hero-card">
         <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
         <svg class="hero-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
         <svg class="hero-calendar stk bobf" viewBox="0 0 48 48" aria-hidden="true"><use href="#cl" /></svg>

@@ -111,12 +111,11 @@
 
     <main id="main-content" tabindex="-1" class="user-main min-h-[calc(100dvh-4rem)] px-4 py-6 pb-32 sm:px-6 sm:py-8 lg:ml-64 lg:px-8 lg:pb-10">
         @if (request()->routeIs('user.search'))
-            <form method="GET" action="{{ route('user.search') }}" role="search" class="global-search-wrap mx-auto mb-6 max-w-6xl">
+            <form method="GET" action="{{ route('user.search') }}" role="search" class="global-search-wrap mx-auto mb-6 max-w-6xl px-0">
                 <label for="global-search" class="sr-only">Cari di semua data</label>
                 <div class="global-search-control">
-                    <x-concept-icon name="sc" class="global-search-icon h-5 w-5" />
                     <input id="global-search" name="q" type="search" value="{{ request('q') }}" maxlength="100" required autocomplete="off" placeholder="Cari tugas, kebiasaan, transaksi..." class="global-search-input">
-                    <x-button type="submit" variant="primary" icon-only data-loading-text="Mencari..." aria-label="Cari" title="Cari" icon="cari">
+                    <x-button type="submit" variant="primary" icon-only class="global-search-button" data-loading-text="Mencari..." aria-label="Cari" title="Cari" icon="cari">
                         <x-concept-icon name="sc" class="h-5 w-5" />
                     </x-button>
                 </div>

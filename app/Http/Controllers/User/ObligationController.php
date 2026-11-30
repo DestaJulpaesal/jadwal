@@ -16,7 +16,6 @@ use App\Support\Feedback;
 use App\Support\Rupiah;
 use App\Support\UserClock;
 use Illuminate\Http\Request;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class ObligationController extends Controller
@@ -207,7 +206,7 @@ class ObligationController extends Controller
         $request->merge(['amount_paid' => Rupiah::normalize($request->input('amount_paid'))]);
         $data = $request->validate([
             'due_on' => ['required', 'date_format:Y-m-d'],
-            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$clock->date($request->user())],
+            'paid_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
             'amount_paid' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
             'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
         ]);
@@ -274,7 +273,7 @@ class ObligationController extends Controller
             || $obligation->archived_at
             || $payment->obligation_id !== $obligation->id
             || $payment->user_id !== $request->user()->id, 404);
-        DB::transaction(function () use ($payment) {
+        DatabaseTransaction::immediate(function () use ($payment) {
             if ($payment->transaction_id) {
                 Transaction::whereKey($payment->transaction_id)->delete();
             }

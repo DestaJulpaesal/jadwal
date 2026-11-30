@@ -285,17 +285,17 @@
 
     .user-app .btn-secondary:hover,
     .user-app .btn-icon:hover {
-        background-color: #fff4d6;
+        background-color: var(--color-primary-50);
         border-color: var(--ink);
     }
 
     .user-app .btn-secondary:active,
     .user-app .btn-icon:active {
-        background-color: #ffe9a3;
+        background-color: var(--color-primary-100);
     }
 
     .user-app .btn-primary:active {
-        background-color: #ffa95c;
+        background-color: var(--color-primary-600);
     }
 
     .user-app .btn-danger:active {
@@ -378,7 +378,7 @@
     .user-app .btn-primary {
         border: 2.5px solid var(--ink);
         border-radius: 12px;
-        background-color: var(--y);
+        background-color: var(--color-primary-700);
         box-shadow: 2px 2px 0 var(--ink);
         color: var(--ink);
     }
@@ -414,7 +414,7 @@
         grid-template-columns: minmax(0, 1fr);
         margin-bottom: 0;
         padding: 22px 22px 20px;
-        background-color: var(--b);
+        background-color: var(--color-surface);
         box-shadow: 4px 4px 0 var(--ink);
     }
 
@@ -509,12 +509,12 @@
     }
 
     .user-app .privacy-toggle-stat:hover {
-        background: var(--y);
+        background: var(--color-primary-50);
         transform: translateY(-1px);
     }
 
     .user-app .privacy-toggle-stat[aria-pressed="true"] {
-        background: #ffe9a3;
+        background: var(--color-primary-100);
         border-color: var(--ink);
         box-shadow: 2px 2px 0 var(--ink);
         transform: rotate(-5deg);
@@ -543,11 +543,11 @@
     .user-app .sidebar-profile-footer {
         padding: 16px 20px 20px;
         border-top: 2px solid var(--color-line);
-        background: #fffdf6;
+        background: var(--color-surface);
     }
 
     .user-app .sidebar-profile-card:hover {
-        background: #fff3c9;
+        background: var(--color-primary-50);
     }
 
     @media (min-width: 1024px) {
@@ -582,7 +582,7 @@
         padding: 10px 52px 10px 46px;
         border: 2px solid var(--ink);
         border-radius: 16px;
-        background: #fffefa;
+        background: var(--color-surface);
         box-shadow: 2px 2px 0 var(--ink);
         color: var(--ink);
         font-family: var(--font-sans), sans-serif;
@@ -592,13 +592,13 @@
     }
 
     .user-app .global-search-input:hover {
-        background: #fff8e4;
-        border-color: #b19d70;
+        background: var(--color-primary-50);
+        border-color: var(--color-primary-400);
     }
 
     .user-app .global-search-input:focus {
         border-color: var(--ink);
-        background: #fffdf5;
+        background: var(--color-surface);
         box-shadow: 4px 4px 0 var(--ink);
         outline: none;
     }
@@ -614,31 +614,31 @@
         justify-content: center;
         border: 0;
         border-radius: 10px;
-        background: var(--y);
-        color: var(--ink);
+        background: var(--color-primary-700);
+        color: var(--color-primary-foreground);
         transform: translateY(-50%);
     }
 
     .user-app .global-search-button:hover {
-        background: #ffc928;
+        background: var(--color-primary-600);
         box-shadow: 2px 2px 0 var(--ink);
         transform: translateY(-50%) scale(1.06) rotate(-5deg);
     }
 
     .user-app .global-search-button:active {
-        background: #ffa95c;
+        background: var(--color-primary-700);
         box-shadow: 1px 1px 0 var(--ink);
         transform: translateY(-46%) scale(.94);
     }
 
     .user-app .global-search-result:hover {
-        background: #fff9e8;
+        background: var(--color-primary-50);
         color: var(--ink);
         transform: translateX(4px);
     }
 
     .user-app .global-search-result:active {
-        background: #ffe9a3;
+        background: var(--color-primary-100);
         transform: translateX(6px) scale(.99);
     }
 
@@ -653,7 +653,7 @@
         bottom: 0;
         left: 20px;
         height: 2px;
-        background: var(--y);
+        background: var(--color-primary-700);
         content: "";
         opacity: 0;
         transform: scaleX(0);
@@ -705,7 +705,7 @@
     }
 
     .user-app .nav-link:hover {
-        background: #fff6d8;
+        background: var(--color-primary-50);
         color: var(--ink);
         transform: translateX(2px);
     }
@@ -713,7 +713,7 @@
     .user-app .nav-link-active,
     .user-app .nav-link-active:hover {
         border: 2px solid var(--ink);
-        background: var(--y);
+        background: var(--color-primary-50);
         box-shadow: 2px 2px 0 var(--ink);
         color: var(--ink);
         transform: none;
@@ -961,18 +961,6 @@
         box-shadow: 3px 4px 0 var(--ink);
     }
 
-    .user-app .concept-stat:nth-child(1) {
-        background: #fffaf0;
-    }
-
-    .user-app .concept-stat:nth-child(2) {
-        background: #fff2f8;
-    }
-
-    .user-app .concept-stat:nth-child(3) {
-        background: #f2f7ff;
-    }
-
     .user-app .concept-stat b {
         display: block;
         overflow: hidden;
@@ -1030,29 +1018,13 @@
         transition: transform var(--dur-interaction) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
     }
 
-    .user-app .concept-quick-link:nth-child(1) {
-        background: #effff7;
-    }
-
-    .user-app .concept-quick-link:nth-child(2) {
-        background: #fff5e9;
-    }
-
-    .user-app .concept-quick-link:nth-child(3) {
-        background: #fff3fa;
-    }
-
-    .user-app .concept-quick-link:nth-child(4) {
-        background: #f1f5ff;
-    }
-
     .user-app .concept-quick-link:hover {
         transform: translateY(-3px) rotate(-1deg);
         box-shadow: 4px 6px 0 var(--ink);
     }
 
     .user-app .concept-quick-link:active {
-        background-color: #ffe9a3;
+        background-color: var(--color-primary-100);
         box-shadow: 1px 1px 0 var(--ink);
     }
 
@@ -1174,12 +1146,12 @@
     }
 
     .user-app .dashboard-action-primary {
-        background: var(--y);
-        color: var(--ink);
+        background: var(--color-primary-700);
+        color: var(--color-primary-foreground);
     }
 
     .user-app .dashboard-action-primary:hover {
-        background: #ffe083;
+        background: var(--color-primary-600);
     }
 
     .user-app .dashboard-action-secondary {
@@ -1188,14 +1160,14 @@
     }
 
     .user-app .dashboard-action-secondary:hover {
-        background: #fff8e4;
+        background: var(--color-primary-50);
     }
 
     .user-app .dashboard-action-quiet {
-        border-color: #b7ad9e;
+        border-color: var(--color-line);
         background: transparent;
-        box-shadow: 2px 2px 0 #b7ad9e;
-        color: #5f584f;
+        box-shadow: var(--shadow-card);
+        color: var(--color-muted);
     }
 
     .user-app .dashboard-action-link {
@@ -1219,13 +1191,13 @@
     }
 
     .user-app .dashboard-action-link:hover {
-        background: #fff4d6;
+        background: var(--color-primary-50);
         box-shadow: 3px 3px 0 var(--ink);
         transform: translate(-1px, -1px);
     }
 
     .user-app .dashboard-action-link:active {
-        background: #ffe9a3;
+        background: var(--color-primary-100);
         box-shadow: none;
         transform: translate(2px, 2px) scale(.98);
     }
@@ -1359,13 +1331,13 @@
     }
 
     .user-app .habit-stat-blue {
-        background: #f3f6ff;
-        border-left: 7px solid #82a5f4;
+        background: var(--color-info-soft);
+        border-left: 7px solid var(--color-info);
     }
 
     .user-app .habit-stat-green {
-        background: #f0fff8;
-        border-left: 7px solid #66d99b;
+        background: var(--color-success-soft);
+        border-left: 7px solid var(--color-success);
     }
 
     .user-app .habit-stat-icon {
@@ -1492,11 +1464,11 @@
         bottom: 0;
         left: 0;
         width: 7px;
-        background: var(--y);
+        background: var(--color-primary-200);
     }
 
     .user-app .habit-card-done .habit-card-accent {
-        background: var(--g);
+        background: var(--color-success);
     }
 
     .user-app .habit-progress-label {
@@ -1540,15 +1512,15 @@
     }
 
     .user-app .habit-status-done {
-        background: var(--g);
+        background: var(--color-success-soft);
     }
 
     .user-app .habit-status-pending {
-        background: #fff4d6;
+        background: var(--color-primary-50);
     }
 
     .user-app .habit-status-skipped {
-        background: #f3eaff;
+        background: var(--color-info-soft);
     }
 
     .user-app .habit-activity-summary {
@@ -1564,8 +1536,8 @@
         align-items: center;
         padding: 3px 8px;
         border-radius: 999px;
-        background: #effff7;
-        color: #276247;
+        background: var(--color-success-soft);
+        color: var(--color-success);
         font-size: 11px;
         font-weight: 900;
     }
@@ -1765,7 +1737,7 @@
         flex: 0 0 auto;
         border: 2px solid var(--ink);
         border-radius: 18px;
-        background: var(--y);
+        background: var(--color-primary-50);
         box-shadow: 3px 3px 0 var(--ink);
     }
 
@@ -1795,7 +1767,7 @@
         padding: 20px;
         border: 2px solid #e8dfcb;
         border-radius: 18px;
-        background: #fffdf6;
+        background: var(--color-surface);
     }
 
     .user-app .habit-form-section-heading {
@@ -1813,13 +1785,13 @@
         flex: 0 0 auto;
         border: 2px solid var(--ink);
         border-radius: 50%;
-        background: var(--b);
+        background: var(--color-primary-100);
         font-size: 13px;
         font-weight: 900;
     }
 
     .user-app .habit-form-section:nth-of-type(3) .habit-form-step {
-        background: var(--g);
+        background: var(--color-primary-200);
     }
 
     .user-app .habit-form-section-heading h2 {
@@ -1902,7 +1874,7 @@
 
     .user-app .habit-day-setting:has(input[type="checkbox"]:checked) {
         border-color: var(--ink);
-        background: #fff4d6;
+        background: var(--color-primary-50);
         box-shadow: 2px 2px 0 var(--ink);
     }
 
@@ -1929,7 +1901,7 @@
         padding: 11px 13px;
         border: 2px dashed #d9d0b8;
         border-radius: 13px;
-        background: #fff4d6;
+        background: var(--color-primary-50);
         color: #645f57;
         font-size: 12px;
     }
@@ -1966,8 +1938,8 @@
 
     .user-app .habit-target-preview.is-ready {
         border-color: var(--ink);
-        background: #effff7;
-        color: #276247;
+        background: var(--color-success-soft);
+        color: var(--color-success);
     }
 
     .user-app .habit-history summary {
@@ -1990,7 +1962,7 @@
         justify-content: center;
         border: 2px solid var(--ink);
         border-radius: 50%;
-        background: #fff4d6;
+        background: var(--color-primary-50);
         font-size: 20px;
         line-height: 1;
     }
@@ -2001,7 +1973,7 @@
 
     .user-app .habit-day {
         min-height: 92px;
-        background: #fffdf6;
+        background: var(--color-surface);
     }
 
     .user-app .habit-day p:first-child {
@@ -2033,12 +2005,6 @@
     .user-app .page-heading .k {
         color: #645f57;
     }
-
-    .user-app .concept-card-yellow { background-color: var(--y); }
-    .user-app .concept-card-green { background-color: var(--g); }
-    .user-app .concept-card-pink { background-color: var(--p); }
-    .user-app .concept-card-blue { background-color: var(--b); }
-    .user-app .concept-card-orange { background-color: var(--o); }
 
     .user-app .concept-item {
         display: flex;
@@ -2074,7 +2040,7 @@
         display: block;
         height: 100%;
         border-right: 2px solid var(--ink);
-        background: var(--y);
+        background: var(--color-primary-600);
     }
 
     .user-app .concept-heading .concept-icon {

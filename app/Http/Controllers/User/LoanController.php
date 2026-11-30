@@ -13,7 +13,6 @@ use App\Support\Rupiah;
 use App\Support\UserClock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 
 class LoanController extends Controller
@@ -106,12 +105,12 @@ class LoanController extends Controller
             'direction' => ['required', Rule::in(array_column(LoanDirection::cases(), 'value'))],
             'counterparty' => ['required', 'string', 'max:80'],
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
-            'loan_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$clock->date($request->user())],
+            'loan_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
             'due_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:loan_date'],
             'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
-        DB::transaction(function () use ($request, $data) {
+        DatabaseTransaction::immediate(function () use ($request, $data) {
             $loan = $request->user()->loans()->create($data);
             if (! empty($data['wallet_id'])) {
                 $request->user()->transactions()->create([
@@ -156,7 +155,7 @@ class LoanController extends Controller
             $rules += [
                 'direction' => ['required', Rule::in(array_column(LoanDirection::cases(), 'value'))],
                 'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
-                'loan_date' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$clock->date($request->user())],
+                'loan_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
                 'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
             ];
             $rules['due_on'] = ['nullable', 'date_format:Y-m-d', 'after_or_equal:loan_date'];
@@ -231,7 +230,7 @@ class LoanController extends Controller
         $request->merge(['amount' => Rupiah::normalize($request->input('amount'))]);
         $data = $request->validate([
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
-            'paid_on' => ['required', 'date_format:Y-m-d', 'before_or_equal:'.$clock->date($request->user())],
+            'paid_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
             'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
@@ -270,7 +269,7 @@ class LoanController extends Controller
             || $loan->archived_at
             || $repayment->loan_id !== $loan->id
             || $repayment->user_id !== $request->user()->id, 404);
-        DB::transaction(function () use ($repayment) {
+        DatabaseTransaction::immediate(function () use ($repayment) {
             if ($repayment->transaction_id) {
                 \App\Models\Transaction::whereKey($repayment->transaction_id)->delete();
             }

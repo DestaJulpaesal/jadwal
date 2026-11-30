@@ -8,7 +8,7 @@
     $onReportsPage = request()->routeIs('user.reports.index');
 @endphp
 
-<section class="concept-card concept-card-white" aria-labelledby="budget-title">
+<section class="surface-card p-5" aria-labelledby="budget-title">
     <div class="concept-card-header">
         <div>
             <h2 id="budget-title" class="text-lg font-semibold">{{ __('ui.budget.title') }}</h2>

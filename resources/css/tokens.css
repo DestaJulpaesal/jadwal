@@ -2,13 +2,8 @@
 :root {
     color-scheme: light;
     --font-sans: "Figtree", ui-sans-serif, system-ui, sans-serif;
-    --ink: #1b1b1b;
-    --bg: #fff4d6;
-    --y: #ffd23f;
-    --g: #7ee8b4;
-    --p: #ff9ec4;
-    --b: #8fb1ff;
-    --o: #ffa95c;
+    --ink: var(--color-ink);
+    --bg: var(--color-canvas);
     --color-canvas: #f7f8f5;
     --color-surface: #ffffff;
     --color-ink: #1d2925;

@@ -1,5 +1,5 @@
 <x-guest-layout>
-    <section class="c g register-hero">
+    <section class="c register-hero">
         <svg class="register-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
         <svg class="register-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
         <p class="k">Jadwal Harian</p>

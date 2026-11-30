@@ -56,7 +56,6 @@ body.user-app .nav-link-active:hover {
 }
 
 body.user-app .surface-card,
-body.user-app .concept-card,
 body.user-app .money-summary-card,
 body.user-app .habit-card,
 body.user-app .settings-choice {
@@ -67,12 +66,7 @@ body.user-app .settings-choice {
     transition: box-shadow var(--dur-base) var(--ease-standard), border-color var(--dur-base) var(--ease-standard);
 }
 
-body.user-app .concept-card {
-    padding: 20px;
-}
-
 body.user-app .surface-card:hover,
-body.user-app .concept-card:hover,
 body.user-app .money-summary-card:hover,
 body.user-app .habit-card:hover,
 body.user-app .settings-choice:hover {
@@ -80,34 +74,10 @@ body.user-app .settings-choice:hover {
     transform: none;
 }
 
-body.user-app .concept-card-yellow {
-    background-color: #fff8df;
-}
-
-body.user-app .concept-card-green {
-    background-color: #eff8f2;
-}
-
-body.user-app .concept-card-pink {
-    background-color: #fff1f6;
-}
-
-body.user-app .concept-card-blue {
-    background-color: #eff4ff;
-}
-
-body.user-app .concept-card-orange {
-    background-color: #fff3e8;
-}
-
-body.user-app .concept-card-purple {
-    background-color: #f4f0ff;
-}
-
 body.user-app .dashboard-page .concept-hero {
     padding: 24px;
-    border-color: #7d9de8;
-    background-color: var(--b);
+    border-color: var(--color-line);
+    background-color: var(--color-surface);
     box-shadow: var(--shadow-card);
 }
 
@@ -133,12 +103,18 @@ body.user-app .habit-metrics .habit-stat,
 body.user-app .money-summary-card {
     border: 1px solid var(--color-line);
     border-radius: 12px;
+    background-color: var(--color-surface);
     box-shadow: none;
 }
 
 body.user-app .concept-stat:hover {
     box-shadow: none;
     transform: none;
+}
+
+body.user-app .concept-stat span,
+body.user-app .dashboard-hero-note {
+    color: var(--color-muted);
 }
 
 body.user-app .concept-card-header {
@@ -272,6 +248,11 @@ body.user-app .user-page-header > div:first-child > p:last-child {
 
 body.user-app .habit-card-accent {
     width: 4px;
+    background-color: var(--color-primary-200);
+}
+
+body.user-app .habit-card-done .habit-card-accent {
+    background-color: var(--color-success);
 }
 
 body.user-app .habit-card-actions {
@@ -280,8 +261,64 @@ body.user-app .habit-card-actions {
     background: var(--color-canvas);
 }
 
+body.user-app .habit-hero {
+    border: 1px solid var(--color-line);
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+body.user-app .habit-hero::after {
+    display: none;
+}
+
+body.user-app .habit-heading-icon {
+    border: 1px solid var(--color-line);
+    background: var(--color-primary-50);
+    box-shadow: none;
+    color: var(--color-primary-800);
+}
+
+body.user-app .habit-add-button {
+    box-shadow: none;
+}
+
+body.user-app .habit-stat,
+body.user-app .habit-stat-blue,
+body.user-app .habit-stat-green {
+    border: 1px solid var(--color-line);
+    border-radius: 12px;
+    background: var(--color-surface);
+    box-shadow: none;
+}
+
+body.user-app .habit-stat-icon {
+    border: 0;
+    background: var(--color-primary-50);
+    box-shadow: none;
+    color: var(--color-primary-800);
+}
+
+body.user-app .habit-date-pill,
+body.user-app .habit-count-pill {
+    border: 1px solid var(--color-line);
+    background: var(--color-canvas);
+    color: var(--color-ink);
+}
+
 body.user-app .habit-metrics .habit-stat {
     min-height: 64px;
+}
+
+body.user-app form.global-search-wrap {
+    width: min(100%, 720px);
+    margin-inline: auto;
+}
+
+body.user-app form.global-search-wrap .global-search-control {
+    position: relative !important;
+    width: 100%;
+    margin-inline: auto;
+    transform: none;
 }
 
 body.user-app .global-search-control:focus-within {
@@ -289,6 +326,7 @@ body.user-app .global-search-control:focus-within {
 }
 
 body.user-app .global-search-input {
+    padding-left: 16px;
     border: 1px solid var(--color-line);
     border-radius: 12px;
     background: var(--color-surface);
@@ -302,7 +340,15 @@ body.user-app .global-search-input:focus {
     box-shadow: 0 0 0 3px var(--color-primary-100);
 }
 
-body.user-app .global-search-button {
+body.user-app form.global-search-wrap .global-search-button {
+    position: absolute !important;
+    top: 50%;
+    right: 8px;
+    width: 40px;
+    min-width: 40px;
+    height: 40px;
+    min-height: 40px;
+    padding: 0;
     border-radius: 9px;
     background: var(--color-primary-700);
     color: var(--color-primary-foreground, #fff);
@@ -314,6 +360,11 @@ body.user-app .global-search-button:active {
     background: var(--color-primary-800);
     box-shadow: none;
     transform: translateY(-50%);
+}
+
+body.user-app .global-search-button svg {
+    width: 20px;
+    height: 20px;
 }
 
 body.user-app #mobileNavigationMenu {
