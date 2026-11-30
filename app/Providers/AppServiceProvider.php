@@ -3,6 +3,7 @@
 namespace App\Providers;
 
 use Illuminate\Database\Eloquent\Model;
+use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
@@ -10,6 +11,7 @@ use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use App\Support\ImmediateSQLiteConnection;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -26,6 +28,13 @@ class AppServiceProvider extends ServiceProvider
      */
     public function boot(): void
     {
+        Connection::resolverFor('sqlite', static fn ($pdo, $database, $prefix, $config) => new ImmediateSQLiteConnection(
+            $pdo,
+            $database,
+            $prefix,
+            $config
+        ));
+
         $viteHotFile = config('app.vite_hot_file');
         if (is_string($viteHotFile) && $viteHotFile !== '') {
             Vite::useHotFile($viteHotFile);

@@ -7,11 +7,11 @@ use App\Models\User;
 use App\Providers\RouteServiceProvider;
 use App\Services\MoneyCategoryPresetSeeder;
 use App\Support\Feedback;
+use App\Support\Db as DatabaseTransaction;
 use Illuminate\Auth\Events\Registered;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Hash;
 use Illuminate\Validation\Rules\Password;
 use Illuminate\View\View;
@@ -43,7 +43,7 @@ class RegisteredUserController extends Controller
             'password' => 'kata sandi',
         ]);
 
-        $user = DB::transaction(function () use ($request, $presetSeeder) {
+        $user = DatabaseTransaction::immediate(function () use ($request, $presetSeeder) {
             $user = User::create([
                 'name' => $request->name,
                 'email' => $request->email,
