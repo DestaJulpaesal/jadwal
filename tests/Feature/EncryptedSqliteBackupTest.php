@@ -186,6 +186,52 @@ class EncryptedSqliteBackupTest extends TestCase
         }
     }
 
+    public function test_wrong_encryption_key_is_rejected_without_replacing_database(): void
+    {
+        $testDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'jadwal-backup-wrong-key-'.bin2hex(random_bytes(6));
+        $databasePath = $testDirectory.DIRECTORY_SEPARATOR.'database.sqlite';
+        $backupDirectory = $testDirectory.DIRECTORY_SEPARATOR.'backups';
+        $photosDirectory = $testDirectory.DIRECTORY_SEPARATOR.'profile-photos';
+        File::ensureDirectoryExists($testDirectory);
+        File::ensureDirectoryExists($photosDirectory);
+
+        $pdo = new PDO('sqlite:'.$databasePath);
+        $pdo->exec('CREATE TABLE users (id INTEGER PRIMARY KEY)');
+        $pdo->exec('CREATE TABLE backup_test_records (id INTEGER PRIMARY KEY, value TEXT NOT NULL)');
+        $pdo->exec("INSERT INTO backup_test_records (value) VALUES ('original')");
+        $pdo = null;
+
+        config([
+            'database.default' => 'sqlite',
+            'database.connections.sqlite.database' => $databasePath,
+            'backup.directory' => $backupDirectory,
+            'backup.profile_photos_directory' => $photosDirectory,
+            'backup.encryption_key' => base64_encode(random_bytes(32)),
+        ]);
+        DB::purge('sqlite');
+
+        try {
+            $backupPath = app(EncryptedSqliteBackup::class)->create();
+            DB::connection('sqlite')->table('backup_test_records')->update(['value' => 'changed']);
+            config(['backup.encryption_key' => base64_encode(random_bytes(32))]);
+
+            try {
+                app(EncryptedSqliteBackup::class)->restore(basename($backupPath));
+                $this->fail('A backup encrypted with another key must not be restored.');
+            } catch (\RuntimeException $exception) {
+                $this->assertStringContainsString('authenticated or decrypted', $exception->getMessage());
+            }
+
+            $this->assertSame(
+                'changed',
+                DB::connection('sqlite')->table('backup_test_records')->value('value')
+            );
+        } finally {
+            DB::purge('sqlite');
+            File::deleteDirectory($testDirectory);
+        }
+    }
+
     public function test_legacy_jdbak1_backup_can_still_be_restored(): void
     {
         $testDirectory = sys_get_temp_dir().DIRECTORY_SEPARATOR.'jadwal-backup-legacy-test-'.bin2hex(random_bytes(6));
