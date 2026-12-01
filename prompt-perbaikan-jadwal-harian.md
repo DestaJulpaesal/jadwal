@@ -15,6 +15,7 @@ Proyek ini masih memakai kerangka aplikasi gaya lama (`app/Http/Kernel.php`, `ap
 1. JANGAN menyentuh `README.md`. Pemilik akan memperbaruinya sendiri.
 2. JANGAN mengubah tampilan visual (Konsep B: nav bawah mobile berlekuk, header & sidebar fixed, kartu beranda 1 kolom di mobile, ikon & font kustom). Refactor harus menghasilkan HTML/CSS yang setara. Kalau ragu, jangan ubah.
 3. JANGAN me-rename, menghapus, atau mengedit isi migrasi yang sudah ada (database lokal pemilik sudah termigrasi). Perubahan skema hanya lewat migrasi BARU dengan timestamp unik.
+
 4. Sebelum refactor apa pun, pastikan ada tes yang mengunci perilaku saat ini (characterization test). Jika belum ada, tulis dulu dan pastikan lulus pada kode LAMA, baru refactor.
 5. Satu fase = satu commit terpisah dengan pesan jelas. Jika tes gagal, perbaiki atau batalkan perubahan fase itu; jangan lanjut ke fase berikutnya dengan tes merah.
 6. Jangan mengarang fakta. Setiap isi dokumen harus berasal dari kode/konfigurasi yang benar-benar ada. Jika sesuatu tidak bisa diverifikasi, tulis "belum diverifikasi".

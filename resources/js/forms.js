@@ -394,6 +394,31 @@ const initializeForms = () => {
     document.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target : null;
         handlePasswordToggle(target);
+        const walletPreset = target?.closest('[data-wallet-preset], [data-wallet-custom]');
+
+        if (walletPreset) {
+            const form = walletPreset.closest('form');
+            const type = form && Array.from(form.querySelectorAll('input[name="type"]'))
+                .find((field) => field.value === walletPreset.dataset.walletType);
+            const name = form?.querySelector('#wallet_name');
+
+            if (form && type && name) {
+                type.checked = true;
+                dispatchFieldChange(type);
+                name.value = walletPreset.hasAttribute('data-wallet-custom')
+                    ? ''
+                    : walletPreset.dataset.walletPreset;
+                dispatchFieldChange(name);
+
+                const providerGroup = walletPreset.closest('[data-conditional-field]');
+                providerGroup?.querySelectorAll('[data-wallet-preset]').forEach((button) => {
+                    button.setAttribute('aria-pressed', String(button === walletPreset));
+                });
+
+                name.focus();
+            }
+        }
+
         const cancel = target?.closest('[data-cancel-form]');
         const guardedForm = cancel?.closest('form[data-dirty-guard]');
 

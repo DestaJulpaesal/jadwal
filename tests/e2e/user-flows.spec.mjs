@@ -38,6 +38,33 @@ test('browser back returns to the previous authenticated page', async ({ page })
     await expect(page.getByRole('heading', { name: 'Kalender', level: 1 })).toBeVisible();
 });
 
+test('wallet presets fill the selected provider and wallet type', async ({ page }) => {
+    await page.goto('/dashboard/money?section=wallets');
+    await page.getByRole('button', { name: 'Tambah dompet' }).click();
+    await page.getByText('Dompet digital', { exact: true }).click();
+    const ewalletLogos = page.locator('[data-condition-value="ewallet"] [data-wallet-preset] img');
+    await expect(ewalletLogos).toHaveCount(6);
+    await expect.poll(() => ewalletLogos.evaluateAll((images) => images.every((image) => (
+        image.complete && image.naturalWidth > 0 && new URL(image.currentSrc).origin === location.origin
+    )))).toBe(true);
+
+    await page.getByText('Bank', { exact: true }).click();
+    const bankLogos = page.locator('[data-condition-value="bank"] [data-wallet-preset] img');
+    await expect(bankLogos).toHaveCount(11);
+    await expect.poll(() => bankLogos.evaluateAll((images) => images.every((image) => (
+        image.complete && image.naturalWidth > 0 && new URL(image.currentSrc).origin === location.origin
+    )))).toBe(true);
+
+    await page.getByText('Dompet digital', { exact: true }).click();
+    const danaPreset = page.getByRole('button', { name: 'DANA', exact: true });
+    await expect(danaPreset.locator('img')).toHaveAttribute('src', /\/images\/wallets\/dana\.png$/);
+    await expect(danaPreset.locator('img')).toHaveAttribute('alt', '');
+    await danaPreset.click();
+
+    await expect(page.locator('#wallet_name')).toHaveValue('DANA');
+    await expect(page.getByRole('radio', { name: 'Dompet digital' })).toBeChecked();
+});
+
 test('offline navigation shows the cached offline page', async ({ page, context }) => {
     await page.goto('/dashboard');
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);

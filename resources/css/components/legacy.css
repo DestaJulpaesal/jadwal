@@ -410,6 +410,7 @@
 
     .user-app .concept-hero {
         display: grid;
+        position: relative;
         min-height: 0;
         grid-template-columns: minmax(0, 1fr);
         margin-bottom: 0;

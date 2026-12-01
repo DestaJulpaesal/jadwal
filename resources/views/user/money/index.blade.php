@@ -5,7 +5,14 @@
 @section('content')
     <div class="mx-auto max-w-6xl space-y-5">
         <x-page-header eyebrow="Catatan pribadi" title="Keuangan" description="Pantau saldo dompet dan arus uang bulanan.">
-            <p class="concept-chip">{{ $monthLabel }}</p>
+            <div class="flex flex-wrap items-center gap-2">
+                <p class="concept-chip">{{ $monthLabel }}</p>
+                <x-button
+                    :href="route('user.money.index', ['section' => 'transactions', 'create' => 'transaction'])"
+                    variant="secondary"
+                    icon="tambah"
+                >{{ __('ui.money.scan_receipt') }}</x-button>
+            </div>
         </x-page-header>
         @include('user.partials.finance-subnav')
         @if ($negativeWallets->isNotEmpty())
@@ -333,6 +340,27 @@
         </div>
         @endif
         @if ($section === 'wallets')
+            @php
+                $walletProviderLogos = [
+                    'BCA' => ['file' => 'bca.svg', 'background' => 'bg-primary-700'],
+                    'BNI' => ['file' => 'bni.png', 'background' => 'bg-white'],
+                    'BRI' => ['file' => 'bri.png', 'background' => 'bg-white'],
+                    'CIMB Niaga' => ['file' => 'cimb-niaga.svg', 'background' => 'bg-primary-700'],
+                    'Jenius' => ['file' => 'jenius.svg', 'background' => 'bg-white'],
+                    'Mandiri' => ['file' => 'mandiri.png', 'background' => 'bg-white'],
+                    'BSI' => ['file' => 'bsi.png', 'background' => 'bg-white'],
+                    'BTN' => ['file' => 'btn.png', 'background' => 'bg-white'],
+                    'Permata' => ['file' => 'permata.png', 'background' => 'bg-white'],
+                    'Jago' => ['file' => 'jago.png', 'background' => 'bg-white'],
+                    'SeaBank' => ['file' => 'seabank-app.png', 'background' => 'bg-white'],
+                    'DANA' => ['file' => 'dana.png', 'background' => 'bg-white'],
+                    'GoPay' => ['file' => 'gopay.webp', 'background' => 'bg-white'],
+                    'i.saku' => ['file' => 'i-saku.png', 'background' => 'bg-white'],
+                    'LinkAja' => ['file' => 'linkaja.svg', 'background' => 'bg-primary-700'],
+                    'OVO' => ['file' => 'ovo.png', 'background' => 'bg-primary-700'],
+                    'ShopeePay' => ['file' => 'shopeepay.svg', 'background' => 'bg-primary-700'],
+                ];
+            @endphp
             <x-bottom-sheet name="wallet-create" title="Tambah dompet" :show="old('form_context') === 'wallet-create' && $errors->any()">
                 @if (old('form_context') === 'wallet-create')
                     <x-error-summary :errors="$errors->messages()" title="Dompet belum tersimpan. Periksa isian berikut:" />
@@ -340,13 +368,53 @@
                 <form method="POST" action="{{ route('user.money.wallets.store') }}" class="space-y-4" data-dirty-guard>
                     @csrf
                     <input type="hidden" name="form_context" value="wallet-create">
-                    <x-field id="wallet_name" label="Nama dompet" help="Gunakan nama yang mudah dikenali, misalnya Tunai atau Bank." required :error="$errors->first('name')">
-                        <input id="wallet_name" name="name" value="{{ old('name') }}" required maxlength="60" autocapitalize="words" data-validate-on-blur class="form-control">
+                    <x-field id="wallet_name" label="Nama dompet" :help="__('ui.wallet.name_help')" required :error="$errors->first('name')">
+                        <input id="wallet_name" name="name" value="{{ old('name', 'Dompet tunai') }}" required maxlength="60" autocapitalize="words" data-validate-on-blur class="form-control">
                     </x-field>
                     <x-segmented name="type" label="Jenis dompet"
                         :options="collect($walletTypes)->mapWithKeys(fn ($type) => [$type->value => $type->label()])->all()"
                         :value="old('type', $walletTypes[0]->value)" help="Pilih tempat penyimpanan uang ini." required
                         :error="$errors->first('type')" />
+                    <div data-conditional-field data-condition-name="type" data-condition-value="bank" class="space-y-2">
+                        <p class="field-label">{{ __('ui.wallet.bank_heading') }}</p>
+                        <p class="field-help">{{ __('ui.wallet.provider_help') }}</p>
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            @foreach (__('ui.wallet.providers.bank') as $provider)
+                                @php($logo = $walletProviderLogos[$provider] ?? null)
+                                <button type="button" class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-sm font-semibold text-ink transition-colors hover:bg-primary-50 aria-pressed:border-primary-700 aria-pressed:bg-primary-50" data-wallet-preset="{{ $provider }}" data-wallet-type="bank" aria-pressed="{{ old('name') === $provider ? 'true' : 'false' }}">
+                                    <span class="flex h-9 w-16 items-center justify-center rounded-md {{ $logo['background'] ?? 'bg-primary-50 text-primary-700' }}">
+                                        @if ($logo)
+                                            <img src="{{ asset('images/wallets/'.$logo['file']) }}" alt="" class="max-h-8 max-w-14 object-contain" loading="lazy" decoding="async">
+                                        @else
+                                            <x-icon name="keuangan" class="h-5 w-5" />
+                                        @endif
+                                    </span>
+                                    <span>{{ $provider }}</span>
+                                </button>
+                            @endforeach
+                            <button type="button" class="min-h-14 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-primary-50" data-wallet-custom data-wallet-type="bank">{{ __('ui.wallet.custom_provider') }}</button>
+                        </div>
+                    </div>
+                    <div data-conditional-field data-condition-name="type" data-condition-value="ewallet" class="space-y-2">
+                        <p class="field-label">{{ __('ui.wallet.ewallet_heading') }}</p>
+                        <p class="field-help">{{ __('ui.wallet.provider_help') }}</p>
+                        <div class="grid grid-cols-2 gap-2 sm:grid-cols-3">
+                            @foreach (__('ui.wallet.providers.ewallet') as $provider)
+                                @php($logo = $walletProviderLogos[$provider] ?? null)
+                                <button type="button" class="flex min-h-20 flex-col items-center justify-center gap-1 rounded-xl border border-line bg-white px-2 py-2 text-sm font-semibold text-ink transition-colors hover:bg-primary-50 aria-pressed:border-primary-700 aria-pressed:bg-primary-50" data-wallet-preset="{{ $provider }}" data-wallet-type="ewallet" aria-pressed="{{ old('name') === $provider ? 'true' : 'false' }}">
+                                    <span class="flex h-9 w-16 items-center justify-center rounded-md {{ $logo['background'] ?? 'bg-primary-50 text-primary-700' }}">
+                                        @if ($logo)
+                                            <img src="{{ asset('images/wallets/'.$logo['file']) }}" alt="" class="max-h-8 max-w-14 object-contain" loading="lazy" decoding="async">
+                                        @else
+                                            <x-icon name="keuangan" class="h-5 w-5" />
+                                        @endif
+                                    </span>
+                                    <span>{{ $provider }}</span>
+                                </button>
+                            @endforeach
+                            <button type="button" class="min-h-14 rounded-xl border border-line bg-white px-3 py-2 text-sm font-semibold text-ink transition-colors hover:bg-primary-50" data-wallet-custom data-wallet-type="ewallet">{{ __('ui.wallet.custom_provider') }}</button>
+                        </div>
+                    </div>
                     <x-money-input id="opening_balance" name="opening_balance" label="Saldo awal" :value="old('opening_balance', '0')" :error="$errors->first('opening_balance')" />
                     <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                         <x-button type="button" variant="secondary" icon="kembali" x-on:click="$dispatch('close')">Batal</x-button>
