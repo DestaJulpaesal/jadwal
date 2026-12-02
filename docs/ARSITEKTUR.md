@@ -17,7 +17,7 @@ Audit dilakukan pada project di root ini: `C:\jadwal\list`. Yang dibaca meliputi
 - `TaskController` mengubah waktu input lokal ke UTC, lalu menampilkan konflik dalam zona waktu pemilik. `UserController` membentuk dashboard dan kalender dari tugas milik pengguna, mengubah rentang lokal ke UTC, serta memulai minggu pada Senin.
 - Model domain saat ini mencakup tugas, kategori, kebiasaan/log, target/perubahan target, dompet, kategori uang, transaksi, tagihan/pembayaran, pinjaman/pelunasan, notifikasi, dan preferensi pengguna. Relasi Eloquent menggunakan generic PHPDoc untuk tipe parent/related model.
 - `app/Services`, `app/Support`, enum domain, policy, form request, factory, dan test tersedia untuk modul yang sudah dibangun. `DatabaseSeeder` menyiapkan status tugas bawaan; data demo hanya digunakan di environment `local`.
-- `app/Console/Kernel` menjadwalkan backup, housekeeping, dan ringkasan pengguna sesuai preferensi. Queue default tetap `sync`; jangan mengasumsikan worker aktif kecuali deployment mengaturnya.
+- `app/Console/Kernel` menjadwalkan backup, housekeeping, dan ringkasan pengguna sesuai preferensi. `.env.example` memakai antrean `database`; worker `queue:work --stop-when-empty --max-time=50` dijadwalkan setiap menit. Environment pengujian tetap `QUEUE_CONNECTION=sync`.
 - Jumlah test Unit dan Feature dapat berubah; gunakan hasil run terbaru sebagai acuan, bukan angka tetap dalam dokumen.
 - `.env.example` di root aplikasi menggunakan SQLite. Ada subfolder `list/` dengan beberapa berkas lama/duplikat, termasuk `.env.example` yang berbeda; acuan fase berikutnya adalah root aplikasi ini, bukan salinan parsial tersebut.
 

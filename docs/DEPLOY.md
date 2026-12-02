@@ -66,6 +66,14 @@ php artisan view:cache
 php artisan event:cache
 ```
 
+`npm run build` menyalin aset OCR Tesseract dari paket Node ke
+`public/vendor/tesseract/`. Folder ini sengaja tidak dilacak Git. Jika
+`ind.traineddata` belum tersedia di folder tujuan dan skrip tidak menemukan
+salinan yang cocok, skrip mengunduhnya dari GitHub pada proses build dan
+memvalidasi SHA-256. Pastikan jaringan build dapat menjangkau GitHub atau
+siapkan aset hasil cache/build yang sah sebelum rilis. Kegagalan unduhan atau
+checksum akan membuat proses build gagal, bukan melanjutkan dengan aset rusak.
+
 4. Verifikasi `/up`, login, halaman utama, foto profil, log, dan status proses scheduler/worker.
 5. Jalankan `php artisan up` setelah verifikasi. Jika rilis gagal, tahan maintenance mode, kembalikan kode sebelumnya, lalu pulihkan cadangan hanya bila migrasi membuat database tidak kompatibel dengan kode sebelumnya.
 
