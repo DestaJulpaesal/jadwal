@@ -69,7 +69,10 @@ class UserStreakTest extends TestCase
             ->assertViewHas('currentStreak', 0)
             ->assertViewHas('bestStreak', 1)
             ->assertViewHas('activeToday', false)
-            ->assertSee('Rentetan akan dimulai lagi');
+            ->assertSee('Rentetan akan dimulai lagi')
+            ->assertSee('streak-header-link--unlit', false)
+            ->assertSee('data-streak-count="0"', false)
+            ->assertSee('Api belum menyala');
     }
 
     public function test_streak_history_keeps_the_highest_record_at_the_top_after_a_longer_streak_has_ended(): void
@@ -137,6 +140,12 @@ class UserStreakTest extends TestCase
             'id' => $task->id,
             'completed_at' => '2026-11-09 16:00:00',
         ]);
+
+        $this->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('streak-header-link--lit', false)
+            ->assertSee('data-streak-count="1"', false)
+            ->assertSee('Api menyala hari ini');
     }
 
     public function test_streak_uses_the_users_local_midnight_boundary(): void

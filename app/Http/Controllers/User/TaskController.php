@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers\User;
 
+use App\Enums\TaskPriority;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\BulkTaskRequest;
 use App\Http\Requests\SaveTaskRequest;
@@ -36,6 +37,7 @@ class TaskController extends Controller
             'search' => ['nullable', 'string', 'max:100'],
             'status_id' => ['nullable', 'integer', 'exists:task_statuses,id'],
             'due' => ['nullable', Rule::in(['today', 'upcoming', 'overdue', 'none'])],
+            'schedule' => ['nullable', Rule::in(['unscheduled'])],
             'category_id' => [
                 'nullable',
                 'integer',
@@ -43,7 +45,8 @@ class TaskController extends Controller
                     fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $request->user()->id)
                 ),
             ],
-            'sort' => ['nullable', Rule::in(['due', 'created', 'title'])],
+            'priority' => ['nullable', Rule::enum(TaskPriority::class)],
+            'sort' => ['nullable', Rule::in(['due', 'created', 'title', 'priority'])],
         ]);
         $list = $this->taskListQuery->paginate($request->user(), $filters);
         $categories = $this->availableCategories($request->user());
@@ -58,8 +61,14 @@ class TaskController extends Controller
     public function create(Request $request)
     {
         $this->authorize('create', Task::class);
+        $selectedDate = $request->validate([
+            'date' => ['nullable', 'date_format:Y-m-d'],
+        ])['date'] ?? null;
 
-        return view('user.tasks.create', $this->formData($request->user()));
+        return view('user.tasks.create', [
+            ...$this->formData($request->user()),
+            'defaultDate' => $selectedDate,
+        ]);
     }
 
     public function store(SaveTaskRequest $request)
@@ -79,6 +88,7 @@ class TaskController extends Controller
             $task = $request->user()->tasks()->create([
                 'category_id' => $category?->id,
                 'task_status_id' => $validated['task_status_id'] ?? null,
+                'priority' => $validated['priority'] ?? TaskPriority::Medium,
                 'completed_at' => $completedAt,
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,
@@ -132,6 +142,7 @@ class TaskController extends Controller
             $task->update([
                 'category_id' => $category?->id,
                 'task_status_id' => $validated['task_status_id'] ?? null,
+                'priority' => $validated['priority'] ?? $task->priority,
                 'completed_at' => $completedAt,
                 'title' => $validated['title'],
                 'description' => $validated['description'] ?? null,

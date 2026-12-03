@@ -54,10 +54,6 @@
             </nav>
             <div class="mt-auto border-t border-line p-4">
                 <x-sidebar-profile-card :user="auth()->user()" />
-                <form method="POST" action="{{ route('logout') }}" class="mt-3">
-                    @csrf
-                    <x-button type="submit" variant="ghost" class="w-full justify-start"><x-icon name="keluar" class="h-5 w-5" />Keluar</x-button>
-                </form>
             </div>
         </aside>
         <div class="min-w-0 flex-1 md:ml-64">

@@ -12,7 +12,7 @@
     $duration = $action ? 8000 : 6000;
 @endphp
 
-<div data-toast data-toast-duration="{{ $duration }}" role="{{ $type === 'error' ? 'alert' : 'status' }}" aria-live="{{ $type === 'error' ? 'assertive' : 'polite' }}" class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-card {{ $tone }}">
+<div data-toast data-toast-type="{{ $type }}" data-toast-duration="{{ $duration }}" role="{{ $type === 'error' ? 'alert' : 'status' }}" aria-live="{{ $type === 'error' ? 'assertive' : 'polite' }}" class="pointer-events-auto flex items-start gap-3 rounded-xl border px-4 py-3 text-sm shadow-card {{ $tone }}">
     <span aria-hidden="true">
         @if ($type === 'success')
             <x-icon name="selesai" class="h-5 w-5" />

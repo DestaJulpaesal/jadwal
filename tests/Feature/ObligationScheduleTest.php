@@ -152,4 +152,45 @@ class ObligationScheduleTest extends TestCase
             ->assertOk()
             ->assertDontSee('Cicilan selesai');
     }
+
+    public function test_payment_form_is_a_bottom_sheet_and_period_history_starts_with_three_items(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-16 12:00:00', 'UTC'));
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        $obligation = $user->obligations()->create([
+            'kind' => ObligationKind::Bill,
+            'title' => 'Tagihan internet',
+            'amount' => 100_000,
+            'due_day' => 15,
+            'starts_on' => '2026-01-01',
+            'remind_days_before' => 3,
+        ]);
+        $user->obligations()->create([
+            'kind' => ObligationKind::Bill,
+            'title' => 'Tagihan air',
+            'amount' => 50_000,
+            'due_day' => 20,
+            'starts_on' => '2026-01-01',
+            'remind_days_before' => 2,
+        ]);
+
+        $content = $this->actingAs($user)
+            ->get(route('user.obligations.index'))
+            ->assertOk()
+            ->assertSee('Tandai dibayar')
+            ->assertSee('Periode yang dibayar')
+            ->assertSee('Lihat semua (12 periode)')
+            ->assertSee('Tambah tagihan/cicilan')
+            ->assertDontSee('Tambah pengingat')
+            ->assertViewHas('obligations', fn ($obligations) => $obligations->first()->periods->count() === 12)
+            ->getContent();
+
+        $this->assertSame(2, preg_match_all('/<button\b[^>]*\bdata-shared-action-trigger(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-obligation-payment-form(?:="[^"]*")?/', $content));
+        $this->assertSame(4, preg_match_all('/<div\b[^>]*\bdata-bottom-sheet-handle(?:="[^"]*")?/', $content));
+        $this->assertStringNotContainsString('obligation-actions-', $content);
+        $this->assertStringNotContainsString('data-modal-name="obligation-pay-'.$obligation->id.'"', $content);
+    }
 }

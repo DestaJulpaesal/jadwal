@@ -53,7 +53,7 @@
                             @if ($habit->today_log?->status->value === 'done')
                                 <span data-habit-status class="habit-status habit-status-done"><x-concept-icon name="spark" class="h-4 w-4" />Selesai hari ini</span>
                             @elseif ($habit->today_log?->status->value === 'skipped')
-                                <span data-habit-status class="habit-status habit-status-skipped">Libur hari ini</span>
+                                <span data-habit-status class="habit-status habit-status-skipped">Dilewati hari ini</span>
                             @else
                                 <span data-habit-status class="habit-status habit-status-pending">Belum dicatat</span>
                             @endif
@@ -118,36 +118,45 @@
                                 </form>
                             @endif
                         @endif
-                        <x-button type="button" variant="secondary" icon="menu-aksi"
-                            aria-label="Aksi lainnya untuk {{ $habit->title }}"
-                            x-data
-                            x-on:click="$dispatch('open-modal', 'habit-actions-{{ $habit->id }}')">Aksi</x-button>
+                        @php
+                            $habitActions = [
+                                ['type' => 'link', 'label' => 'Ubah kebiasaan', 'href' => route('user.habits.edit', $habit), 'icon' => 'ubah'],
+                            ];
+                            if ($status === 'archived') {
+                                $habitActions[] = [
+                                    'type' => 'form',
+                                    'label' => 'Pulihkan kebiasaan',
+                                    'action' => route('user.habits.restore', $habit),
+                                    'method' => 'PATCH',
+                                    'icon' => 'kembali',
+                                ];
+                                $habitActions[] = [
+                                    'type' => 'confirm',
+                                    'label' => 'Hapus permanen',
+                                    'action' => route('user.habits.destroy', $habit),
+                                    'title' => 'Hapus kebiasaan permanen?',
+                                    'message' => 'Kebiasaan '.$habit->title.' dan seluruh riwayat catatannya akan dihapus permanen.',
+                                    'icon' => 'hapus',
+                                ];
+                            } else {
+                                $habitActions[] = [
+                                    'type' => 'confirm',
+                                    'label' => 'Arsipkan kebiasaan',
+                                    'action' => route('user.habits.archive', $habit),
+                                    'method' => 'PATCH',
+                                    'title' => 'Arsipkan kebiasaan?',
+                                    'message' => 'Kebiasaan '.$habit->title.' akan disembunyikan dari daftar aktif. Riwayat aktivitasnya tetap tersimpan.',
+                                    'icon' => 'nonaktifkan',
+                                    'tone' => 'secondary',
+                                ];
+                            }
+                        @endphp
+                        <x-shared-action-button :title="'Aksi kebiasaan: '.$habit->title" :actions="$habitActions" :aria-label="'Aksi lainnya untuk '.$habit->title" />
                     </div>
-                    <x-bottom-sheet name="habit-actions-{{ $habit->id }}" :title="'Aksi kebiasaan: '.$habit->title">
-                        <div class="space-y-3">
-                            <x-button href="{{ route('user.habits.edit', $habit) }}" variant="secondary" icon="ubah" class="w-full">Ubah kebiasaan</x-button>
-                            @if ($status === 'archived')
-                                <form method="POST" action="{{ route('user.habits.restore', $habit) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <x-button variant="secondary" class="w-full" icon="kembali">Pulihkan kebiasaan</x-button>
-                                </form>
-                                <x-confirm-action :action="route('user.habits.destroy', $habit)"
-                                    title="Hapus kebiasaan permanen?"
-                                    :message="'Kebiasaan '.$habit->title.' dan seluruh riwayat catatannya akan dihapus permanen.'"
-                                    label="Hapus permanen" />
-                            @else
-                                <x-confirm-action :action="route('user.habits.archive', $habit)" method="PATCH"
-                                    title="Arsipkan kebiasaan?"
-                                    :message="'Kebiasaan '.$habit->title.' akan disembunyikan dari daftar aktif. Riwayat aktivitasnya tetap tersimpan.'"
-                                    label="Arsipkan kebiasaan" tone="secondary" icon="nonaktifkan" />
-                            @endif
-                        </div>
-                    </x-bottom-sheet>
                     <details class="habit-history">
                         <summary class="min-h-11 cursor-pointer font-medium text-primary-800"><span>Catatan 7 hari terakhir</span><span class="habit-history-chevron" aria-hidden="true">+</span></summary>
                         <div class="habit-history-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
-                            @for ($offset = 7; $offset >= 0; $offset--)
+                            @for ($offset = 6; $offset >= 0; $offset--)
                                 @php
                                     $logDate = \Illuminate\Support\Carbon::parse($today)->subDays($offset)->toDateString();
                                     $log = $habit->logs->first(fn ($entry) => $entry->log_date->toDateString() === $logDate);
@@ -187,7 +196,7 @@
                 </article>
             @empty
                 @if ($status !== 'active')
-                    <x-empty-state
+                    <x-empty-state mascot="mascot-frog"
                         class="surface-card"
                         :title="__('ui.habit.empty_status', ['status' => strtolower($statusOptions[$status])])"
                         :description="__('ui.habit.empty_status_description')"

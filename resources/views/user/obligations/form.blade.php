@@ -1,4 +1,4 @@
-<x-form-section title="Rincian pengingat" description="Pengingat bulanan tetap menggunakan data pembayaran yang sudah tercatat.">
+<x-form-section title="Rincian tagihan/cicilan" description="Tagihan bulanan dan jadwal cicilan mengikuti data pembayaran yang sudah tercatat." icon="bk" tone="sky">
     @if (! $lockedByPayments)
         <x-segmented name="kind" label="Jenis" :options="['bill' => 'Tagihan', 'installment' => 'Cicilan']" :value="old('kind', $obligation->kind?->value ?? 'bill')" required help="Pilih tagihan rutin atau cicilan dengan jumlah pembayaran terbatas." />
     @else
@@ -17,10 +17,10 @@
                 <input id="obligation_due_day" name="due_day" type="number" min="1" max="31" inputmode="numeric" pattern="[0-9]*" value="{{ old('due_day', $obligation->due_day) }}" required class="form-control">
             </x-field>
             <x-datetime-quick id="obligation_starts_on" name="starts_on" label="Tanggal mulai" type="date" :value="$obligation->starts_on?->toDateString() ?? $today"
-                help="Pilih tanggal mulai pengingat jatuh tempo." required :error="$errors->first('starts_on')" />
+                help="Pilih tanggal mulai tagihan atau cicilan." required :error="$errors->first('starts_on')" />
         </div>
         <div data-conditional-field data-condition-name="kind" data-condition-value="installment" data-condition-required hidden>
-            <x-field id="installments_total" label="Jumlah cicilan" help="Kosongkan hanya untuk tagihan tanpa batas." :error="$errors->first('installments_total')" required>
+            <x-field id="installments_total" label="Jumlah cicilan" help="Isi total cicilan, misalnya 12 untuk cicilan 12 bulan." :error="$errors->first('installments_total')" required>
                 <input id="installments_total" name="installments_total" type="number" min="1" max="120" inputmode="numeric" pattern="[0-9]*" value="{{ old('installments_total', $obligation->installments_total) }}" class="form-control">
             </x-field>
         </div>
@@ -35,7 +35,7 @@
     @endif
 
     <div class="grid gap-4 sm:grid-cols-2">
-        <x-field id="remind_days_before" label="Ingatkan (hari sebelumnya)" help="Tentukan berapa hari sebelum jatuh tempo pengingat dikirim." :error="$errors->first('remind_days_before')" required>
+        <x-field id="remind_days_before" label="Pemberitahuan (hari sebelumnya)" help="Tentukan berapa hari sebelum jatuh tempo pemberitahuan ditampilkan." :error="$errors->first('remind_days_before')" required>
             <input id="remind_days_before" name="remind_days_before" type="number" min="0" max="30" inputmode="numeric" pattern="[0-9]*" value="{{ old('remind_days_before', $obligation->remind_days_before ?? 3) }}" required class="form-control">
         </x-field>
         <x-select id="obligation_wallet_id" name="wallet_id" label="Dompet pembayaran" help="Pilih dompet yang biasa dipakai; boleh ditentukan nanti." optional>

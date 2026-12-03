@@ -17,6 +17,7 @@ class SettingsController extends Controller
         'today_tasks' => 'Jadwal hari ini',
         'upcoming' => '7 hari mendatang',
         'finance' => 'Ringkasan uang bulan ini',
+        'goals' => 'Target aktif',
     ];
 
     public function edit(Request $request): View
@@ -45,7 +46,7 @@ class SettingsController extends Controller
             'digest_days' => ['required', 'array', 'min:1'],
             'digest_days.*' => ['required', 'integer', Rule::in([1, 2, 3, 4, 5, 6, 7])],
             'hide_financial_amounts' => ['required', 'boolean'],
-            'dashboard_sections' => ['required', 'array:attention,habits,today_tasks,upcoming,finance'],
+            'dashboard_sections' => ['required', 'array:attention,habits,today_tasks,upcoming,finance,goals'],
             'dashboard_sections.*' => ['required', 'boolean'],
         ], __('validation.catalog.settings'));
 

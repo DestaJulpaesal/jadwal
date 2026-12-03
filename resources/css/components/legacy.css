@@ -503,21 +503,16 @@
         height: 25px;
         padding: 1px;
         place-items: center;
-        border: 1.5px solid var(--ink);
-        border-radius: 8px;
-        background: #fff;
-        box-shadow: 1px 1px 0 var(--ink);
+        border: 0;
+        background: transparent;
+        box-shadow: none;
     }
 
     .user-app .privacy-toggle-stat:hover {
-        background: var(--color-primary-50);
         transform: translateY(-1px);
     }
 
     .user-app .privacy-toggle-stat[aria-pressed="true"] {
-        background: var(--color-primary-100);
-        border-color: var(--ink);
-        box-shadow: 2px 2px 0 var(--ink);
         transform: rotate(-5deg);
     }
 

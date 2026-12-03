@@ -180,7 +180,7 @@ return [
         'loan_date' => 'tanggal pinjam',
         'due_on' => 'jatuh tempo',
         'installments_total' => 'jumlah cicilan',
-        'remind_days_before' => 'pengingat',
+        'remind_days_before' => 'hari pemberitahuan',
         'weekly_target' => 'target mingguan',
         'goal_value' => 'target nilai',
         'goal_unit' => 'satuan',

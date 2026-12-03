@@ -9,9 +9,14 @@ use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
 use Illuminate\Support\Facades\Vite;
+use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use App\Models\User;
+use App\Services\ActivityStreak;
+use App\Services\DashboardAttention;
 use App\Support\ImmediateSQLiteConnection;
+use App\Support\UserClock;
 
 class AppServiceProvider extends ServiceProvider
 {
@@ -34,6 +39,28 @@ class AppServiceProvider extends ServiceProvider
             $prefix,
             $config
         ));
+
+        View::composer('layouts.user', static function ($view): void {
+            $user = request()->user();
+            if (! ($user instanceof User)) {
+                return;
+            }
+
+            $today = app(UserClock::class)->date($user);
+            $dashboardSections = $user->dashboard_sections ?? [
+                'attention', 'habits', 'today_tasks', 'upcoming', 'finance', 'goals',
+            ];
+            $attention = app(DashboardAttention::class)->forUser(
+                $user,
+                $today,
+                in_array('finance', $dashboardSections, true)
+            );
+
+            $view->with([
+                'streakSummary' => app(ActivityStreak::class)->summary($user, $today),
+                'attentionCount' => $attention['count'],
+            ]);
+        });
 
         $viteHotFile = config('app.vite_hot_file');
         if (is_string($viteHotFile) && $viteHotFile !== '') {

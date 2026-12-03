@@ -7,11 +7,7 @@
         <x-button href="{{ route('user.goals.index') }}" variant="ghost" icon="kembali" class="mb-3">Kembali</x-button>
         @include('user.partials.habits-subnav')
         <section class="surface-card p-5 sm:p-8">
-            <header class="mb-6">
-                <p class="text-sm font-semibold text-primary-800">Langkah demi langkah</p>
-                <h1 class="mt-1 text-2xl font-semibold">Buat target</h1>
-                <p class="mt-2 text-sm text-muted">Tentukan hasil akhir dan cara kamu ingin mengukur progres.</p>
-            </header>
+            <x-form-hero eyebrow="Langkah demi langkah" title="Buat target" description="Tentukan hasil akhir dan cara kamu ingin mengukur progres." icon="star" tone="sun" mascot="mascot-fox" />
             <x-error-summary :errors="$errors->messages()" title="Target belum tersimpan. Periksa isian berikut:" />
             <form method="POST" action="{{ route('user.goals.store') }}" class="space-y-5" data-dirty-guard>
                 @csrf

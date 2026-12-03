@@ -29,6 +29,16 @@ class TaskListQuery
             $query->where('category_id', $filters['category_id']);
         }
 
+        if (! empty($filters['priority'])) {
+            $query->where('priority', $filters['priority']);
+        }
+
+        if (($filters['schedule'] ?? null) === 'unscheduled') {
+            $query->whereNull('starts_at')
+                ->whereNull('due_date')
+                ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true));
+        }
+
         $todayStartLocal = Carbon::now($user->timezone)->startOfDay();
         $todayStart = $todayStartLocal->copy()->utc();
         $tomorrowStart = $todayStartLocal->copy()->addDay()->utc();
@@ -53,6 +63,10 @@ class TaskListQuery
         match ($sort) {
             'created' => $query->orderByDesc('tasks.created_at'),
             'title' => $query->orderBy('tasks.title'),
+            'priority' => $query->orderByRaw("CASE tasks.priority WHEN 'high' THEN 0 WHEN 'medium' THEN 1 ELSE 2 END")
+                ->orderByRaw('CASE WHEN tasks.due_date IS NULL THEN 1 ELSE 0 END')
+                ->orderBy('tasks.due_date')
+                ->orderByDesc('tasks.created_at'),
             default => $query->orderByRaw('CASE WHEN tasks.due_date IS NULL THEN 1 ELSE 0 END')
                 ->orderBy('tasks.due_date')
                 ->orderByDesc('tasks.created_at'),
@@ -82,6 +96,12 @@ class TaskListQuery
             )
             ->first();
 
+        $unscheduledCount = $user->tasks()
+            ->whereNull('starts_at')
+            ->whereNull('due_date')
+            ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true))
+            ->count();
+
         return [
             'tasks' => $tasks,
             'statuses' => $statuses,
@@ -91,6 +111,7 @@ class TaskListQuery
                 'upcoming' => (int) $counts->upcoming_count,
                 'overdue' => (int) $counts->overdue_count,
                 'completed' => (int) $counts->completed_count,
+                'unscheduled' => $unscheduledCount,
             ],
             'completedStatus' => $completedStatus,
         ];

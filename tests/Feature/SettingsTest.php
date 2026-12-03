@@ -18,6 +18,8 @@ class SettingsTest extends TestCase
             ->get(route('settings.edit'))
             ->assertOk()
             ->assertSee('data-theme="light"', false)
+            ->assertSee('data-theme-preview', false)
+            ->assertSee('data-theme-preview-status', false)
             ->assertSee('Preferensi aplikasi')
             ->assertSee('Pengingat & email')
             ->assertSee('Informasi di dashboard');
@@ -57,6 +59,7 @@ class SettingsTest extends TestCase
                 'today_tasks' => '0',
                 'upcoming' => '1',
                 'finance' => '0',
+                'goals' => '1',
             ],
         ])->assertRedirect(route('settings.edit'))
             ->assertSessionHasNoErrors();
@@ -70,7 +73,17 @@ class SettingsTest extends TestCase
         $this->assertSame('08:30', $user->digest_time);
         $this->assertSame([1, 3, 5], $user->digest_days);
         $this->assertTrue($user->hide_financial_amounts);
-        $this->assertSame(['habits', 'upcoming'], $user->dashboard_sections);
+        $this->assertSame(['habits', 'upcoming', 'goals'], $user->dashboard_sections);
+    }
+
+    public function test_dashboard_sections_migration_preserves_target_visibility_for_existing_users(): void
+    {
+        $user = User::factory()->create(['dashboard_sections' => ['habits']]);
+        $migration = require database_path('migrations/2026_12_03_000000_add_goals_to_dashboard_sections.php');
+
+        $migration->up();
+
+        $this->assertSame(['habits', 'goals'], $user->fresh()->dashboard_sections);
     }
 
     public function test_settings_reject_invalid_values_and_require_a_digest_day(): void
@@ -123,6 +136,7 @@ class SettingsTest extends TestCase
             ->assertSee('data-private-default="true"', false)
             ->assertSee('Kebiasaan hari ini')
             ->assertDontSee('Jadwal hari ini')
-            ->assertDontSee('Ringkasan uang bulan ini');
+            ->assertDontSee('Ringkasan uang bulan ini')
+            ->assertDontSee('Target aktif');
     }
 }

@@ -3,6 +3,7 @@
 namespace Tests\Feature;
 
 use App\Models\Category;
+use App\Enums\TaskPriority;
 use App\Models\TaskStatus;
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -65,7 +66,7 @@ class UserTaskTest extends TestCase
             'due_date' => '2026-11-20 11:00:00',
         ]);
 
-        $response = $this->actingAs($user)->get(route('user.dashboard'));
+        $response = $this->actingAs($user)->get(route('user.dashboard', ['tab' => 'attention']));
 
         $response->assertOk()
             ->assertViewHas('incompleteTodayTasks', 1)
@@ -76,13 +77,40 @@ class UserTaskTest extends TestCase
 
     public function test_calendar_page_is_displayed_separately_from_the_dashboard(): void
     {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-15 12:00:00', 'UTC'));
         $user = User::factory()->create(['email_verified_at' => now()]);
 
         $this->actingAs($user)
             ->get(route('user.calendar', ['year' => 2026, 'month' => 10]))
             ->assertOk()
             ->assertSee('id="user-calendar"', false)
-            ->assertSee('Oktober 2026');
+            ->assertSee('Oktober 2026')
+            ->assertSee(route('user.tasks.create', ['date' => '2026-10-01']), false);
+    }
+
+    public function test_calendar_task_creation_uses_the_selected_date_for_start_and_due_defaults(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)
+            ->get(route('user.tasks.create', ['date' => '2026-10-15']))
+            ->assertOk()
+            ->assertSee('id="starts_at"', false)
+            ->assertSee('value="2026-10-15T09:00"', false)
+            ->assertSee('id="due_date"', false)
+            ->assertSee('value="2026-10-15T17:00"', false);
+    }
+
+    public function test_calendar_notifies_about_unscheduled_tasks_with_a_direct_filter_link(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+        $user->tasks()->create(['title' => 'Tugas tanpa jadwal']);
+
+        $this->actingAs($user)
+            ->get(route('user.calendar'))
+            ->assertOk()
+            ->assertSee('1 tugas belum dijadwalkan')
+            ->assertSee(route('user.tasks.index', ['schedule' => 'unscheduled']), false);
     }
 
     public function test_user_can_create_a_task_with_a_global_category_and_status(): void
@@ -108,6 +136,100 @@ class UserTaskTest extends TestCase
         ]);
     }
 
+    public function test_task_priority_can_be_saved_filtered_and_sorted(): void
+    {
+        $user = User::factory()->create(['email_verified_at' => now()]);
+
+        $this->actingAs($user)->post(route('user.tasks.store'), [
+            'title' => 'Prioritas rendah',
+            'priority' => TaskPriority::Low->value,
+        ])->assertRedirect(route('user.tasks.index'));
+        $user->tasks()->create(['title' => 'Prioritas sedang']);
+        $user->tasks()->create(['title' => 'Prioritas tinggi', 'priority' => TaskPriority::High]);
+
+        $this->assertDatabaseHas('tasks', [
+            'user_id' => $user->id,
+            'title' => 'Prioritas rendah',
+            'priority' => TaskPriority::Low->value,
+        ]);
+        $this->assertSame(
+            TaskPriority::Medium,
+            $user->tasks()->where('title', 'Prioritas sedang')->firstOrFail()->priority
+        );
+
+        $this->get(route('user.tasks.index', ['priority' => TaskPriority::High->value]))
+            ->assertOk()
+            ->assertSee('Prioritas tinggi')
+            ->assertSee('Prioritas: Tinggi')
+            ->assertDontSee('Prioritas rendah')
+            ->assertDontSee('Prioritas sedang');
+
+        $this->get(route('user.tasks.index', ['sort' => 'priority']))
+            ->assertOk()
+            ->assertSeeInOrder(['Prioritas tinggi', 'Prioritas sedang', 'Prioritas rendah']);
+    }
+
+    public function test_task_priority_must_be_one_of_the_supported_values(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('user.tasks.create'))
+            ->post(route('user.tasks.store'), [
+                'title' => 'Prioritas tidak dikenal',
+                'priority' => 'urgent',
+            ])
+            ->assertRedirect(route('user.tasks.create'))
+            ->assertSessionHasErrors('priority');
+
+        $this->assertDatabaseMissing('tasks', [
+            'user_id' => $user->id,
+            'title' => 'Prioritas tidak dikenal',
+        ]);
+    }
+
+    public function test_task_list_has_select_all_and_a_hidden_bulk_action_bar(): void
+    {
+        $user = User::factory()->create();
+        $user->tasks()->create(['title' => 'Tugas selesai']);
+
+        $this->actingAs($user)
+            ->get(route('user.tasks.index'))
+            ->assertOk()
+            ->assertSee('Pilih semua tugas di halaman ini')
+            ->assertSee('data-bulk-select-all', false)
+            ->assertSee('data-bulk-actions hidden', false);
+    }
+
+    public function test_completed_task_uses_completed_flag_for_visual_state(): void
+    {
+        $user = User::factory()->create();
+        $completed = TaskStatus::create(['name' => 'Sudah beres', 'is_completed' => true]);
+        $user->tasks()->create([
+            'title' => 'Tugas dengan status khusus',
+            'task_status_id' => $completed->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->get(route('user.tasks.index'))
+            ->assertOk();
+
+        $document = new \DOMDocument;
+        $previousLibxmlSetting = libxml_use_internal_errors(true);
+        $document->loadHTML($response->getContent());
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousLibxmlSetting);
+        $xpath = new \DOMXPath($document);
+        $taskRow = $xpath->query('//li[contains(@class, "rounded-xl")]')->item(0);
+        $taskTitle = $taskRow ? $xpath->query('.//h2', $taskRow)->item(0) : null;
+
+        $this->assertNotNull($taskRow);
+        $this->assertNotNull($taskTitle);
+        $this->assertStringContainsString('line-through', $taskTitle->getAttribute('class'));
+        $this->assertStringContainsString('Selesai', $taskRow->textContent);
+        $this->assertStringNotContainsString('Sudah beres', $taskRow->textContent);
+    }
+
     public function test_user_can_open_task_create_and_edit_forms(): void
     {
         $user = User::factory()->create(['email_verified_at' => now()]);
@@ -120,6 +242,7 @@ class UserTaskTest extends TestCase
             ->assertSee('Jatuh tempo')
             ->assertSee('Waktu mulai')
             ->assertSee('Waktu selesai')
+            ->assertSee('name="priority"', false)
             ->assertSee('mobileNavigationMenu');
 
         $this->get(route('user.tasks.edit', $task))

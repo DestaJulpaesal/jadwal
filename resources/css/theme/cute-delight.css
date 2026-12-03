@@ -1,0 +1,131 @@
+/*
+ * Delight layer: suasana, gerak, dan kejutan kecil biar nggak bosen.
+ * Dimuat setelah cute-forms.css. Warna tetap dari tokens.css.
+ */
+
+@keyframes cd-drift { to { transform: translate(240px, 240px); } }
+@keyframes cd-vt-in { from { opacity: 0; transform: translateY(16px) scale(.99); } }
+@keyframes cd-vt-out { to { opacity: 0; transform: translateY(-6px); } }
+@keyframes cd-toast-in { 0% { opacity: 0; transform: translateY(18px) scale(.9); } 60% { transform: translateY(-3px) scale(1.03); } 100% { opacity: 1; transform: none; } }
+@keyframes cd-flicker { 0%, 100% { transform: scale(1) rotate(0); } 30% { transform: scale(1.1) rotate(-4deg); } 60% { transform: scale(.96) rotate(3deg); } }
+@keyframes cd-ripple { to { transform: scale(3.2); opacity: 0; } }
+@keyframes cd-confetti { 0% { opacity: 1; transform: translate(0, 0) rotate(0); } 100% { opacity: 0; transform: translate(var(--x), var(--y)) rotate(var(--r)); } }
+@keyframes cd-hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-7px) rotate(-6deg); } 70% { transform: translateY(0) rotate(4deg); } }
+
+/* ------------------------------------------------------------------ suasana: bintang & awan melayang */
+body.user-app { isolation: isolate; scrollbar-color: var(--color-primary-300) transparent; scrollbar-width: thin; }
+
+body.user-app::before {
+    content: "";
+    position: fixed;
+    inset: -240px;
+    z-index: -1;
+    pointer-events: none;
+    opacity: .5;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='240' height='240' viewBox='0 0 240 240'%3E%3Cpath d='M40 30l4 9 9 4-9 4-4 9-4-9-9-4 9-4z' fill='%23b5a8f6'/%3E%3Cpath d='M170 70c0-7 8-11 14-7 3-6 13-5 14 3 7 0 9 9 3 12h-27c-6-1-8-6-4-8z' fill='%23d0c6fb'/%3E%3Cpath d='M110 160c-8-6-14-12-8-18 4-4 8-2 8 2 0-4 4-6 8-2 6 6 0 12-8 18z' fill='%23ffc2d2'/%3E%3Ccircle cx='200' cy='190' r='5' fill='%23ffd9a0'/%3E%3Ccircle cx='60' cy='130' r='4' fill='%23a8dcff'/%3E%3Cpath d='M150 20v10M145 25h10' stroke='%2395e0b9' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M25 200l3 7 7 3-7 3-3 7-3-7-7-3 7-3z' fill='%23ffd9a0'/%3E%3C/svg%3E");
+    animation: cd-drift 90s linear infinite;
+}
+
+html[data-color-scheme="dark"] body.user-app::before { opacity: .16; }
+
+/* ------------------------------------------------------------------ transisi antar halaman */
+::view-transition-old(root) { animation: cd-vt-out .16s var(--ease-exit) both; }
+::view-transition-new(root) { animation: cd-vt-in .4s var(--ease-enter) both; }
+
+@media (prefers-reduced-motion: reduce) {
+    ::view-transition-old(root),
+    ::view-transition-new(root) { animation: none; }
+    body.user-app::before { animation: none; }
+}
+
+/* ------------------------------------------------------------------ muncul saat di-scroll */
+.rv { opacity: 0; transform: translateY(20px) scale(.97); }
+
+.rv.rv-in {
+    opacity: 1;
+    transform: none;
+    transition: opacity .45s var(--ease-standard), transform .6s var(--ease-bounce);
+    transition-delay: var(--rv-d, 0ms);
+}
+
+/* ------------------------------------------------------------------ kartu & ikon hidup */
+body.user-app .habit-card,
+body.user-app .money-summary-card,
+body.user-app ul > li.surface-card,
+body.user-app .stat-card {
+    transition: transform var(--dur-medium) var(--ease-bounce), box-shadow var(--dur-base);
+}
+
+body.user-app .habit-card:hover,
+body.user-app .money-summary-card:hover,
+body.user-app ul > li.surface-card:hover,
+body.user-app .stat-card:hover { transform: translateY(-4px) rotate(-.4deg); }
+
+body.user-app .habit-card:active,
+body.user-app ul > li.surface-card:active { transform: scale(.985); }
+
+body.user-app .concept-heading > .concept-icon,
+body.user-app .habit-stat-icon,
+body.user-app .brand-mark { transition: transform var(--dur-base) var(--ease-bounce); }
+
+body.user-app .concept-heading:hover > .concept-icon,
+body.user-app .habit-stat:hover .habit-stat-icon { transform: rotate(-10deg) scale(1.14); }
+
+body.user-app .streak-header-link--lit .concept-icon { animation: cd-flicker 2.4s ease-in-out infinite; transform-origin: 50% 85%; }
+body.user-app .notification-button:hover .concept-icon { animation: cd-hop .6s var(--ease-standard); }
+
+body.user-app ::selection { background: var(--color-primary-200); color: var(--color-ink); }
+
+body.user-app .user-page-header > .user-page-header-copy > p:first-child::before { content: "✦ "; }
+
+/* ------------------------------------------------------------------ toast */
+body.user-app [data-toast] {
+    border-width: 2px;
+    font-weight: 800;
+    animation: cd-toast-in .55s var(--ease-bounce) both;
+}
+
+body.user-app [data-toast-type="success"]::after { content: "🎉"; align-self: center; }
+
+/* ------------------------------------------------------------------ ripple tombol */
+body.user-app .button:not(.fixed):not(.absolute):not(.sticky):not(.static):not(.sr-only) { position: relative; }
+body.user-app .button { overflow: hidden; }
+
+body.user-app .ripple {
+    position: absolute;
+    width: 40px;
+    height: 40px;
+    margin: -20px 0 0 -20px;
+    border-radius: 50%;
+    background: rgb(255 255 255 / 45%);
+    pointer-events: none;
+    animation: cd-ripple .6s var(--ease-standard) forwards;
+}
+
+body.user-app .button--secondary .ripple,
+body.user-app .button--ghost .ripple { background: color-mix(in srgb, var(--color-primary-500) 28%, transparent); }
+
+/* ------------------------------------------------------------------ progress form + maskot */
+body.user-app .form-progress-mascot { flex-shrink: 0; width: 38px; height: 34px; margin: -6px 0 -6px -4px; }
+body.user-app .form-progress.is-complete .form-progress-mascot { animation: cd-hop .9s var(--ease-standard) 2; }
+
+/* ------------------------------------------------------------------ konfeti perayaan */
+.confetti {
+    position: fixed;
+    z-index: 90;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+.confetti i {
+    position: absolute;
+    width: 9px;
+    height: 14px;
+    border-radius: 3px;
+    background: var(--c);
+    animation: cd-confetti 1.3s var(--ease-enter) forwards;
+}
+
+.confetti i:nth-child(3n) { width: 10px; height: 10px; border-radius: 50%; }
+@media (prefers-reduced-motion: reduce) { .confetti, .rv { display: none; opacity: 1; transform: none; } }

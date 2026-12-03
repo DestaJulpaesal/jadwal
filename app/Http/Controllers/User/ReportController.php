@@ -32,7 +32,10 @@ class ReportController extends Controller
         $previousMonthLabel = $previousRange->start->translatedFormat('F');
         $previous = $summary->forMonth($request->user(), $previousMonth);
         $categories = $categoryReport->topExpenses($request->user(), $monthRange);
+        $incomeCategories = $categoryReport->topIncomes($request->user(), $monthRange);
         $largest = (int) $categories->max('total');
+        $largestIncome = (int) $incomeCategories->max('total');
+        $trend = $summary->trend($request->user(), $monthRange);
         $comparison = $previous['expense'] === 0
             ? null
             : (int) round(($current['expense'] - $previous['expense']) * 100 / $previous['expense']);
@@ -48,13 +51,17 @@ class ReportController extends Controller
             'current',
             'previous',
             'categories',
+            'incomeCategories',
             'largest',
+            'largestIncome',
+            'trend',
             'comparison',
             'previousMonth',
             'previousMonthLabel',
             'budgetProgress',
             'budgetCategories',
-            'monthLabel'
+            'monthLabel',
+            'today'
         ));
     }
 }

@@ -11,7 +11,7 @@ enum HabitLogStatus: string
     {
         return match ($this) {
             self::Done => 'Selesai',
-            self::Skipped => 'Libur hari ini',
+            self::Skipped => 'Dilewati',
         };
     }
 }

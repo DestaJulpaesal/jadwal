@@ -27,7 +27,8 @@ class UserNavigationTest extends TestCase
             ->get(route('user.reports.index'))
             ->assertOk()
             ->assertSee('Laporan bulanan')
-            ->assertSee('Bulan laporan');
+            ->assertSee('Navigasi bulan')
+            ->assertSee('Bulan ini');
     }
 
     public function test_notification_link_opens_the_attention_section(): void
@@ -40,6 +41,63 @@ class UserNavigationTest extends TestCase
             ->assertSee('tab=attention#attention-heading', false)
             ->assertSee('Perlu perhatian')
             ->assertSee('Tidak ada yang perlu dikejar sekarang.');
+    }
+
+    public function test_attention_tab_shows_only_its_section_and_the_dashboard_hero(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard', ['tab' => 'attention']))
+            ->assertOk()
+            ->assertSee('aria-label="Ringkasan hari ini"', false)
+            ->assertSee('id="attention-heading"', false)
+            ->assertDontSee('id="habits-heading"', false)
+            ->assertDontSee('id="money-summary-heading"', false)
+            ->assertDontSee('Jadwal hari ini');
+    }
+
+    public function test_notification_badge_counts_overdue_tasks_and_is_hidden_when_empty(): void
+    {
+        $user = User::factory()->create(['timezone' => 'UTC']);
+        $user->tasks()->create([
+            'title' => 'Tugas terlambat',
+            'due_date' => now('UTC')->subDay(),
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('class="notification-badge" aria-hidden="true">1</span>', false)
+            ->assertSee('1 hal perlu perhatian');
+    }
+
+    public function test_notification_badge_is_hidden_when_attention_count_is_zero(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertDontSee('class="notification-badge"', false)
+            ->assertSee('Buka bagian Perlu perhatian');
+    }
+
+    public function test_global_search_input_is_below_the_header_and_available_on_search_results(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('id="global-search"', false)
+            ->assertSee('action="'.route('user.search').'"', false)
+            ->assertDontSee('href="'.route('user.search').'" class="header-action-link"', false);
+
+        $this->get(route('user.search', ['q' => 'needle']))
+            ->assertOk()
+            ->assertSee('id="global-search"', false)
+            ->assertSee('value="needle"', false);
     }
 
     public function test_mobile_navigation_has_five_items_and_maps_every_section(): void
@@ -122,6 +180,62 @@ class UserNavigationTest extends TestCase
         }
     }
 
+    public function test_finance_submenu_icons_and_global_create_icon_are_rendered(): void
+    {
+        $user = User::factory()->create();
+
+        $html = $this->actingAs($user)
+            ->get(route('user.money.index'))
+            ->assertOk()
+            ->getContent();
+
+        $document = new \DOMDocument;
+        $previousLibxmlSetting = libxml_use_internal_errors(true);
+        $document->loadHTML($html);
+        libxml_clear_errors();
+        libxml_use_internal_errors($previousLibxmlSetting);
+
+        $xpath = new \DOMXPath($document);
+        $links = $xpath->query('//nav[@aria-label="Sub-menu Keuangan"]/div/a');
+        $this->assertCount(6, iterator_to_array($links));
+
+        foreach (['#trophy', '#rc', '#wl', '#bk', '#dt', '#cloud'] as $index => $expectedIcon) {
+            $icons = $xpath->query('.//svg/use', $links->item($index));
+            $this->assertSame($expectedIcon, $icons->item(0)->getAttribute('href'));
+        }
+
+        $createIcon = $xpath->query('//button[@aria-label="Tambah baru"]/span[@data-button-label]/span/svg/path');
+        $this->assertSame('M12 5v14M5 12h14', $createIcon->item(0)->getAttribute('d'));
+    }
+
+    public function test_finance_list_pages_share_the_same_content_width(): void
+    {
+        $user = User::factory()->create();
+        $this->actingAs($user);
+
+        $routes = [
+            route('user.money.index'),
+            route('user.obligations.index'),
+            route('user.loans.index'),
+            route('user.reports.index'),
+        ];
+
+        foreach ($routes as $url) {
+            $response = $this->get($url)->assertOk();
+            $document = new \DOMDocument;
+            $previousLibxmlSetting = libxml_use_internal_errors(true);
+            $document->loadHTML($response->getContent());
+            libxml_clear_errors();
+            libxml_use_internal_errors($previousLibxmlSetting);
+
+            $xpath = new \DOMXPath($document);
+            $subnav = $xpath->query('//nav[@aria-label="Sub-menu Keuangan"]')->item(0);
+            $container = $subnav->parentNode;
+
+            $this->assertStringContainsString('max-w-6xl', $container->getAttribute('class'));
+        }
+    }
+
     public function test_admin_profile_submenu_shows_panel_only_for_admins(): void
     {
         $user = User::factory()->create();
@@ -136,6 +250,31 @@ class UserNavigationTest extends TestCase
             ->assertOk()
             ->assertSee('Panel Admin')
             ->assertSee(route('admin.dashboard'), false);
+    }
+
+    public function test_logout_is_available_from_profile_but_not_navigation_menus(): void
+    {
+        $user = User::factory()->create();
+
+        $dashboard = $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk();
+
+        $this->assertStringNotContainsString('action="'.route('logout').'"', $dashboard->getContent());
+
+        $profile = $this->get(route('profile.edit'))
+            ->assertOk()
+            ->assertSee('Sesi akun')
+            ->assertSee('Keluar');
+
+        $this->assertStringContainsString('action="'.route('logout').'"', $profile->getContent());
+
+        $admin = User::factory()->create(['role' => 'admin']);
+        $adminDashboard = $this->actingAs($admin)
+            ->get(route('admin.dashboard'))
+            ->assertOk();
+
+        $this->assertStringNotContainsString('action="'.route('logout').'"', $adminDashboard->getContent());
     }
 
     public function test_onboarding_shows_three_steps_and_completion_status(): void
@@ -225,7 +364,7 @@ class UserNavigationTest extends TestCase
         $this->get(route('user.search'))
             ->assertOk()
             ->assertSee('Pencarian pribadi')
-            ->assertSee('Temukan tugas, kebiasaan, dan catatan uangmu.');
+            ->assertSee('Temukan tugas, kebiasaan, uang, tagihan, utang-piutang, dan target.');
     }
 
     public function test_authenticated_navigation_does_not_prefetch_pages(): void

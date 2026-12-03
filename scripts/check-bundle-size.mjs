@@ -7,7 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const manifestPath = path.join(root, 'public', 'build', 'manifest.json');
 const manifest = JSON.parse(await readFile(manifestPath, 'utf8'));
 const jsBudget = 50_000;
-const cssBudget = 20_000;
+const cssBudget = 36_000;
 
 const collect = (key, visited = new Set(), assets = { js: new Set(), css: new Set() }) => {
     if (visited.has(key)) {

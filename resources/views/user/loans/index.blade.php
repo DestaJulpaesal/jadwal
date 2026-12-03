@@ -3,7 +3,7 @@
 @section('title', 'Utang dan piutang')
 
 @section('content')
-    <div class="mx-auto max-w-5xl space-y-6">
+    <div class="mx-auto max-w-6xl space-y-6">
         <x-page-header eyebrow="Catatan kesepakatan" title="Utang dan piutang" description="Pantau pinjaman, piutang, dan pembayaran yang sudah dicatat.">
             <x-button type="button" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'loan-create')">Tambah catatan</x-button>
         </x-page-header>
@@ -49,14 +49,46 @@
                                 <p class="text-sm text-muted">Sisa <strong data-private>{{ rupiah($loan->remaining_amount) }}</strong> · {{ $loan->due_label }}</p>
                             </div>
                             <div class="flex flex-wrap items-end gap-2">
-                            <x-button type="button" variant="secondary" icon="menu-aksi"
-                                aria-label="Aksi untuk {{ $loan->counterparty }}"
-                                x-data
-                                x-on:click="$dispatch('open-modal', 'loan-actions-{{ $loan->id }}')">Aksi</x-button>
+                            @php
+                                $loanActions = [];
+                                if ($status === 'active') {
+                                    $loanActions[] = ['type' => 'link', 'label' => 'Ubah catatan', 'href' => route('user.loans.edit', $loan), 'icon' => 'ubah'];
+                                    $loanActions[] = [
+                                        'type' => 'confirm',
+                                        'label' => 'Arsipkan',
+                                        'action' => route('user.loans.archive', $loan),
+                                        'method' => 'PATCH',
+                                        'title' => 'Arsipkan catatan?',
+                                        'message' => 'Catatan '.$loan->counterparty.' tidak lagi muncul di agenda. Riwayat dan pembayaran tetap tersimpan.',
+                                        'icon' => 'nonaktifkan',
+                                        'tone' => 'secondary',
+                                    ];
+                                } else {
+                                    $loanActions[] = ['type' => 'form', 'label' => 'Pulihkan', 'action' => route('user.loans.restore', $loan), 'method' => 'PATCH', 'icon' => 'kembali'];
+                                    if ($loan->repayments->isEmpty()) {
+                                        $loanActions[] = [
+                                            'type' => 'confirm',
+                                            'label' => 'Hapus permanen',
+                                            'action' => route('user.loans.destroy', $loan),
+                                            'title' => 'Hapus catatan permanen?',
+                                            'message' => 'Catatan '.$loan->counterparty.' beserta transaksi awal terkait akan dihapus permanen.',
+                                            'icon' => 'hapus',
+                                        ];
+                                    } else {
+                                        $loanActions[] = ['type' => 'message', 'label' => 'Catatan memiliki pembayaran dan tidak dapat dihapus.'];
+                                    }
+                                }
+                            @endphp
+                            <x-shared-action-button :title="'Aksi utang/piutang: '.$loan->counterparty" :actions="$loanActions" :aria-label="'Aksi untuk '.$loan->counterparty" />
                         @if ($status === 'active' && $loan->remaining_amount > 0)
                             <form method="POST" action="{{ route('user.loans.repay', $loan) }}" class="flex flex-wrap items-end gap-2">
                                 @csrf
-                                <x-money-input id="repay-amount-{{ $loan->id }}" name="amount" label="Nominal" />
+                                <div class="min-w-40 flex-1">
+                                    <x-money-input id="repay-amount-{{ $loan->id }}" name="amount" label="Nominal" />
+                                </div>
+                                <x-button type="button" variant="secondary" class="min-h-12"
+                                    data-fill-money-target="repay-amount-{{ $loan->id }}"
+                                    data-fill-money-value="{{ $loan->remaining_amount }}">Lunasi penuh</x-button>
                                 <div><label class="field-label" for="repay-date-{{ $loan->id }}">Tanggal</label><input id="repay-date-{{ $loan->id }}" name="paid_on" type="date" value="{{ $today }}" required class="form-control"></div>
                                 <select name="wallet_id" aria-label="Dompet" class="form-control"><option value="">Tanpa dompet</option>@foreach ($wallets as $wallet)<option value="{{ $wallet->id }}">{{ $wallet->name }}</option>@endforeach</select>
                                 <x-button variant="primary">Catat pembayaran</x-button>
@@ -67,36 +99,22 @@
                             </div>
                         </div>
                     </div>
-                    <x-bottom-sheet name="loan-actions-{{ $loan->id }}" :title="'Aksi utang/piutang: '.$loan->counterparty">
-                        <div class="space-y-3">
-                            @if ($status === 'active')
-                                <x-button href="{{ route('user.loans.edit', $loan) }}" variant="secondary" icon="ubah" class="w-full">Ubah catatan</x-button>
-                                <x-confirm-action :action="route('user.loans.archive', $loan)" method="PATCH"
-                                    title="Arsipkan catatan?"
-                                    :message="'Catatan '.$loan->counterparty.' tidak lagi muncul di agenda. Riwayat dan pembayaran tetap tersimpan.'"
-                                    label="Arsipkan" tone="secondary" icon="nonaktifkan" />
-                            @else
-                                <form method="POST" action="{{ route('user.loans.restore', $loan) }}">
-                                    @csrf
-                                    @method('PATCH')
-                                    <x-button variant="secondary" icon="kembali" class="w-full">Pulihkan</x-button>
-                                </form>
-                                @if ($loan->repayments->isEmpty())
-                                    <x-confirm-action :action="route('user.loans.destroy', $loan)"
-                                        title="Hapus catatan permanen?"
-                                        :message="'Catatan '.$loan->counterparty.' beserta transaksi awal terkait akan dihapus permanen.'"
-                                        label="Hapus permanen" />
-                                @else
-                                    <p class="text-xs text-muted">Catatan memiliki pembayaran dan tidak dapat dihapus.</p>
-                                @endif
-                            @endif
+                    @if($loan->reminder_message)
+                        <div class="mt-4" x-data="{ copyState: '' }">
+                            <label class="field-label" for="reminder-{{ $loan->id }}">Pesan pengingat siap salin</label>
+                            <textarea id="reminder-{{ $loan->id }}" readonly rows="2" class="form-control">{{ $loan->reminder_message }}</textarea>
+                            <div class="mt-2 flex items-center gap-3">
+                                <x-button type="button" size="sm" variant="secondary" icon="selesai"
+                                    x-on:click="copyState = ''; if (!navigator.clipboard?.writeText) { copyState = 'failed'; } else { navigator.clipboard.writeText($root.querySelector('textarea').value).then(() => { copyState = 'copied'; setTimeout(() => copyState = '', 2500); }).catch(() => { copyState = 'failed'; }); }">Salin pesan</x-button>
+                                <span class="text-sm text-muted" role="status" aria-live="polite" x-show="copyState === 'copied'" x-cloak>Pesan disalin.</span>
+                                <span class="text-sm text-danger" role="status" aria-live="polite" x-show="copyState === 'failed'" x-cloak>Gagal menyalin pesan. Salin teks secara manual.</span>
+                            </div>
                         </div>
-                    </x-bottom-sheet>
-                    @if($loan->reminder_message)<div class="mt-4"><label class="field-label" for="reminder-{{ $loan->id }}">Pesan pengingat siap salin</label><textarea id="reminder-{{ $loan->id }}" readonly rows="2" class="form-control">{{ $loan->reminder_message }}</textarea></div>@endif
+                    @endif
                     @foreach ($loan->repayments as $repayment)
                         <div class="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm"><span>Pembayaran {{ $repayment->paid_on->translatedFormat('j M Y') }} · <span data-private>{{ rupiah($repayment->amount) }}</span></span>
                             @if ($status === 'active')
-                                <x-confirm-action :action="route('user.loans.repayments.cancel', [$loan, $repayment])"
+                                <x-shared-confirm-button :action="route('user.loans.repayments.cancel', [$loan, $repayment])"
                                     title="Batalkan pembayaran?"
                                     :message="'Pembayaran '.rupiah($repayment->amount).' pada '.$repayment->paid_on->translatedFormat('j F Y').' akan dihapus dan sisa pinjaman dihitung ulang.'"
                                     label="Batalkan pembayaran" icon="kembali" />
@@ -105,7 +123,7 @@
                     @endforeach
                 </article>
             @empty
-                <x-empty-state
+                <x-empty-state mascot="mascot-fox"
                     class="surface-card"
                     title="Belum ada catatan utang-piutang."
                     description="Catat kesepakatan agar jumlah dan tanggal pembayaran mudah diikuti."

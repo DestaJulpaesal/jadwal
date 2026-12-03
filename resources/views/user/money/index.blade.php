@@ -8,7 +8,7 @@
             <div class="flex flex-wrap items-center gap-2">
                 <p class="concept-chip">{{ $monthLabel }}</p>
                 <x-button
-                    :href="route('user.money.index', ['section' => 'transactions', 'create' => 'transaction'])"
+                        :href="route('user.money.index', ['section' => 'transactions', 'create' => 'transaction', 'scan' => '1'])"
                     variant="secondary"
                     icon="tambah"
                 >{{ __('ui.money.scan_receipt') }}</x-button>
@@ -26,51 +26,17 @@
                 <p class="mt-2 text-sm">{{ __('ui.money.negative_wallets_help') }}</p>
             </x-alert>
         @endif
-        @if (in_array($section, ['overview', 'reports'], true))
+        @if ($section === 'overview')
         <section class="money-summary-grid" aria-label="Ringkasan keuangan">
             <article class="money-summary-card"><p class="text-sm">Pemasukan</p><p class="display-number mt-1" data-private>{{ rupiah($totals['income']) }}</p></article>
             <article class="money-summary-card"><p class="text-sm">Pengeluaran</p><p class="display-number mt-1" data-private>{{ rupiah($totals['expense']) }}</p></article>
-            <article class="money-summary-card"><p class="text-sm">Selisih</p><p class="display-number mt-1" data-private>{{ rupiah($totals['net']) }}</p></article>
+            <article class="money-summary-card"><p class="text-sm">Sisa</p><p class="display-number mt-1" data-private>{{ rupiah($totals['net']) }}</p></article>
         </section>
         <p class="text-sm text-muted">{{ __('ui.money.monthly_net_help') }}</p>
         @endif
         @if ($section === 'overview')
         @include('user.money.budgets')
         @include('user.money.partials.planned')
-        @endif
-        @if ($section === 'reports')
-        <section class="surface-card p-5">
-            <div class="concept-card-header">
-                <div class="concept-heading mb-0"><x-concept-icon name="rc" /><div><h2 class="text-lg font-semibold">Laporan bulanan</h2><p class="text-sm">Bandingkan pengeluaran dan lihat kategori terbesar.</p></div></div>
-            </div>
-            <div class="mt-4 grid gap-4 lg:grid-cols-2">
-                <div>
-                    <h3 class="font-semibold">Dibanding bulan lalu</h3>
-                    <p class="mt-2 text-sm text-muted">Pengeluaran bulan {{ $previousMonthLabel }}: <strong data-private>{{ rupiah($previous['expense']) }}</strong></p>
-                    @if ($comparison === null)
-                        <p class="mt-1 text-sm text-muted">Belum ada data pengeluaran bulan lalu untuk dibandingkan.</p>
-                    @elseif ($comparison === 0)
-                        <p class="mt-1 text-sm">Pengeluaran sama seperti bulan lalu.</p>
-                    @else
-                        <p class="mt-1 text-sm">Pengeluaran {{ abs($comparison) }}% {{ $comparison > 0 ? 'lebih tinggi' : 'lebih rendah' }} dari bulan lalu.</p>
-                    @endif
-                </div>
-                <div>
-                    <h3 class="font-semibold">Kategori pengeluaran terbesar</h3>
-                    @forelse ($reportCategories as $category)
-                        <div class="mt-3">
-                            <div class="mb-1 flex justify-between gap-3 text-sm"><span>{{ $category->category_name }}</span><strong data-private>{{ rupiah((int) $category->total) }}</strong></div>
-                            <div class="h-2 overflow-hidden rounded-full bg-gray-100" role="progressbar" aria-label="Pengeluaran {{ $category->category_name }}" aria-valuemin="0" aria-valuemax="100" aria-valuenow="{{ $largest ? (int) round($category->total * 100 / $largest) : 0 }}">
-                                <div class="h-full rounded-full bg-primary-700" style="width: {{ $largest ? (int) round($category->total * 100 / $largest) : 0 }}%"></div>
-                            </div>
-                        </div>
-                    @empty
-                        <p class="mt-3 text-sm text-muted">Belum ada pengeluaran berkategori pada bulan ini.</p>
-                        <x-button href="{{ route('user.money.index', ['section' => 'transactions', 'month' => $month, 'create' => 'transaction']) }}" variant="secondary" icon="tambah" class="mt-3">Catat pengeluaran pertama</x-button>
-                    @endforelse
-                </div>
-            </div>
-        </section>
         @endif
         @if ($section === 'wallets')
         <section class="surface-card p-5">
@@ -173,7 +139,7 @@
                     </li>
                 @empty
                     <li class="list-none">
-                        <x-empty-state title="Belum ada dompet." description="Tambahkan dompet supaya saldo dan catatan uang bisa dikelompokkan.">
+                        <x-empty-state mascot="mascot-fox" title="Belum ada dompet." description="Tambahkan dompet supaya saldo dan catatan uang bisa dikelompokkan.">
                             <x-slot:icon><x-icon name="keuangan" class="h-6 w-6" /></x-slot:icon>
                             <x-button type="button" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'wallet-create')">Tambah dompet pertama</x-button>
                         </x-empty-state>
@@ -235,7 +201,7 @@
                     </li>
                 @empty
                     <li class="list-none">
-                        <x-empty-state title="Belum ada kategori khusus." description="Kategori membantu membaca pola pemasukan dan pengeluaranmu.">
+                        <x-empty-state mascot="mascot-fox" title="Belum ada kategori khusus." description="Kategori membantu membaca pola pemasukan dan pengeluaranmu.">
                             <x-slot:icon><x-icon name="filter" class="h-6 w-6" /></x-slot:icon>
                             <x-button type="button" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'money-category-create')">Tambah kategori pertama</x-button>
                         </x-empty-state>
@@ -249,17 +215,61 @@
             <section class="surface-card p-5">
                 <div class="concept-card-header">
                     <div><h2 class="text-lg font-semibold">Transaksi</h2><p class="text-sm">Catatan uang untuk bulan yang dipilih.</p></div>
-                    <form method="GET" action="{{ route('user.money.index') }}" class="flex w-full items-end gap-2 sm:w-auto" data-auto-submit>
-                        <input type="hidden" name="section" value="transactions">
-                        <div><label class="sr-only" for="money_month">Pilih bulan</label><input id="money_month" type="month" name="month" value="{{ $month }}" class="form-control sm:w-48"></div>
-                        <x-button type="submit" data-submit-default variant="secondary" icon="filter">Terapkan</x-button>
-                    </form>
+                    <x-month-switcher :month="$month" route="user.money.index" :current-month="substr($today, 0, 7)"
+                        :query="array_merge(['section' => 'transactions'], $filters)" />
                 </div>
                 <x-button type="button" class="mt-4" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'transaction-create')">Catat transaksi</x-button>
+                <details class="mt-4 rounded-xl border border-line" @if ($transactionFilterCount > 0) open @endif>
+                    <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 font-semibold">
+                        <span class="inline-flex items-center gap-2"><x-icon name="filter" class="h-5 w-5" />Filter transaksi</span>
+                        <span class="text-sm font-normal text-muted" aria-live="polite">
+                            {{ $transactionFilterCount > 0 ? $transactionFilterCount.' filter aktif' : 'Belum ada filter aktif' }}
+                        </span>
+                    </summary>
+                    <form method="GET" action="{{ route('user.money.index') }}" class="grid gap-4 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-4" data-auto-submit>
+                        <input type="hidden" name="section" value="transactions">
+                        <input type="hidden" name="month" value="{{ $month }}">
+                        <div>
+                            <label for="transaction-search" class="field-label">Cari catatan</label>
+                            <input id="transaction-search" name="search" type="search" maxlength="100" value="{{ $filters['search'] ?? '' }}" class="form-control" placeholder="Kata di catatan">
+                        </div>
+                        <div>
+                            <label for="transaction-wallet-filter" class="field-label">Dompet</label>
+                            <select id="transaction-wallet-filter" name="wallet_id" class="form-control">
+                                <option value="">Semua dompet</option>
+                                @foreach ($wallets as $wallet)
+                                    <option value="{{ $wallet->id }}" @selected((string) ($filters['wallet_id'] ?? '') === (string) $wallet->id)>{{ $wallet->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="transaction-category-filter" class="field-label">Kategori</label>
+                            <select id="transaction-category-filter" name="category_id" class="form-control">
+                                <option value="">Semua kategori</option>
+                                @foreach ($categories as $category)
+                                    <option value="{{ $category->id }}" @selected((string) ($filters['category_id'] ?? '') === (string) $category->id)>{{ $category->type->label() }} · {{ $category->name }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="transaction-type-filter" class="field-label">Jenis transaksi</label>
+                            <select id="transaction-type-filter" name="type" class="form-control">
+                                <option value="">Semua jenis</option>
+                                @foreach (\App\Enums\TransactionType::cases() as $type)
+                                    <option value="{{ $type->value }}" @selected(($filters['type'] ?? '') === $type->value)>{{ $type->label() }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div class="flex items-end gap-2 sm:col-span-2 lg:col-span-4">
+                            <x-button type="submit" variant="primary" class="min-h-11">Terapkan filter</x-button>
+                            <x-button :href="route('user.money.index', ['section' => 'transactions', 'month' => $month])" variant="secondary" class="min-h-11">Reset</x-button>
+                        </div>
+                    </form>
+                </details>
                 <ul class="grid gap-4">
                     @if ($transactions->isEmpty())
                         <li class="list-none">
-                            <x-empty-state
+                            <x-empty-state mascot="mascot-fox"
                                 title="Belum ada transaksi pada bulan ini."
                                 description="Catat pemasukan, pengeluaran, atau transfer untuk mulai melihat arus uang."
                                 :action-url="route('user.money.index', ['section' => 'transactions', 'create' => 'transaction'])"
@@ -272,15 +282,28 @@
                         @foreach ($transactions->getCollection()->groupBy(fn ($transaction) => $transaction->occurred_on->toDateString()) as $dayTransactions)
                             @php
                                 $day = $dayTransactions->first()->occurred_on;
+                                $dayTotals = $dailyTotals->get($day->toDateString());
                             @endphp
                             <li class="list-none">
                                 <h3 class="mb-2 font-semibold">{{ $day->translatedFormat('l, j F Y') }}</h3>
+                                @if ($dayTotals)
+                                    <p class="mb-3 flex flex-wrap gap-x-3 gap-y-1 text-xs text-muted">
+                                        <span>Masuk <strong class="text-ink" data-private>{{ rupiah((int) $dayTotals->income) }}</strong></span>
+                                        <span>Keluar <strong class="text-ink" data-private>{{ rupiah((int) $dayTotals->expense) }}</strong></span>
+                                        <span>Transfer <strong class="text-ink" data-private>{{ rupiah((int) $dayTotals->transfers) }}</strong></span>
+                                    </p>
+                                @endif
                                 <ul class="grid gap-2">
                                     @foreach ($dayTransactions as $transaction)
                                         @php
                                             $transactionTitle = $transaction->source_type === 'adjustment'
                                                 ? __('ui.money.adjustment_label')
                                                 : ($transaction->moneyCategory?->name ?? $transaction->type->label());
+                                            $iconPath = match ($transaction->type) {
+                                                \App\Enums\TransactionType::Expense => 'M5 12h14',
+                                                \App\Enums\TransactionType::Transfer => 'M4 8h14l-3-3m5 11H6l3 3',
+                                                default => 'M12 5v14m-7-7h14',
+                                            };
                                             $iconColor = match ($transaction->type) {
                                                 \App\Enums\TransactionType::Expense => 'bg-danger-soft text-danger',
                                                 \App\Enums\TransactionType::Transfer => 'bg-info-soft text-info',
@@ -289,7 +312,7 @@
                                         @endphp
                                         <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-white p-3 sm:p-4">
                                             <span class="flex h-11 w-11 items-center justify-center rounded-full {{ $iconColor }}" aria-hidden="true">
-                                                <x-icon name="keuangan" class="h-5 w-5" />
+                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $iconPath }}" /></svg>
                                             </span>
                                             <div class="min-w-0">
                                                 <p class="break-words font-semibold">{{ $transactionTitle }}</p>
@@ -302,32 +325,38 @@
                                             </div>
                                             <div class="flex flex-col items-end gap-2">
                                                 <strong class="money-transaction-amount tabular-nums" data-private>
-                                                    {{ $transaction->type === \App\Enums\TransactionType::Expense ? '−' : '' }}{{ rupiah($transaction->amount) }}
+                                                    <span class="sr-only">{{ $transaction->type->label() }}: </span>{{ match ($transaction->type) {
+                                                        \App\Enums\TransactionType::Expense => '−',
+                                                        \App\Enums\TransactionType::Income => '+',
+                                                        default => '⇄ ',
+                                                    } }}{{ rupiah($transaction->amount) }}
                                                 </strong>
-                                                <x-button type="button" size="sm" variant="secondary" icon="menu-aksi"
-                                                    aria-label="Aksi untuk {{ $transactionTitle }}"
-                                                    x-data
-                                                    x-on:click="$dispatch('open-modal', 'transaction-actions-{{ $transaction->id }}')">Aksi</x-button>
+                                                @php
+                                                    $transactionActions = [];
+                                                    if ($transaction->source_type === null && ! $transaction->wallet?->archived_at && ! $transaction->destinationWallet?->archived_at && ! $transaction->moneyCategory?->archived_at) {
+                                                        $transactionActions[] = ['type' => 'link', 'label' => 'Ubah transaksi', 'href' => route('user.money.transactions.edit', $transaction), 'icon' => 'ubah'];
+                                                    }
+                                                    if ($transaction->source_type === null || $transaction->source_type === 'adjustment') {
+                                                        $transactionActions[] = [
+                                                            'type' => 'confirm',
+                                                            'label' => 'Hapus',
+                                                            'action' => route('user.money.transactions.destroy', $transaction),
+                                                            'title' => 'Hapus transaksi?',
+                                                            'message' => 'Transaksi '.$transaction->type->label().' sebesar '.rupiah($transaction->amount).' akan dihapus dan saldo dompet dihitung ulang.',
+                                                            'icon' => 'hapus',
+                                                        ];
+                                                    } elseif ($transaction->source_type === 'obligation_payment') {
+                                                        $transactionActions[] = ['type' => 'link', 'label' => 'Batalkan pembayaran', 'href' => route('user.obligations.index'), 'icon' => 'kembali'];
+                                                    } elseif ($transaction->source_type === 'loan_repayment') {
+                                                        $transactionActions[] = ['type' => 'link', 'label' => 'Batalkan pembayaran', 'href' => route('user.loans.index'), 'icon' => 'kembali'];
+                                                    } elseif ($transaction->source_type === 'loan') {
+                                                        $transactionActions[] = ['type' => 'link', 'label' => 'Kelola utang/piutang', 'href' => route('user.loans.index'), 'icon' => 'ubah'];
+                                                    }
+                                                @endphp
+                                                @if ($transactionActions)
+                                                    <x-shared-action-button :title="'Aksi transaksi: '.$transactionTitle" :actions="$transactionActions" :aria-label="'Aksi untuk '.$transactionTitle" />
+                                                @endif
                                             </div>
-                                            <x-bottom-sheet name="transaction-actions-{{ $transaction->id }}" :title="'Aksi transaksi: '.$transactionTitle">
-                                                <div class="space-y-3">
-                                                    @if ($transaction->source_type === null && ! $transaction->wallet?->archived_at && ! $transaction->destinationWallet?->archived_at && ! $transaction->moneyCategory?->archived_at)
-                                                        <x-button href="{{ route('user.money.transactions.edit', $transaction) }}" variant="secondary" icon="ubah" class="w-full">Ubah transaksi</x-button>
-                                                    @endif
-                                                    @if ($transaction->source_type === null || $transaction->source_type === 'adjustment')
-                                                        <x-confirm-action :action="route('user.money.transactions.destroy', $transaction)"
-                                                            title="Hapus transaksi?"
-                                                            :message="'Transaksi '.$transaction->type->label().' sebesar '.rupiah($transaction->amount).' akan dihapus dan saldo dompet dihitung ulang.'"
-                                                            label="Hapus" />
-                                                    @elseif ($transaction->source_type === 'obligation_payment')
-                                                        <x-button href="{{ route('user.obligations.index') }}" variant="secondary" icon="kembali" class="w-full">Batalkan pembayaran</x-button>
-                                                    @elseif ($transaction->source_type === 'loan_repayment')
-                                                        <x-button href="{{ route('user.loans.index') }}" variant="secondary" icon="kembali" class="w-full">Batalkan pembayaran</x-button>
-                                                    @elseif ($transaction->source_type === 'loan')
-                                                        <x-button href="{{ route('user.loans.index') }}" variant="secondary" icon="ubah" class="w-full">Kelola utang/piutang</x-button>
-                                                    @endif
-                                                </div>
-                                            </x-bottom-sheet>
                                         </li>
                                     @endforeach
                                 </ul>
@@ -448,19 +477,8 @@
                     @csrf
                     <input type="hidden" name="form_context" value="transaction-create">
                     <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="old('type', 'expense')" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />
-                    <div data-receipt-scan class="space-y-2 rounded-lg border border-line p-3">
-                        <input type="file" accept="image/*" capture="environment" data-receipt-input="camera" hidden>
-                        <input type="file" accept="image/*" data-receipt-input="gallery" hidden>
-                        <div class="flex flex-wrap gap-2">
-                            <x-button type="button" variant="secondary" icon="tambah" data-receipt-trigger="camera">Foto struk</x-button>
-                            <x-button type="button" variant="secondary" data-receipt-trigger="gallery">Pilih dari galeri</x-button>
-                        </div>
-                        <p class="field-help">Struk dibaca langsung di perangkat. Foto tidak dikirim ke mana pun. Dekatkan kamera sampai struk memenuhi layar dan pastikan terang.</p>
-                        <p data-receipt-status class="text-sm" role="status" aria-live="polite"></p>
-                        <div data-receipt-suggestions class="flex flex-wrap gap-2"></div>
-                    </div>
                     <x-money-input id="transaction_amount" name="amount" label="Nominal" :error="$errors->first('amount')" />
-                    <x-select id="transaction_wallet_id" name="wallet_id" label="Dompet asal" help="Pilih dompet yang menjadi sumber transaksi." required :error="$errors->first('wallet_id')">
+                    <x-select id="transaction_wallet_id" name="wallet_id" label="Dompet" help="Pilih dompet yang dipakai. Untuk pindah dana, ini dompet asalnya." required :error="$errors->first('wallet_id')">
                         <option value="">Pilih dompet</option>
                         @foreach ($wallets as $wallet)
                             <option value="{{ $wallet->id }}" @selected(old('wallet_id') == $wallet->id)>{{ $wallet->name }}</option>
@@ -484,7 +502,21 @@
                         </x-select>
                     </div>
                     <x-textarea id="transaction_note" name="note" label="Catatan" help="Tambahkan keterangan transaksi (opsional)." optional :error="$errors->first('note')" :value="old('note')" rows="2" maxlength="255" autocomplete="off" />
-                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                    <details class="rounded-lg border border-line p-3" @if (request('scan') === '1') open @endif>
+                        <summary class="min-h-11 cursor-pointer py-2 font-semibold">Scan struk (opsional)</summary>
+                        <div data-receipt-scan class="space-y-2 pt-2">
+                        <input type="file" accept="image/*" capture="environment" data-receipt-input="camera" hidden>
+                        <input type="file" accept="image/*" data-receipt-input="gallery" hidden>
+                        <div class="flex flex-wrap gap-2">
+                            <x-button type="button" variant="secondary" icon="tambah" data-receipt-trigger="camera">Foto struk</x-button>
+                            <x-button type="button" variant="secondary" data-receipt-trigger="gallery">Pilih dari galeri</x-button>
+                        </div>
+                        <p class="field-help">Struk dibaca langsung di perangkat. Foto tidak dikirim ke mana pun. Dekatkan kamera sampai struk memenuhi layar dan pastikan terang.</p>
+                        <p data-receipt-status class="text-sm" role="status" aria-live="polite"></p>
+                        <div data-receipt-suggestions class="flex flex-wrap gap-2"></div>
+                        </div>
+                    </details>
+                    <div class="sticky bottom-[-1.25rem] z-10 -mx-5 flex flex-col-reverse gap-2 border-t border-line bg-canvas px-5 pt-4 pb-[calc(1.25rem+env(safe-area-inset-bottom))] sm:static sm:mx-0 sm:flex-row sm:justify-end sm:border-0 sm:bg-transparent sm:p-0">
                         <x-button type="button" variant="secondary" icon="kembali" x-on:click="$dispatch('close')">Batal</x-button>
                         <x-button type="submit" variant="primary" icon="selesai" loading-text="Menyimpan transaksi…">Simpan transaksi</x-button>
                     </div>

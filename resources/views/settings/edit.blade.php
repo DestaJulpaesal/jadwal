@@ -58,7 +58,7 @@
                 </div>
 
                 <div>
-                    <label for="timezone" class="field-label">Zona waktu (wajib)</label>
+                    <label for="timezone" class="field-label">Zona waktu <span class="required-mark" aria-hidden="true">*</span></label>
                     <select id="timezone" name="timezone" class="form-control" required>
                         <optgroup label="Indonesia">
                             @foreach (['Asia/Jakarta', 'Asia/Makassar', 'Asia/Jayapura'] as $timezone)
@@ -78,7 +78,7 @@
                 </div>
 
                 <fieldset id="week_starts_on">
-                    <legend class="field-label">Awal minggu (wajib)</legend>
+                    <legend class="field-label">Awal minggu <span class="required-mark" aria-hidden="true">*</span></legend>
                     <div class="grid gap-3 sm:grid-cols-2">
                         @foreach (['monday' => 'Senin', 'sunday' => 'Minggu'] as $value => $label)
                             <label class="settings-choice">
@@ -91,13 +91,14 @@
                 </fieldset>
 
                 <div>
-                    <label for="theme" class="field-label">Tema (wajib)</label>
-                    <select id="theme" name="theme" class="form-control" required>
+                    <label for="theme" class="field-label">Tema <span class="required-mark" aria-hidden="true">*</span></label>
+                    <select id="theme" name="theme" class="form-control" data-theme-preview required>
                         <option value="light" @selected(old('theme', $user->theme ?? 'light') === 'light')>Terang</option>
                         <option value="dark" @selected(old('theme', $user->theme) === 'dark')>Gelap</option>
                         <option value="system" @selected(old('theme', $user->theme ?? 'light') === 'system')>Ikuti pengaturan perangkat</option>
                     </select>
                     <p class="field-help">Tentukan apakah aplikasi memakai tampilan terang, gelap, atau mengikuti perangkat.</p>
+                    <p class="field-help" data-theme-preview-status role="status" aria-live="polite"></p>
                 </div>
             </section>
 
@@ -105,7 +106,6 @@
                 <div>
                     <h2 id="reminders-heading" class="text-xl font-semibold">Pengingat &amp; email</h2>
                     <p class="mt-1 text-sm text-muted">Ringkasan berisi tugas, kebiasaan, dan agenda yang perlu diperhatikan.</p>
-                    <p class="mt-1 text-sm text-muted">Pengiriman otomatis memerlukan scheduler Laravel yang berjalan setiap menit.</p>
                 </div>
 
                 <label class="settings-toggle">
@@ -118,13 +118,13 @@
                 </label>
 
                 <div>
-                    <label for="digest_time" class="field-label">Jam pengiriman (wajib)</label>
+                    <label for="digest_time" class="field-label">Jam pengiriman <span class="required-mark" aria-hidden="true">*</span></label>
                     <input id="digest_time" name="digest_time" type="time" value="{{ old('digest_time', $user->digest_time ?: '07:00') }}" class="form-control sm:max-w-xs" required>
                     <p class="field-help">Mengikuti zona waktu akun. Default: 07.00.</p>
                 </div>
 
                 <fieldset id="digest_days">
-                    <legend class="field-label">Hari pengiriman (wajib)</legend>
+                    <legend class="field-label">Hari pengiriman <span class="required-mark" aria-hidden="true">*</span></legend>
                     <p class="field-help">Pilih setidaknya satu hari untuk menerima ringkasan harian.</p>
                     <div class="grid grid-cols-2 gap-2 sm:grid-cols-4">
                         @foreach ([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $day => $label)
@@ -190,13 +190,14 @@
                 </label>
 
                 <fieldset id="dashboard_sections">
-                    <legend class="field-label">Informasi di dashboard (opsional)</legend>
+                    <legend class="field-label">Informasi di dashboard <span class="optional-mark">(opsional)</span></legend>
                     <p class="field-help mb-3 mt-0">Matikan kartu yang tidak ingin kamu lihat. Perlu perhatian mencakup tugas yang terlewat.</p>
                     <input type="hidden" name="dashboard_sections[attention]" value="0">
                     <input type="hidden" name="dashboard_sections[habits]" value="0">
                     <input type="hidden" name="dashboard_sections[today_tasks]" value="0">
                     <input type="hidden" name="dashboard_sections[upcoming]" value="0">
                     <input type="hidden" name="dashboard_sections[finance]" value="0">
+                    <input type="hidden" name="dashboard_sections[goals]" value="0">
                     <div class="space-y-2">
                         @foreach ($dashboardSectionLabels as $key => $label)
                             <label class="settings-toggle">

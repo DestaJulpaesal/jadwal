@@ -4,8 +4,10 @@ namespace App\Services;
 
 use App\Enums\LoanDirection;
 use App\Enums\MoneyCategoryType;
+use App\Enums\TransactionType;
 use App\Enums\WalletType;
 use App\Models\Obligation;
+use App\Support\Like;
 use App\Support\MonthRange;
 use App\Support\UserClock;
 use Illuminate\Http\Request;
@@ -16,7 +18,6 @@ class MoneyPageData
     public function __construct(
         private WalletBalance $balances,
         private MonthlySummary $summary,
-        private MonthlyCategoryReport $categoryReport,
         private ObligationSchedule $obligationSchedule,
         private LoanBalance $loanBalances,
         private BudgetProgress $budgetProgress,
@@ -29,12 +30,15 @@ class MoneyPageData
         $today = $this->clock->date($user);
         $filters = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
-            'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets', 'reports'])],
+            'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets'])],
             'status' => ['nullable', Rule::in(['active', 'archived'])],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $user->id)],
+            'category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $user->id)],
+            'type' => ['nullable', Rule::in(array_column(TransactionType::cases(), 'value'))],
+            'search' => ['nullable', 'string', 'max:100'],
         ]);
         $month = $filters['month'] ?? substr($today, 0, 7);
         $monthRange = MonthRange::fromString($month);
-        $previousRange = $monthRange->previous();
         $section = $filters['section'] ?? 'overview';
         $status = $filters['status'] ?? 'active';
         $statusOptions = [
@@ -48,13 +52,55 @@ class MoneyPageData
         $negativeWallets = $section === 'wallets' && $status === 'archived'
             ? collect()
             : $wallets->filter(fn ($wallet) => $wallet->calculated_balance < 0)->values();
-        $transactions = $section === 'transactions'
-            ? $user->transactions()->with(['wallet', 'destinationWallet', 'moneyCategory'])
+        $dailyTotals = collect();
+        $transactionFilterCount = collect(['wallet_id', 'category_id', 'type', 'search'])
+            ->filter(fn ($key) => filled($filters[$key] ?? null))
+            ->count();
+        $transactions = collect();
+        if ($section === 'transactions') {
+            $transactionQuery = $user->transactions()
                 ->whereBetween('occurred_on', [
                     $monthRange->start->toDateString(),
                     $monthRange->end->toDateString(),
-                ])->orderByDesc('occurred_on')->orderByDesc('id')->paginate(15)->withQueryString()
-            : collect();
+                ]);
+            if (! empty($filters['wallet_id'])) {
+                $transactionQuery->where(fn ($query) => $query
+                    ->where('wallet_id', $filters['wallet_id'])
+                    ->orWhere('to_wallet_id', $filters['wallet_id']));
+            }
+            if (! empty($filters['category_id'])) {
+                $transactionQuery->where('money_category_id', $filters['category_id']);
+            }
+            if (! empty($filters['type'])) {
+                $transactionQuery->where('type', $filters['type']);
+            }
+            if (! empty($filters['search'])) {
+                $pattern = '%'.Like::escape($filters['search']).'%';
+                $transactionQuery->whereRaw("note LIKE ? ESCAPE '!'", [$pattern]);
+            }
+
+            $dailyTotals = (clone $transactionQuery)
+                ->select('occurred_on')
+                ->selectRaw(
+                    'SUM(CASE WHEN type = ? THEN amount ELSE 0 END) AS income,
+                    SUM(CASE WHEN type = ? THEN amount ELSE 0 END) AS expense,
+                    SUM(CASE WHEN type = ? THEN amount ELSE 0 END) AS transfers',
+                    [
+                        TransactionType::Income->value,
+                        TransactionType::Expense->value,
+                        TransactionType::Transfer->value,
+                    ]
+                )
+                ->groupBy('occurred_on')
+                ->get()
+                ->keyBy(fn ($totals) => \Illuminate\Support\Carbon::parse($totals->occurred_on)->toDateString());
+            $transactions = (clone $transactionQuery)
+                ->with(['wallet', 'destinationWallet', 'moneyCategory'])
+                ->orderByDesc('occurred_on')
+                ->orderByDesc('id')
+                ->paginate(15)
+                ->withQueryString();
+        }
         $categories = $needsWalletData
             ? $user->moneyCategories()
                 ->when($section === 'wallets' && $status === 'archived',
@@ -64,15 +110,10 @@ class MoneyPageData
                 ->orderBy('type')->orderBy('name')->get()
             : collect();
 
-        $previousMonth = $previousRange->key();
         $monthLabel = $monthRange->start->translatedFormat('F Y');
-        $previousMonthLabel = $previousRange->start->translatedFormat('F');
-        $needsSummary = in_array($section, ['overview', 'reports'], true);
+        $needsSummary = $section === 'overview';
         $totals = $needsSummary
             ? $this->summary->forMonth($user, $month)
-            : ['income' => 0, 'expense' => 0, 'net' => 0];
-        $previous = $section === 'reports'
-            ? $this->summary->forMonth($user, $previousMonth)
             : ['income' => 0, 'expense' => 0, 'net' => 0];
 
         $budgetProgress = collect();
@@ -141,20 +182,12 @@ class MoneyPageData
             ->where('direction', LoanDirection::Borrowed)
             ->sum('planned_amount');
 
-        $reportCategories = $section === 'reports'
-            ? $this->categoryReport->topExpenses($user, $monthRange)
-            : collect();
-        $largest = (int) $reportCategories->max('total');
-        $comparison = $section !== 'reports' || $previous['expense'] === 0
-            ? null
-            : (int) round(($totals['expense'] - $previous['expense']) * 100 / $previous['expense']);
         $walletTypes = WalletType::cases();
 
         return compact(
-            'wallets', 'negativeWallets', 'transactions', 'categories', 'totals',
-            'month', 'monthLabel', 'today', 'walletTypes', 'previous',
-            'previousMonth', 'previousMonthLabel', 'reportCategories', 'largest',
-            'comparison', 'plannedObligations', 'plannedTotal', 'plannedLoans',
+            'wallets', 'negativeWallets', 'transactions', 'dailyTotals', 'transactionFilterCount', 'categories', 'totals',
+            'month', 'monthLabel', 'today', 'walletTypes', 'filters',
+            'plannedObligations', 'plannedTotal', 'plannedLoans',
             'plannedLoanIncome', 'plannedLoanExpense', 'section', 'status',
             'statusOptions', 'budgetProgress', 'budgetCategories'
         );

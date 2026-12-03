@@ -27,6 +27,10 @@ class MoneyController extends Controller
     {
         $this->authorize('viewAny', Transaction::class);
 
+        if ($request->query('section') === 'reports') {
+            return redirect()->route('user.reports.index', $request->only('month'));
+        }
+
         return view('user.money.index', $pageData->forRequest($request));
     }
 

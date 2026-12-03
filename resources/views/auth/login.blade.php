@@ -39,23 +39,24 @@
         <label class="k login-label" for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
         <div class="fld">
             <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ml" /></svg></span>
-            <input id="email" name="email" type="email" inputmode="email" autocapitalize="none" enterkeyhint="next" autocomplete="username" value="{{ old('email') }}" placeholder="nama@email.com" aria-label="Alamat email" aria-describedby="login-email-help login-email-error" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" maxlength="255" required>
+            <input id="email" name="email" type="email" inputmode="email" autocapitalize="none" enterkeyhint="next" autocomplete="username" value="{{ old('email') }}" placeholder="nama@email.com" aria-describedby="login-email-error" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" maxlength="255" required>
         </div>
-        <p id="login-email-help" class="field-help">Gunakan alamat email yang terdaftar di akun kamu.</p>
         <x-input-error id="login-email-error" :messages="$errors->get('email')" />
 
         <div class="password-heading">
             <label class="k" for="password">Kata sandi <span class="required-mark" aria-hidden="true">*</span></label>
+            @if (Route::has('password.request'))
+                <a href="{{ route('password.request') }}" class="forgot-link">Lupa kata sandi?</a>
+            @endif
         </div>
         <div class="fld">
             <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#lk" /></svg></span>
-            <input id="password" name="password" type="password" enterkeyhint="done" autocomplete="current-password" data-password-field data-caps-lock placeholder="Masukkan kata sandi" aria-label="Kata sandi" aria-describedby="login-password-help login-caps-lock" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if ($errors->has('credentials')) autofocus @endif required>
-            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="#password-visible" data-password-hide-icon="#password-hidden" aria-label="Tampilkan kata sandi">
-                <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="#password-visible" /></svg>
+            <input id="password" name="password" type="password" enterkeyhint="done" autocomplete="current-password" data-password-field data-caps-lock placeholder="Masukkan kata sandi" aria-describedby="login-caps-lock" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if ($errors->has('credentials')) autofocus @endif required>
+            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi">
+                <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="{{ asset('icons/sprite.svg#icon-lihat-password') }}" /></svg>
                 <span class="sr-only" data-password-label>Tampilkan</span>
             </x-button>
         </div>
-        <p id="login-password-help" class="field-help">Masukkan kata sandi yang kamu gunakan saat mendaftar.</p>
         <p id="login-caps-lock" class="field-help" data-caps-lock-hint hidden>Caps Lock sedang aktif.</p>
         <x-input-error id="login-password-error" :messages="$errors->get('password')" />
 
@@ -67,22 +68,10 @@
             </label>
         </div>
         <div class="lnk">
-            @if (Route::has('password.request'))
-                <a href="{{ route('password.request') }}">Lupa kata sandi?</a>
-            @endif
             @if (config('auth.registration_enabled'))
                 <a href="{{ route('register') }}">Buat akun baru</a>
             @endif
         </div>
     </form>
 
-    <section class="c" aria-label="Fitur Jadwal Harian">
-        <div class="hd"><h2>Lihat dulu isinya</h2></div>
-        <div class="quick">
-            <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#tk" /></svg></span>Tugas</div>
-            <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#fl" /></svg></span>Kebiasaan</div>
-            <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#wl" /></svg></span>Uang</div>
-            <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#cl" /></svg></span>Jadwal</div>
-        </div>
-    </section>
 </x-guest-layout>

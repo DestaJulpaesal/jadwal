@@ -1,7 +1,7 @@
 @php($loan = $loan ?? null)
 @php($lockedByRepayments = $lockedByRepayments ?? false)
 
-<x-form-section title="Rincian utang/piutang" description="Catat arah, pihak terkait, tanggal, dan dompet yang dipakai.">
+<x-form-section title="Rincian utang/piutang" description="Catat arah, pihak terkait, tanggal, dan dompet yang dipakai." icon="dt" tone="orange">
     @if (! $lockedByRepayments)
         <x-segmented name="direction" label="Arah" :options="['lent' => 'Saya meminjamkan', 'borrowed' => 'Saya berutang']"
             :value="old('direction', $loan?->direction?->value ?? 'lent')"

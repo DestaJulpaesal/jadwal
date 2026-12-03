@@ -29,6 +29,8 @@ class AuthenticationTest extends TestCase
             ->assertSee('Kembali ke beranda')
             ->assertSee('href="'.route('home').'"', false)
             ->assertSee('Buat akun baru')
+            ->assertSee('icon-lihat-password')
+            ->assertDontSee('Lihat dulu isinya')
             ->assertSee('href="#mascot"', false)
             ->assertSee('href="#ml"', false)
             ->assertDontSee('Masuk dengan sidik jari');

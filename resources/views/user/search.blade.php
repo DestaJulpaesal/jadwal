@@ -7,9 +7,8 @@
         <x-page-header
             eyebrow="Pencarian pribadi"
             title="Hasil pencarian"
-            :description="$query !== '' ? 'Hasil untuk “'.$query.'”.' : 'Temukan tugas, kebiasaan, dan catatan uangmu.'"
+            :description="$query !== '' ? 'Hasil untuk “'.$query.'”.' : 'Temukan tugas, kebiasaan, uang, tagihan, utang-piutang, dan target.'"
         />
-        @include('user.partials.home-subnav')
 
         @if ($searchErrors->has('q'))
             <x-alert type="danger">{{ $searchErrors->first('q') }}</x-alert>

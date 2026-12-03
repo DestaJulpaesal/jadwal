@@ -11,13 +11,23 @@ class MonthlyCategoryReport
 {
     public function topExpenses(User $user, MonthRange $month): Collection
     {
+        return $this->topByType($user, $month, 'expense');
+    }
+
+    public function topIncomes(User $user, MonthRange $month): Collection
+    {
+        return $this->topByType($user, $month, 'income');
+    }
+
+    private function topByType(User $user, MonthRange $month, string $type): Collection
+    {
         return DB::table('transactions')
             ->leftJoin('money_categories', function ($join) use ($user) {
                 $join->on('transactions.money_category_id', '=', 'money_categories.id')
                     ->where('money_categories.user_id', '=', $user->id);
             })
             ->where('transactions.user_id', $user->id)
-            ->where('transactions.type', 'expense')
+            ->where('transactions.type', $type)
             ->whereBetween('transactions.occurred_on', [
                 $month->start->toDateString(),
                 $month->end->toDateString(),

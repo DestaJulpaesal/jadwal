@@ -24,7 +24,8 @@ export default {
     theme: {
         extend: {
             fontFamily: {
-                sans: ['Figtree', ...defaultTheme.fontFamily.sans],
+                sans: ['Nunito', ...defaultTheme.fontFamily.sans],
+                display: ['Fredoka', 'Nunito', ...defaultTheme.fontFamily.sans],
             },
             colors: {
                 canvas: 'var(--color-canvas)',
@@ -53,7 +54,7 @@ export default {
                 card: 'var(--shadow-card)',
             },
             borderRadius: {
-                card: '0.75rem',
+                card: '1.5rem',
             },
         },
     },

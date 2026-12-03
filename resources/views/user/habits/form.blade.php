@@ -11,7 +11,7 @@
     </div>
     <div class="habit-form-grid">
         <div class="habit-form-field habit-form-field-wide">
-            <label for="title" class="field-label">Nama kebiasaan (wajib)</label>
+            <label for="title" class="field-label">Nama kebiasaan <span class="required-mark" aria-hidden="true">*</span></label>
             <input id="title" name="title" value="{{ old('title', $habit->title) }}" required maxlength="120" class="form-control"
                 placeholder="Contoh: Lari pagi" autocapitalize="sentences" enterkeyhint="next" data-validate-on-blur
                 aria-invalid="{{ $errors->has('title') ? 'true' : 'false' }}"
@@ -20,10 +20,10 @@
             <x-input-error id="title-error" :messages="$errors->get('title')" />
         </div>
         <div class="habit-form-field habit-form-field-wide">
-            <label for="description" class="field-label">Tujuan singkat <span class="habit-optional">(opsional)</span></label>
+            <label for="description" class="field-label">Tujuan singkat <span class="optional-mark">(opsional)</span></label>
             <textarea id="description" name="description" rows="2" maxlength="500" class="form-control" placeholder="Contoh: Biar badan lebih bugar"
                 data-autoresize autocomplete="off" enterkeyhint="next" aria-describedby="description-help @if ($errors->has('description')) description-error @endif">{{ old('description', $habit->description) }}</textarea>
-            <p id="description-help" class="field-help">Jelaskan alasan atau detail kebiasaan ini (opsional).</p>
+            <p id="description-help" class="field-help">Jelaskan alasan atau detail kebiasaan ini.</p>
             <x-input-error id="description-error" :messages="$errors->get('description')" />
             <p class="mt-1 text-right text-xs text-muted" data-character-count-for="description">{{ strlen(old('description', $habit->description ?? '')) }}/500</p>
         </div>
@@ -47,7 +47,7 @@
             <p id="weekly-target-help" class="field-help">Jumlah minimal kebiasaan yang ingin kamu lakukan tiap minggu.</p>
         </div>
         <fieldset id="weekdays-field" class="habit-form-field habit-form-field-wide">
-            <legend class="field-label">Hari latihan <span class="habit-optional">pilih minimal satu</span></legend>
+            <legend class="field-label">Hari pelaksanaan <span class="habit-optional">pilih minimal satu</span></legend>
             <div class="habit-weekday-grid">
                 @foreach ([1 => 'Sen', 2 => 'Sel', 3 => 'Rab', 4 => 'Kam', 5 => 'Jum', 6 => 'Sab', 7 => 'Min'] as $day => $label)
                     <label class="habit-day-setting">
@@ -56,7 +56,7 @@
                     </label>
                 @endforeach
             </div>
-            <p class="field-help">Frekuensi hari tertentu: pilih hari latihan. Jam boleh berbeda; kosongkan jika fleksibel.</p>
+            <p class="field-help">Frekuensi hari tertentu: pilih hari pelaksanaan. Jam boleh berbeda; kosongkan jika fleksibel.</p>
         </fieldset>
         <div class="habit-form-field">
             <x-datetime-quick id="starts_on" name="starts_on" label="Mulai" type="date"
@@ -84,7 +84,7 @@
     </div>
     <div class="habit-form-grid">
         <div class="habit-form-field">
-            <label for="goal_value" class="field-label">Jumlah target <span class="habit-optional">(opsional)</span></label>
+            <label for="goal_value" class="field-label">Jumlah target <span class="optional-mark">(opsional)</span></label>
             <input id="goal_value" name="goal_value" type="number" min="1" max="1000000" value="{{ old('goal_value', $habit->goal_value) }}" class="form-control" placeholder="Contoh: 30" inputmode="numeric" pattern="[0-9]*" enterkeyhint="next" aria-describedby="goal-value-help">
             <p id="goal-value-help" class="field-help">Jumlah target yang ingin dicapai tiap kali, misalnya 8 gelas.</p>
         </div>
@@ -110,7 +110,7 @@
                 :error="$errors->first('preferred_time')" optional />
         </div>
         <div class="habit-form-field">
-            <label for="category_id" class="field-label">Kategori <span class="habit-optional">(opsional)</span></label>
+            <label for="category_id" class="field-label">Kategori <span class="optional-mark">(opsional)</span></label>
             <select id="category_id" name="category_id" class="form-control"><option value="">{{ __('ui.money.uncategorized') }}</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $habit->category_id) == $category->id)>{{ $category->name }}</option>@endforeach</select>
             <p class="field-help">Kategori dikelola admin agar pilihan tetap rapi dan konsisten.</p>
         </div>

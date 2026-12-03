@@ -2,6 +2,7 @@
 
 namespace App\Models;
 
+use App\Enums\TaskPriority;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
@@ -23,6 +24,7 @@ class Task extends Model
         'starts_at' => 'datetime',
         'ends_at' => 'datetime',
         'completed_at' => 'datetime',
+        'priority' => TaskPriority::class,
         'recurrence_days' => 'array',
         'recurrence_until' => 'date',
         'recurrence_anchor_day' => 'integer',
@@ -32,6 +34,7 @@ class Task extends Model
     protected $fillable = [
         'category_id',
         'task_status_id',
+        'priority',
         'title',
         'description',
         'due_date',

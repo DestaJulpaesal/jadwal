@@ -1,0 +1,1133 @@
+/*
+ * Cute theme ("Habit Buddy" look) — rounded, pastel, playful.
+ * Loaded last on purpose: it re-skins the existing components without touching their markup contracts.
+ * Palette + radii live in ../tokens.css (--color-*, --cute-*).
+ */
+
+/* ------------------------------------------------------------------ helpers */
+.tone-mint   { --tone: var(--cute-mint);   --tone-soft: var(--cute-mint-soft); }
+.tone-orange { --tone: var(--cute-orange); --tone-soft: var(--cute-orange-soft); }
+.tone-violet { --tone: var(--color-primary-600); --tone-soft: var(--cute-violet-soft); }
+.tone-pink   { --tone: var(--cute-pink);   --tone-soft: var(--cute-pink-soft); }
+.tone-sky    { --tone: var(--cute-sky);    --tone-soft: var(--cute-sky-soft); }
+.tone-sun    { --tone: var(--cute-sun);    --tone-soft: var(--cute-sun-soft); }
+
+@keyframes cute-float {
+    0%, 100% { transform: translateY(0) rotate(-1.5deg); }
+    50% { transform: translateY(-5px) rotate(1.5deg); }
+}
+
+@keyframes cute-twinkle {
+    0%, 100% { opacity: .95; transform: scale(1) rotate(0); }
+    50% { opacity: .55; transform: scale(.78) rotate(18deg); }
+}
+
+@keyframes cute-pop {
+    0% { transform: scale(.86); }
+    60% { transform: scale(1.06); }
+    100% { transform: scale(1); }
+}
+
+@keyframes cute-drift {
+    0%, 100% { transform: translateX(0); }
+    50% { transform: translateX(8px); }
+}
+
+/* ------------------------------------------------------------------ page */
+body.user-app {
+    background: var(--cute-grad-page) no-repeat, var(--color-canvas);
+    font-family: var(--font-sans);
+    font-weight: 600;
+}
+
+@media (min-width: 1024px) {
+    body.user-app {
+        background-attachment: fixed, scroll;
+    }
+}
+
+body.user-app h1,
+body.user-app h2,
+body.user-app .display-number,
+body.user-app .user-brand-text,
+body.user-app .concept-stat b {
+    font-family: "Fredoka", var(--font-sans);
+    letter-spacing: 0;
+}
+
+body.user-app h1 { font-weight: 600; }
+body.user-app h2,
+body.user-app h3 { font-weight: 700; }
+
+body.user-app .user-main {
+    background: transparent;
+}
+
+/* ------------------------------------------------------------------ header */
+body.user-app .user-header {
+    border: 0;
+    background: color-mix(in srgb, var(--color-canvas) 70%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: none;
+}
+
+body.user-app .user-brand {
+    gap: 10px;
+    color: var(--color-ink);
+    font-size: 1.15rem;
+    font-weight: 600;
+}
+
+body.user-app .brand-mark {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 16px;
+    background: linear-gradient(145deg, #fff, var(--cute-violet-soft));
+    box-shadow: 0 6px 14px rgb(91 72 200 / 18%), inset 0 -3px 0 rgb(91 72 200 / 8%);
+    transform: rotate(-4deg);
+    transition: transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app .user-brand:hover .brand-mark {
+    transform: rotate(4deg) scale(1.08);
+}
+
+body.user-app .notification-button,
+body.user-app .header-action-link,
+body.user-app .profile-header-link {
+    border: 0;
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: 0 5px 14px rgb(91 72 200 / 14%);
+    transition: transform var(--dur-base) var(--ease-bounce), box-shadow var(--dur-base) var(--ease-standard);
+}
+
+body.user-app .notification-button:hover,
+body.user-app .header-action-link:hover,
+body.user-app .profile-header-link:hover {
+    background: var(--color-surface);
+    box-shadow: 0 8px 18px rgb(91 72 200 / 22%);
+    transform: translateY(-2px) scale(1.05);
+}
+
+body.user-app .notification-button {
+    position: relative;
+    display: inline-flex;
+    width: 44px;
+    height: 44px;
+    align-items: center;
+    justify-content: center;
+}
+
+body.user-app .notification-icon-wrap svg { width: 30px; height: 30px; }
+
+body.user-app .notification-badge {
+    position: absolute;
+    top: -4px;
+    right: -4px;
+    display: grid;
+    min-width: 20px;
+    height: 20px;
+    place-items: center;
+    padding-inline: 5px;
+    border: 2px solid var(--color-surface);
+    border-radius: 999px;
+    background: var(--color-danger);
+    color: var(--color-danger-foreground);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1;
+}
+
+body.user-app .streak-header-link {
+    min-width: 44px;
+    min-height: 44px;
+    padding: 4px 8px;
+}
+
+body.user-app .streak-header-link--lit {
+    background: linear-gradient(160deg, #fff7ea, #ffe2c9);
+}
+
+body.user-app .profile-header-link { padding: 3px; border-radius: 50%; }
+body.user-app .profile-header-frame { border-radius: 50%; }
+
+body.user-app .profile-avatar {
+    border-radius: 50%;
+    background: linear-gradient(145deg, #b9adff, #6a56dc);
+    color: #fff;
+    font-family: "Fredoka", var(--font-sans);
+    font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ sidebar (desktop) */
+@media (min-width: 1024px) {
+    body.user-app .user-sidebar {
+        top: calc(4rem + env(safe-area-inset-top) + 4px);
+        bottom: 16px;
+        left: 16px;
+        width: 15.5rem;
+        border: 0;
+        border-radius: 30px;
+        background: var(--color-surface);
+        box-shadow: var(--shadow-card);
+        overflow: hidden;
+    }
+
+    body.user-app .user-main { margin-left: 17.5rem; }
+}
+
+body.user-app .sidebar-inner { background: transparent; }
+body.user-app .sidebar-content { padding: 18px 14px 8px; }
+
+body.user-app .sidebar-nav-group > summary {
+    gap: 10px;
+    padding-inline: 10px;
+    border-radius: 18px;
+    color: var(--color-ink);
+    font-weight: 800;
+}
+
+body.user-app .sidebar-nav-group > summary .concept-icon { width: 30px; height: 30px; }
+
+body.user-app .nav-link {
+    border-radius: 16px;
+    color: var(--color-muted);
+    font-weight: 700;
+    transition: background-color var(--dur-fast), color var(--dur-fast), transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app .nav-link:hover {
+    background: var(--cute-violet-soft);
+    color: var(--color-ink);
+    transform: translateX(3px);
+}
+
+body.user-app .nav-link-active,
+body.user-app .nav-link-active:hover {
+    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    box-shadow: 0 6px 14px rgb(91 72 200 / 30%);
+    color: #fff;
+    transform: none;
+}
+
+html[data-color-scheme="dark"] body.user-app .nav-link-active,
+html[data-color-scheme="dark"] body.user-app .nav-link-active:hover {
+    background: linear-gradient(135deg, #6a56dc, #4a3bb0);
+    color: #fff;
+}
+
+body.user-app .sidebar-peek {
+    position: relative;
+    height: 72px;
+    margin-top: auto;
+    pointer-events: none;
+}
+
+body.user-app .sidebar-peek-mascot {
+    position: absolute;
+    bottom: -14px;
+    left: 50%;
+    width: 96px;
+    height: 88px;
+    margin-left: -48px;
+    animation: cute-float 4.6s ease-in-out infinite;
+}
+
+body.user-app .sidebar-peek-spark {
+    position: absolute;
+    top: 14px;
+    right: 28px;
+    width: 18px;
+    height: 18px;
+    animation: cute-twinkle 2.6s ease-in-out infinite;
+}
+
+body.user-app .sidebar-profile-footer {
+    border-top: 0;
+    background: transparent;
+    padding: 4px 10px 10px;
+}
+
+body.user-app .sidebar-profile-card {
+    border-radius: 20px;
+    background: var(--cute-violet-soft);
+}
+
+/* ------------------------------------------------------------------ search */
+body.user-app .global-search-input {
+    min-height: 52px;
+    padding-left: 20px;
+    border: 2px solid transparent;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    font-weight: 700;
+}
+
+body.user-app .global-search-input:hover,
+body.user-app .global-search-input:focus {
+    border-color: var(--color-primary-300);
+    box-shadow: 0 0 0 5px var(--color-primary-100), var(--shadow-card);
+}
+
+body.user-app form.global-search-wrap .global-search-button {
+    right: 6px;
+    width: 42px;
+    min-width: 42px;
+    height: 42px;
+    min-height: 42px;
+    border-radius: 50%;
+    background: linear-gradient(145deg, #8a7ee6, #5b48c8);
+    box-shadow: 0 4px 10px rgb(91 72 200 / 35%);
+}
+
+/* ------------------------------------------------------------------ cards */
+body.user-app .surface-card,
+body.user-app .money-summary-card,
+body.user-app .habit-card,
+body.user-app .settings-choice,
+body.user-app .concept-card {
+    border: 0;
+    border-radius: 28px;
+    background-color: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+body.user-app .surface-card:hover,
+body.user-app .money-summary-card:hover,
+body.user-app .habit-card:hover,
+body.user-app .settings-choice:hover {
+    box-shadow: var(--shadow-raised);
+}
+
+body.user-app .dashboard-panel { margin-top: 18px; }
+
+body.user-app .concept-heading { gap: 12px; }
+
+body.user-app .concept-heading > .concept-icon {
+    box-sizing: content-box;
+    width: 30px;
+    height: 30px;
+    padding: 9px;
+    border-radius: 20px;
+    background: var(--cute-violet-soft);
+    flex-shrink: 0;
+}
+
+body.user-app .concept-heading h2 { font-size: 1.15rem; }
+
+/* tone helpers for icon bubbles */
+body.user-app .cute-row-icon,
+body.user-app .cute-chip-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    place-items: center;
+    background: var(--tone-soft, var(--cute-violet-soft));
+}
+
+body.user-app .cute-row-icon { width: 46px; height: 46px; border-radius: 17px; }
+body.user-app .cute-chip-icon { width: 48px; height: 48px; border-radius: 18px; }
+
+body.user-app .concept-item {
+    min-height: 66px;
+    gap: 12px;
+    margin-top: 10px;
+    padding: 10px 12px;
+    border: 0;
+    border-radius: 22px;
+    background: color-mix(in srgb, var(--color-primary-50) 70%, var(--color-surface));
+    transition: transform var(--dur-base) var(--ease-bounce), background-color var(--dur-fast);
+}
+
+body.user-app .concept-item:hover {
+    background: var(--color-primary-50);
+    transform: translateY(-1px) scale(1.008);
+}
+
+body.user-app .concept-item p.text-sm,
+body.user-app .concept-item .text-sm { color: var(--color-muted); }
+
+/* ------------------------------------------------------------------ hero */
+body.user-app .cute-hero,
+body.user-app .dashboard-page .concept-hero.cute-hero {
+    position: relative;
+    margin-top: 28px;
+    padding: 22px 20px 20px;
+    border: 0;
+    border-radius: 34px;
+    background: var(--cute-grad-hero);
+    box-shadow: 0 18px 36px rgb(91 72 200 / 28%);
+    color: #fff;
+    overflow: visible;
+}
+
+body.user-app .cute-hero::before {
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    background:
+        radial-gradient(circle at 88% 8%, rgb(255 255 255 / 22%) 0, transparent 38%),
+        radial-gradient(circle at 6% 100%, rgb(255 175 140 / 26%) 0, transparent 40%);
+    content: "";
+    pointer-events: none;
+}
+
+body.user-app .cute-hero > * { position: relative; }
+
+body.user-app .cute-hero .k,
+body.user-app .cute-hero > .k {
+    margin: 0;
+    color: rgb(255 255 255 / 82%);
+    font-family: var(--font-sans);
+    font-size: .95rem;
+    font-weight: 800;
+}
+
+body.user-app .cute-hero h1,
+body.user-app .cute-hero .concept-hero h1 {
+    max-width: calc(100% - 118px);
+    margin-top: 2px;
+    color: #fff;
+    font-family: "Fredoka", var(--font-sans);
+    font-size: clamp(1.9rem, 7.5vw, 2.6rem);
+    font-weight: 600;
+    letter-spacing: 0;
+    line-height: 1.05;
+}
+
+body.user-app .cute-hero .dashboard-hero-note {
+    max-width: 22rem;
+    margin-top: 8px;
+    color: rgb(255 255 255 / 86%);
+    font-size: .88rem;
+    font-weight: 700;
+}
+
+body.user-app .cute-hero-bubble {
+    position: absolute !important;
+    top: -22px;
+    right: 18px;
+    padding: 7px 14px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 6px 14px rgb(91 72 200 / 22%);
+    color: var(--color-primary-800);
+    font-size: .74rem;
+    font-weight: 800;
+    white-space: nowrap;
+    animation: cute-float 5s ease-in-out infinite;
+}
+
+body.user-app .cute-hero-bubble::after {
+    position: absolute;
+    bottom: -5px;
+    left: 22px;
+    width: 12px;
+    height: 12px;
+    border-radius: 3px;
+    background: inherit;
+    content: "";
+    transform: rotate(45deg);
+}
+
+body.user-app .cute-hero .concept-hero-mascot {
+    position: absolute;
+    top: 10px;
+    right: 8px;
+    width: 112px;
+    height: 102px;
+    filter: drop-shadow(0 10px 12px rgb(30 18 100 / 28%));
+    animation: cute-float 5.2s ease-in-out infinite;
+}
+
+body.user-app .cute-hero .concept-hero-spark {
+    display: block;
+    top: 18px;
+    right: 128px;
+    width: 22px;
+    height: 22px;
+    animation: cute-twinkle 2.4s ease-in-out infinite;
+}
+
+/* stat tiles */
+body.user-app .cute-hero .concept-stats {
+    gap: 10px;
+    margin-top: 20px;
+}
+
+body.user-app .cute-hero .concept-stat {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    min-height: 124px;
+    padding: 12px 6px 10px;
+    border: 0;
+    border-radius: 26px;
+    background: var(--color-surface);
+    box-shadow: 0 10px 20px rgb(30 18 100 / 18%);
+    color: var(--color-ink);
+    text-align: center;
+}
+
+body.user-app .cute-hero .concept-stat:hover {
+    box-shadow: 0 14px 24px rgb(30 18 100 / 26%);
+    transform: translateY(-3px) rotate(-1deg);
+}
+
+body.user-app .concept-stat-icon {
+    width: 40px;
+    height: 40px;
+    margin-bottom: 4px;
+}
+
+body.user-app .cute-hero .concept-stat .concept-stat-label-top {
+    margin: 0;
+    color: var(--color-ink);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+body.user-app .cute-hero .concept-stat b {
+    margin-top: 2px;
+    color: var(--color-ink);
+    font-size: clamp(1.25rem, 5.5vw, 1.7rem);
+    font-weight: 600;
+}
+
+body.user-app .cute-hero .concept-stat > span:last-child,
+body.user-app .cute-hero .concept-stat-label span {
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: .68rem;
+    font-weight: 700;
+}
+
+body.user-app .cute-hero .concept-stat-label { margin-top: 2px; }
+
+body.user-app .cute-hero .privacy-toggle-stat {
+    width: 24px;
+    height: 24px;
+    min-height: 24px;
+    padding: 0;
+    border-radius: 50%;
+    background: var(--cute-violet-soft);
+}
+
+body.user-app .cute-hero .privacy-toggle-stat svg { width: 16px; height: 16px; }
+
+/* progress banner */
+body.user-app .cute-progress {
+    position: relative;
+    margin-top: 16px;
+    padding: 18px 18px 16px 112px;
+    border-radius: 30px;
+    background: var(--cute-grad-banner);
+    box-shadow: 0 14px 28px rgb(74 62 180 / 30%);
+    color: #fff;
+    overflow: hidden;
+}
+
+body.user-app .cute-progress-mascot {
+    position: absolute;
+    bottom: -4px;
+    left: 10px;
+    width: 104px;
+    height: 95px;
+    filter: drop-shadow(0 6px 8px rgb(20 10 80 / 30%));
+    animation: cute-float 5.6s ease-in-out infinite;
+}
+
+body.user-app .cute-progress-cloud {
+    position: absolute;
+    bottom: -18px;
+    border-radius: 50%;
+    background: radial-gradient(circle at 35% 28%, #fff 0, #f0f1f7 45%, #cfd2e0 100%);
+    box-shadow: 0 6px 14px rgb(30 20 100 / 22%);
+}
+
+body.user-app .cute-progress-cloud--a { left: -10px; width: 62px; height: 62px; }
+body.user-app .cute-progress-cloud--b { left: 38px; width: 46px; height: 46px; bottom: -20px; }
+body.user-app .cute-progress-mascot { z-index: 1; }
+
+body.user-app .cute-progress-body { position: relative; z-index: 2; }
+
+body.user-app .cute-progress-title {
+    font-family: "Fredoka", var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+body.user-app .cute-progress-row {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    margin-top: 10px;
+}
+
+body.user-app .cute-segments {
+    display: flex;
+    flex: 1;
+    gap: 5px;
+}
+
+body.user-app .cute-segment {
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 28%);
+}
+
+body.user-app .cute-segment.is-on {
+    background: linear-gradient(90deg, #ffb27a, #ff8a3d);
+    box-shadow: 0 0 10px rgb(255 160 80 / 60%);
+}
+
+body.user-app .cute-progress-count {
+    font-family: "Fredoka", var(--font-sans);
+    font-size: 1.05rem;
+    font-weight: 600;
+}
+
+body.user-app .cute-progress-chips {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    margin-top: 12px;
+}
+
+body.user-app .cute-progress-chip {
+    padding: 5px 11px;
+    border-radius: 999px;
+    background: rgb(255 255 255 / 20%);
+    color: #fff;
+    font-size: .72rem;
+    font-weight: 800;
+}
+
+/* ------------------------------------------------------------------ subnav / tabs */
+body.user-app .user-subnav { margin-block: 18px 4px; }
+
+body.user-app .user-subnav-track {
+    gap: 6px;
+    padding: 6px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+body.user-app .user-subnav-link {
+    min-height: 44px;
+    padding-inline: 14px;
+    border-radius: 999px;
+    color: var(--color-muted);
+    font-weight: 800;
+    transition: background-color var(--dur-fast), transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app .user-subnav-link:hover { background: var(--cute-violet-soft); }
+
+body.user-app .user-subnav-link-active,
+body.user-app .user-subnav-link-active:hover {
+    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    box-shadow: 0 6px 14px rgb(91 72 200 / 30%);
+    color: #fff;
+}
+
+body.user-app .user-subnav-badge {
+    border-radius: 999px;
+    background: var(--cute-pink);
+    color: #fff;
+}
+
+/* ------------------------------------------------------------------ buttons */
+body.user-app .btn-primary,
+body.user-app .btn-secondary,
+body.user-app .btn-danger,
+body.user-app .btn-quiet,
+body.user-app .btn-icon,
+body.user-app .button,
+body.user-app .dashboard-action {
+    border-radius: 999px;
+    font-family: var(--font-sans);
+    font-weight: 800;
+    transition: transform var(--dur-base) var(--ease-bounce), box-shadow var(--dur-base) var(--ease-standard), background-color var(--dur-fast);
+}
+
+body.user-app .btn-primary,
+body.user-app .button--primary,
+body.user-app .dashboard-action-primary {
+    border: 0;
+    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    box-shadow: 0 8px 18px rgb(91 72 200 / 32%);
+    color: #fff;
+}
+
+body.user-app .btn-primary:hover,
+body.user-app .button--primary:hover,
+body.user-app .dashboard-action-primary:hover {
+    border: 0;
+    background: linear-gradient(135deg, #9a90ee, #6a56dc);
+    box-shadow: 0 12px 22px rgb(91 72 200 / 40%);
+    transform: translateY(-2px);
+}
+
+body.user-app .btn-primary:active,
+body.user-app .button--primary:active,
+body.user-app .dashboard-action-primary:active { transform: scale(.96); }
+
+html[data-color-scheme="dark"] body.user-app .btn-primary,
+html[data-color-scheme="dark"] body.user-app .button--primary,
+html[data-color-scheme="dark"] body.user-app .dashboard-action-primary {
+    background: linear-gradient(135deg, #7a68e8, #5440c8);
+    color: #fff;
+}
+
+body.user-app .btn-secondary,
+body.user-app .button--secondary,
+body.user-app .btn-icon,
+body.user-app .dashboard-action-secondary {
+    border: 2px solid var(--color-primary-100);
+    background: var(--color-surface);
+    box-shadow: none;
+    color: var(--color-primary-800);
+}
+
+body.user-app .btn-secondary:hover,
+body.user-app .button--secondary:hover,
+body.user-app .btn-icon:hover,
+body.user-app .dashboard-action-secondary:hover {
+    border-color: var(--color-primary-300);
+    background: var(--cute-violet-soft);
+    transform: translateY(-1px);
+}
+
+body.user-app .btn-danger,
+body.user-app .button--danger {
+    border: 0;
+    background: linear-gradient(135deg, #ff8aa5, #e03a62);
+    box-shadow: 0 8px 18px rgb(224 58 98 / 30%);
+    color: #fff;
+}
+
+body.user-app .dashboard-action-quiet,
+body.user-app .button--ghost { background: transparent; color: var(--color-primary-800); }
+
+body.user-app .dashboard-action-link {
+    color: var(--color-primary-700);
+    font-weight: 800;
+}
+
+body.user-app .mobile-create-button.cute-fab {
+    width: 60px;
+    height: 60px;
+    border-radius: 24px;
+    background: linear-gradient(145deg, #ff9a6a, #f25c86);
+    box-shadow: 0 12px 24px rgb(242 92 134 / 42%);
+    color: #fff;
+    animation: cute-pop .6s var(--ease-bounce) both;
+}
+
+body.user-app .mobile-create-button.cute-fab:hover {
+    background: linear-gradient(145deg, #ffa87e, #ff6f99);
+    box-shadow: 0 16px 28px rgb(242 92 134 / 52%);
+    transform: translateY(-3px) rotate(6deg) scale(1.06);
+}
+
+body.user-app .mobile-create-button.cute-fab svg { width: 28px; height: 28px; stroke-width: 3; }
+
+@media (min-width: 1024px) {
+    body.user-app .mobile-create-button.cute-fab { width: auto; padding-inline: 22px; border-radius: 999px; }
+}
+
+/* ------------------------------------------------------------------ forms */
+body.user-app .form-control,
+body.user-app input[type="text"],
+body.user-app input[type="email"],
+body.user-app input[type="password"],
+body.user-app input[type="number"],
+body.user-app input[type="date"],
+body.user-app input[type="time"],
+body.user-app input[type="datetime-local"],
+body.user-app input[type="search"],
+body.user-app select,
+body.user-app textarea {
+    border: 2px solid var(--color-primary-100);
+    border-radius: 18px;
+    background-color: var(--color-surface);
+    font-weight: 700;
+}
+
+body.user-app .form-control:hover { border-color: var(--color-primary-300); }
+
+body.user-app .form-control:focus,
+body.user-app input:focus,
+body.user-app select:focus,
+body.user-app textarea:focus {
+    border-color: var(--color-primary-500);
+    box-shadow: 0 0 0 5px var(--color-primary-100);
+    outline: 0;
+}
+
+body.user-app .field-label { font-weight: 800; }
+
+body.user-app input[type="checkbox"] { border-radius: 8px; }
+
+/* ------------------------------------------------------------------ page header */
+body.user-app .user-page-header h1 {
+    font-family: "Fredoka", var(--font-sans);
+    font-size: clamp(1.7rem, 6vw, 2.2rem);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+body.user-app .user-page-header > div:first-child > p:first-child {
+    display: inline-block;
+    padding: 4px 12px;
+    border-radius: 999px;
+    background: var(--cute-violet-soft);
+    color: var(--color-primary-800);
+    font-size: .78rem;
+    font-weight: 800;
+}
+
+/* ------------------------------------------------------------------ habits & misc cards */
+body.user-app .habit-hero,
+body.user-app .habit-stat,
+body.user-app .habit-stat-blue,
+body.user-app .habit-stat-green {
+    border: 0;
+    border-radius: 26px;
+    box-shadow: var(--shadow-card);
+}
+
+body.user-app .habit-hero {
+    background: var(--cute-grad-hero);
+    color: #fff;
+}
+
+body.user-app .habit-hero h1,
+body.user-app .habit-hero p { color: #fff; }
+
+body.user-app .habit-heading-icon {
+    border-radius: 20px;
+    background: rgb(255 255 255 / 92%);
+}
+
+body.user-app .habit-card-accent {
+    width: 8px;
+    border-radius: 999px;
+    background: linear-gradient(180deg, #b9adff, #6a56dc);
+}
+
+body.user-app .habit-card-done .habit-card-accent { background: linear-gradient(180deg, #8cf0c0, #1fb06b); }
+
+body.user-app .habit-card-actions { border: 0; border-radius: 20px; background: var(--cute-violet-soft); }
+
+body.user-app .habit-date-pill,
+body.user-app .habit-count-pill {
+    border: 0;
+    border-radius: 999px;
+    background: var(--cute-violet-soft);
+    color: var(--color-primary-800);
+    font-weight: 800;
+}
+
+body.user-app .habit-stat-icon { border-radius: 16px; background: var(--cute-violet-soft); }
+
+body.user-app .dashboard-money-summary .concept-stat {
+    border: 0;
+    border-radius: 22px;
+    background: var(--cute-violet-soft);
+    box-shadow: none;
+}
+
+body.user-app .concept-meter,
+body.user-app [role="progressbar"] {
+    border-radius: 999px;
+}
+
+body.user-app .concept-meter { height: 12px; background: var(--color-primary-100); }
+body.user-app .concept-meter span { background: linear-gradient(90deg, #ffb27a, #ff8a3d); }
+
+/* ------------------------------------------------------------------ badges, alerts, toasts, sheets */
+body.user-app [role="alert"],
+body.user-app [role="status"]:not([data-network-banner]) { border-radius: 22px; }
+
+body.user-app .toast,
+body.user-app [data-toast] { border-radius: 22px; box-shadow: var(--shadow-raised); }
+
+body.user-app .cute-chip-icon + .text-left strong { font-family: "Fredoka", var(--font-sans); font-weight: 600; }
+
+/* ------------------------------------------------------------------ empty state */
+.cute-empty-art {
+    position: relative;
+    display: grid;
+    width: 168px;
+    height: 150px;
+    margin: 0 auto 6px;
+    place-items: center;
+}
+
+.cute-empty-blob {
+    position: absolute;
+    inset: 14px 8px 4px;
+    border-radius: 46% 54% 52% 48% / 52% 46% 54% 48%;
+    background: radial-gradient(circle at 30% 25%, #fff 0, var(--cute-violet-soft) 45%, var(--color-primary-100) 100%);
+}
+
+.cute-empty-mascot {
+    position: relative;
+    width: 128px;
+    height: 117px;
+    animation: cute-float 5s ease-in-out infinite;
+    filter: drop-shadow(0 8px 10px rgb(91 72 200 / 22%));
+}
+
+.cute-empty-spark { position: absolute; width: 20px; height: 20px; animation: cute-twinkle 2.6s ease-in-out infinite; }
+.cute-empty-spark--a { top: 8px; right: 14px; }
+.cute-empty-spark--b { bottom: 24px; left: 6px; width: 16px; height: 16px; animation-delay: -1.2s; }
+
+.cute-empty-badge {
+    position: absolute;
+    right: 10px;
+    bottom: 12px;
+    display: grid;
+    width: 40px;
+    height: 40px;
+    place-items: center;
+    border-radius: 16px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-raised);
+    color: var(--color-primary-700);
+}
+
+.cute-empty-title { font-family: "Fredoka", var(--font-sans); font-weight: 600; }
+
+/* ------------------------------------------------------------------ mobile navigation: floating pill */
+@media (max-width: 1023px) {
+    body.user-app #mobileNavigationMenu {
+        right: 12px;
+        bottom: calc(12px + env(safe-area-inset-bottom));
+        left: 12px;
+        width: auto;
+        height: 72px;
+        padding-bottom: 0;
+        border: 0;
+        border-radius: 34px;
+        background: color-mix(in srgb, var(--color-surface) 94%, transparent);
+        -webkit-backdrop-filter: blur(16px);
+        backdrop-filter: blur(16px);
+        box-shadow: 0 16px 36px rgb(91 72 200 / 24%), 0 2px 0 rgb(255 255 255 / 70%) inset;
+    }
+
+    body.user-app .mobile-nav-grid { padding: 6px 8px; align-items: center; }
+
+    body.user-app .mobile-nav-link,
+    body.user-app .mobile-nav-link-active,
+    body.user-app .mobile-nav-link-active:hover {
+        position: relative;
+        justify-content: center;
+        gap: 2px;
+        min-height: 56px;
+        border-radius: 26px;
+        color: var(--color-muted);
+        font-family: var(--font-sans);
+        font-size: 10.5px;
+        font-weight: 800;
+        transition: background-color var(--dur-fast), transform var(--dur-base) var(--ease-bounce), box-shadow var(--dur-base);
+    }
+
+    body.user-app .mobile-nav-icon .concept-icon {
+        width: 28px;
+        height: 28px;
+        filter: saturate(.7);
+        opacity: .78;
+        transition: transform var(--dur-base) var(--ease-bounce), filter var(--dur-fast), opacity var(--dur-fast);
+    }
+
+    body.user-app .mobile-nav-link-active {
+        margin-top: -14px;
+        background: var(--color-surface);
+        box-shadow: 0 10px 22px rgb(91 72 200 / 26%), 0 0 0 4px color-mix(in srgb, var(--color-canvas) 90%, transparent);
+        color: var(--color-ink);
+    }
+
+    body.user-app .mobile-nav-link-active .mobile-nav-icon,
+    body.user-app .mobile-nav-link-active:hover .mobile-nav-icon {
+        width: 36px;
+        height: 36px;
+        background: transparent;
+    }
+
+    body.user-app .mobile-nav-link-active .mobile-nav-icon .concept-icon {
+        width: 34px;
+        height: 34px;
+        filter: none;
+        opacity: 1;
+        animation: cute-pop .5s var(--ease-bounce) both;
+    }
+
+    body.user-app .mobile-create-button.cute-fab {
+        bottom: calc(100px + env(safe-area-inset-bottom));
+    }
+
+    body.user-app .user-main { padding-bottom: 9rem; }
+}
+
+/* ------------------------------------------------------------------ responsive hero tuning */
+@media (max-width: 420px) {
+    body.user-app .cute-hero .concept-hero-mascot { width: 96px; height: 88px; }
+    body.user-app .cute-hero h1 { max-width: calc(100% - 96px); }
+    body.user-app .cute-hero .concept-hero-spark { right: 108px; }
+    body.user-app .cute-hero .concept-stat { min-height: 116px; }
+    body.user-app .cute-progress { padding-left: 100px; }
+    body.user-app .cute-progress-mascot { width: 92px; height: 84px; }
+}
+
+@media (min-width: 768px) {
+    body.user-app .cute-hero { padding: 28px 28px 26px; }
+    body.user-app .cute-hero .concept-hero-mascot { width: 150px; height: 137px; right: 24px; }
+    body.user-app .cute-hero .concept-hero-spark { right: 188px; }
+    body.user-app .cute-hero h1 { max-width: 60%; }
+    body.user-app .cute-hero-bubble { right: 40px; }
+    body.user-app .cute-progress { padding: 22px 28px 20px 150px; }
+    body.user-app .cute-progress-mascot { left: 18px; width: 120px; height: 110px; }
+}
+
+/* ------------------------------------------------------------------ dark mode touches */
+html[data-color-scheme="dark"] body.user-app .brand-mark { background: linear-gradient(145deg, #3a3170, #2b2557); }
+html[data-color-scheme="dark"] body.user-app .cute-hero .concept-stat { background: var(--color-surface); }
+html[data-color-scheme="dark"] body.user-app .concept-item { background: color-mix(in srgb, var(--color-primary-50) 60%, var(--color-surface)); }
+
+/* ------------------------------------------------------------------ public pages: login / register / home */
+body.concept-login-body,
+body.concept-home {
+    background: var(--cute-grad-page) no-repeat, var(--color-canvas);
+    font-family: var(--font-sans);
+    font-weight: 600;
+}
+
+body.concept-login-body h1,
+body.concept-login-body h2,
+body.concept-login-body .desktop-title,
+body.concept-home h1,
+body.concept-home h2,
+body.concept-home h3 {
+    font-family: "Fredoka", var(--font-sans);
+    font-weight: 600;
+    letter-spacing: 0;
+}
+
+body.concept-login-body .desktop-panel,
+body.concept-home .hero-copy-card {
+    border: 0;
+    border-radius: 36px;
+    background: var(--cute-grad-hero);
+    box-shadow: 0 22px 44px rgb(91 72 200 / 30%);
+    color: #fff;
+}
+
+body.concept-login-body .desktop-panel *,
+body.concept-home .hero-copy-card h1,
+body.concept-home .hero-copy-card .home-description,
+body.concept-home .hero-copy-card .home-kicker,
+body.concept-home .hero-copy-card .home-privacy { color: #fff; }
+
+body.concept-login-body .desktop-panel .desktop-note { color: var(--color-ink); }
+
+body.concept-login-body .ph,
+body.concept-home .agenda-card {
+    border: 0;
+    border-radius: 36px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+}
+
+body.concept-login-body .hero-mascot,
+body.concept-home .home-mascot { animation: cute-float 5s ease-in-out infinite; filter: drop-shadow(0 12px 14px rgb(20 10 90 / 30%)); }
+
+body.concept-login-body .hero-spark,
+body.concept-home .home-spark { animation: cute-twinkle 2.4s ease-in-out infinite; }
+
+body.concept-login-body .quick .q,
+body.concept-home .agenda-list li {
+    border: 0;
+    border-radius: 22px;
+    background: rgb(255 255 255 / 92%);
+    box-shadow: 0 8px 16px rgb(30 18 100 / 16%);
+    color: var(--color-ink);
+}
+
+body.concept-home .home-button,
+body.concept-login-body button[type="submit"],
+body.concept-login-body .go {
+    border: 0;
+    border-radius: 999px;
+    box-shadow: 0 10px 20px rgb(91 72 200 / 30%);
+    font-weight: 800;
+}
+
+body.concept-home .home-button-primary,
+body.concept-login-body button[type="submit"],
+body.concept-login-body .go {
+    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    color: #fff;
+}
+
+body.concept-home .home-button-secondary {
+    background: var(--color-surface);
+    color: var(--color-primary-800);
+}
+
+/* ------------------------------------------------------------------ motion preferences */
+@media (prefers-reduced-motion: reduce) {
+    body.user-app *,
+    body.concept-login-body *,
+    body.concept-home *,
+    .cute-empty * {
+        animation: none !important;
+    }
+}
+
+/* ------------------------------------------------------------------ specificity fixes */
+body.user-app .concept-item {
+    flex-direction: row;
+    flex-wrap: wrap;
+    align-items: center;
+    text-align: left;
+}
+
+body.user-app .cute-empty .cute-empty-mascot { width: 128px; height: 117px; }
+body.user-app .cute-empty .cute-empty-spark { width: 20px; height: 20px; }
+body.user-app .cute-empty .cute-empty-spark--b { width: 16px; height: 16px; }
+body.user-app .cute-progress .cute-progress-mascot { width: 104px; height: 95px; }
+body.user-app .sidebar-peek .sidebar-peek-mascot { width: 96px; height: 88px; }
+body.user-app .sidebar-peek .sidebar-peek-spark { width: 18px; height: 18px; }
+
+html[data-color-scheme="dark"] body.user-app .streak-header-link--lit { background: linear-gradient(160deg, #4a3326, #3a2a3f); }
+html[data-color-scheme="dark"] body.user-app .user-header { background: color-mix(in srgb, #15122b 78%, transparent); }
+html[data-color-scheme="dark"] body.user-app .notification-button,
+html[data-color-scheme="dark"] body.user-app .profile-header-link { background: #2a2552; }
+
+/* sidebar sub-link icons */
+body.user-app .sidebar-nav .nav-link { display: flex; align-items: center; gap: 10px; }
+
+body.user-app .nav-link-icon {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 30px;
+    height: 30px;
+    place-items: center;
+    border-radius: 12px;
+    background: var(--cute-violet-soft);
+    transition: transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app .nav-link-icon .concept-icon { width: 20px; height: 20px; }
+body.user-app .nav-link:hover .nav-link-icon { transform: rotate(-8deg) scale(1.12); }
+body.user-app .nav-link-active .nav-link-icon { background: rgb(255 255 255 / 92%); }

@@ -237,7 +237,7 @@ class BudgetProgressTest extends TestCase
             'source_type' => null,
         ]);
 
-        $response = $this->actingAs($user)->get(route('user.dashboard'))
+        $response = $this->actingAs($user)->get(route('user.dashboard', ['tab' => 'attention']))
             ->assertOk()
             ->assertSee('Anggaran: Makan')
             ->assertSee('Pengeluaran mendekati batas anggaran.');

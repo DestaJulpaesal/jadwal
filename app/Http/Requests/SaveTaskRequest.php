@@ -2,6 +2,7 @@
 
 namespace App\Http\Requests;
 
+use App\Enums\TaskPriority;
 use App\Models\Task;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
@@ -30,6 +31,7 @@ class SaveTaskRequest extends FormRequest
                 ),
             ],
             'task_status_id' => ['nullable', 'integer', 'exists:task_statuses,id'],
+            'priority' => ['sometimes', 'required', Rule::enum(TaskPriority::class)],
             'due_date' => ['nullable', 'date'],
             'starts_at' => ['nullable', 'date', 'required_with:ends_at'],
             'ends_at' => ['nullable', 'date', 'required_with:starts_at', 'after_or_equal:starts_at'],
@@ -52,6 +54,7 @@ class SaveTaskRequest extends FormRequest
             'description' => 'deskripsi',
             'category_id' => 'kategori',
             'task_status_id' => 'status',
+            'priority' => 'prioritas',
             'due_date' => 'tanggal jatuh tempo',
             'starts_at' => 'waktu mulai',
             'ends_at' => 'waktu selesai',

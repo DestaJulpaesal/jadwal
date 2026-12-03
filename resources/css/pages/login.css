@@ -365,7 +365,7 @@ h2 {
     margin-bottom: 10px;
     padding: 5px 8px 5px 5px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-input);
     background: var(--color-surface);
 }
 
@@ -484,6 +484,17 @@ h2 {
     margin-bottom: 5px;
 }
 
+.password-heading .forgot-link {
+    margin-left: auto;
+    min-height: 44px;
+    display: inline-flex;
+    align-items: center;
+    font-size: 13px;
+    font-weight: 800;
+    text-decoration: underline;
+    text-underline-offset: 3px;
+}
+
 .login-actions {
     display: flex;
     align-items: center;
@@ -509,7 +520,7 @@ h2 {
     flex: 1;
     cursor: pointer;
     border: 1px solid var(--color-primary-700);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-button);
     background: var(--color-primary-700);
     box-shadow: none;
     color: var(--color-primary-foreground);
@@ -554,7 +565,7 @@ h2 {
 .q {
     padding: 10px 2px 9px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-control);
+    border-radius: var(--radius-md);
     background: var(--color-surface);
     box-shadow: var(--shadow-card);
     text-align: center;
@@ -851,13 +862,11 @@ h2 {
     }
 
     .desktop-note {
-        position: absolute;
-        bottom: 30px;
-        left: 30px;
-        width: min(330px, calc(100% - 190px));
+        width: min(330px, 100%);
+        margin-top: 14px;
         padding: 12px;
         border: 1px solid var(--color-line);
-        border-radius: var(--radius-control);
+        border-radius: var(--radius-input);
         background: var(--color-surface);
         box-shadow: var(--shadow-card);
         font-family: var(--font-sans), sans-serif;

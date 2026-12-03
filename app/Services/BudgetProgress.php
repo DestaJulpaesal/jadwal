@@ -76,7 +76,7 @@ class BudgetProgress
                 'budget' => $amount,
                 'spent' => $actual,
                 'remaining' => $amount === null ? null : max(0, $amount - $actual),
-                'percent' => $rawPercent === null ? null : min(100, $rawPercent),
+                'percent' => $rawPercent,
                 'status' => $status,
             ];
         })->sortBy(fn (array $item) => $item['category']?->name)->values();

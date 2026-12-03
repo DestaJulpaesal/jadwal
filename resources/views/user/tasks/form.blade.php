@@ -1,4 +1,4 @@
-<x-form-section title="Rincian tugas" description="Tuliskan rencana dengan singkat agar mudah ditemukan dan diselesaikan.">
+<x-form-section title="Rincian tugas" description="Tuliskan rencana dengan singkat agar mudah ditemukan dan diselesaikan." icon="tk" tone="violet">
     <x-field id="title" label="Judul tugas" help="Tulis apa yang harus dikerjakan, singkat saja." :error="$errors->first('title')" required>
         <input id="title" name="title" type="text" value="{{ old('title', $task->title ?? '') }}" required maxlength="255"
             autocapitalize="sentences" enterkeyhint="next" data-validate-on-blur
@@ -25,41 +25,25 @@
             @endforeach
         </x-select>
     </div>
-</x-form-section>
 
-<x-form-section :title="__('ui.task.recurrence.section_title')" :description="__('ui.task.recurrence.section_description')">
     <x-segmented
-        name="recurrence"
-        :label="__('ui.task.recurrence.label')"
-        :options="$recurrenceOptions"
-        :value="old('recurrence', $task->recurrence ?? 'none')"
-        :help="__('ui.task.recurrence.help')"
+        name="priority"
+        :label="__('ui.task.priority')"
+        :options="[
+            \App\Enums\TaskPriority::Low->value => \App\Enums\TaskPriority::Low->label(),
+            \App\Enums\TaskPriority::Medium->value => \App\Enums\TaskPriority::Medium->label(),
+            \App\Enums\TaskPriority::High->value => \App\Enums\TaskPriority::High->label(),
+        ]"
+        :value="old('priority', isset($task) ? $task->priority->value : \App\Enums\TaskPriority::Medium->value)"
+        :error="$errors->first('priority')"
+        required
     />
-
-    <x-day-pills name="recurrence_days" :days="$weekdays" :selected="$task->recurrence_days ?? []">
-        {{ __('ui.task.recurrence.weekdays') }}
-    </x-day-pills>
-
-    @error('recurrence_days')
-        <p class="field-error" role="alert">{{ $message }}</p>
-    @enderror
-
-    <div>
-        <label for="recurrence_until" class="field-label">{{ __('ui.task.recurrence.until') }}</label>
-        <input id="recurrence_until" name="recurrence_until" type="date"
-            value="{{ old('recurrence_until', isset($task) && $task->recurrence_until ? $task->recurrence_until->toDateString() : '') }}"
-            class="form-control">
-        <p class="field-help">{{ __('ui.task.recurrence.until_help') }}</p>
-        @error('recurrence_until')
-            <p class="field-error" role="alert">{{ $message }}</p>
-        @enderror
-    </div>
 </x-form-section>
 
-<x-form-section title="Waktu tugas" description="Waktu mengikuti zona waktu yang tersimpan di profil.">
+<x-form-section title="Waktu tugas" description="Waktu mengikuti zona waktu yang tersimpan di profil." icon="cl" tone="orange">
     <div class="grid gap-4 sm:grid-cols-2">
         <x-datetime-quick id="starts_at" name="starts_at" label="Waktu mulai" type="datetime-local"
-            :value="isset($task) && $task->starts_at ? $task->starts_at->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : ''"
+            :value="isset($task) && $task->starts_at ? $task->starts_at->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : (isset($defaultDate) && $defaultDate ? $defaultDate.'T09:00' : '')"
             help="Pilih tanggal dan jam mulai; waktu ini juga dipakai untuk pintasan durasi."
             :error="$errors->first('starts_at')" optional
             :time-shortcuts="['08:00' => 'Pagi 08.00', '12:00' => 'Siang 12.00', '16:00' => 'Sore 16.00', '20:00' => 'Malam 20.00']"
@@ -71,9 +55,40 @@
             duration-start="starts_at" duration-end="ends_at" autocomplete="off" />
         <div class="sm:col-span-2">
             <x-datetime-quick id="due_date" name="due_date" :label="__('ui.agenda.due')" type="datetime-local"
-                :value="isset($task) && $task->due_date ? $task->due_date->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : ''"
+                :value="isset($task) && $task->due_date ? $task->due_date->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : (isset($defaultDate) && $defaultDate ? $defaultDate.'T17:00' : '')"
                 help="Pilih batas waktu jika tugas perlu selesai sebelum waktu tertentu."
                 :error="$errors->first('due_date')" optional autocomplete="off" />
         </div>
+    </div>
+</x-form-section>
+
+<x-form-section :title="__('ui.task.recurrence.section_title')" :description="__('ui.task.recurrence.section_description')" icon="leaf" tone="mint">
+    <x-segmented
+        name="recurrence"
+        :label="__('ui.task.recurrence.label')"
+        :options="$recurrenceOptions"
+        :value="old('recurrence', $task->recurrence ?? 'none')"
+        :help="__('ui.task.recurrence.help')"
+    />
+
+    <div data-conditional-field data-condition-name="recurrence" data-condition-value="weekly" hidden>
+        <x-day-pills name="recurrence_days" :days="$weekdays" :selected="$task->recurrence_days ?? []">
+            {{ __('ui.task.recurrence.weekdays') }}
+        </x-day-pills>
+
+        @error('recurrence_days')
+            <p class="field-error" role="alert">{{ $message }}</p>
+        @enderror
+    </div>
+
+    <div data-conditional-field data-condition-name="recurrence" data-condition-except="none" hidden>
+        <label for="recurrence_until" class="field-label">{{ __('ui.task.recurrence.until') }}</label>
+        <input id="recurrence_until" name="recurrence_until" type="date"
+            value="{{ old('recurrence_until', isset($task) && $task->recurrence_until ? $task->recurrence_until->toDateString() : '') }}"
+            class="form-control">
+        <p class="field-help">{{ __('ui.task.recurrence.until_help') }}</p>
+        @error('recurrence_until')
+            <p class="field-error" role="alert">{{ $message }}</p>
+        @enderror
     </div>
 </x-form-section>

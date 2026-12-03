@@ -6,11 +6,7 @@
     <div class="mx-auto max-w-3xl">
         <x-button href="{{ route('user.money.index', ['section' => 'transactions']) }}" variant="ghost" icon="kembali" class="mb-3">Kembali</x-button>
         <section class="surface-card p-5 sm:p-8">
-            <header class="mb-6">
-                <p class="text-sm font-semibold text-primary-800">Catatan keuangan</p>
-                <h1 class="mt-1 text-2xl font-semibold">Ubah transaksi</h1>
-                <p class="mt-2 text-sm text-muted">Perubahan transaksi akan memperbarui saldo dompet dan laporan.</p>
-            </header>
+            <x-form-hero eyebrow="Catatan keuangan" title="Ubah transaksi" description="Perubahan transaksi akan memperbarui saldo dompet dan laporan." icon="wl" tone="mint" mascot="mascot-frog" />
             @include('user.partials.finance-subnav')
             <x-error-summary :errors="$errors->messages()" title="Transaksi belum diperbarui. Periksa isian berikut:" />
             <form method="POST" action="{{ route('user.money.transactions.update', $transaction) }}" class="space-y-5" data-dirty-guard>

@@ -402,6 +402,7 @@
 .agenda-pink,
 .feature-pink { background: var(--home-pink); }
 .feature-blue { background: var(--home-blue); }
+.feature-yellow { background: var(--home-yellow); }
 
 .agenda-list h3 {
     margin: 4px 0 2px;
@@ -498,6 +499,171 @@
     font-size: 13px;
     line-height: 1.5;
 }
+
+.home-preview {
+    display: grid;
+    width: min(1120px, calc(100% - 40px));
+    grid-template-columns: minmax(0, .8fr) minmax(0, 1.2fr);
+    align-items: center;
+    gap: 36px;
+    margin: 0 auto 54px;
+}
+
+.home-preview-copy h2 {
+    max-width: 430px;
+    margin: 8px 0 10px;
+    font-family: var(--font-sans), sans-serif;
+    font-size: clamp(24px, 3vw, 36px);
+    font-weight: 800;
+    line-height: 1.12;
+}
+
+.home-preview-copy > p:last-child {
+    max-width: 420px;
+    margin: 0;
+    color: var(--color-muted);
+    line-height: 1.6;
+}
+
+.preview-window {
+    overflow: hidden;
+    border: 1px solid var(--color-line);
+    border-radius: 22px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-card);
+    transform: rotate(.7deg);
+}
+
+.preview-topbar {
+    display: flex;
+    min-height: 54px;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 9px 16px;
+    border-bottom: 1px solid var(--color-line);
+    background: var(--color-canvas);
+}
+
+.preview-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    font-weight: 800;
+}
+
+.preview-brand svg {
+    width: 30px;
+    height: 30px;
+}
+
+.preview-avatar {
+    display: grid;
+    width: 32px;
+    height: 32px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--home-pink);
+    font-weight: 800;
+}
+
+.preview-content {
+    display: grid;
+    gap: 13px;
+    padding: 18px;
+}
+
+.preview-greeting span,
+.preview-summary-grid article > span {
+    display: block;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.preview-greeting strong {
+    display: block;
+    margin-top: 3px;
+    font-size: 17px;
+}
+
+.preview-summary-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+}
+
+.preview-summary-grid article {
+    min-width: 0;
+    padding: 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 13px;
+    background: var(--color-canvas);
+}
+
+.preview-summary-grid strong {
+    display: block;
+    margin-top: 4px;
+    font-size: 14px;
+}
+
+.preview-summary-grid i {
+    display: block;
+    height: 6px;
+    overflow: hidden;
+    margin-top: 9px;
+    border-radius: 99px;
+    background: var(--color-line);
+}
+
+.preview-summary-grid i b {
+    display: block;
+    height: 100%;
+    border-radius: inherit;
+    background: var(--color-primary-600);
+}
+
+.preview-task {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 10px;
+    padding: 11px 12px;
+    border: 1px solid var(--color-line);
+    border-radius: 13px;
+}
+
+.preview-task > span:nth-child(2) {
+    min-width: 0;
+    flex: 1;
+}
+
+.preview-task strong,
+.preview-task small {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.preview-task strong { font-size: 13px; }
+.preview-task small { margin-top: 3px; color: var(--color-muted); font-size: 11px; }
+
+.preview-check,
+.preview-dot {
+    display: grid;
+    width: 26px;
+    height: 26px;
+    flex: none;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--home-green);
+    font-size: 13px;
+    font-weight: 800;
+}
+
+.preview-dot { width: 12px; height: 12px; margin: 0 7px; background: var(--home-pink); }
+.preview-pill { border-radius: 99px; background: var(--home-green); padding: 4px 8px; font-size: 10px; font-weight: 700; }
+.preview-amount { white-space: nowrap; font-size: 12px; font-weight: 800; }
 
 .home-footer {
     padding-bottom: 38px;
@@ -863,12 +1029,18 @@
     .home-features {
         grid-template-columns: repeat(2, minmax(0, 1fr));
     }
+
+    .home-preview {
+        grid-template-columns: minmax(0, 1fr);
+        gap: 20px;
+    }
 }
 
 @media (max-width: 520px) {
     .home-header,
     .home-hero,
     .home-features,
+    .home-preview,
     .home-footer {
         width: min(100% - 28px, 440px);
     }
@@ -1015,6 +1187,14 @@
         min-height: 0;
         padding: 17px;
     }
+
+    .home-preview {
+        gap: 16px;
+        margin-bottom: 36px;
+    }
+
+    .preview-window { transform: none; }
+    .preview-content { gap: 9px; padding: 12px; }
 
     .feature-card h2 {
         margin-top: 8px;

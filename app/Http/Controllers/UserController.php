@@ -6,12 +6,11 @@ use App\Models\Goal;
 use App\Models\Habit;
 use App\Models\User;
 use App\Services\AgendaService;
-use App\Services\BudgetProgress;
+use App\Services\DashboardAttention;
 use App\Services\GoalProgress;
 use App\Services\MonthlySummary;
 use App\Services\WalletBalance;
 use App\Support\Feedback;
-use App\Support\MonthRange;
 use App\Support\UserClock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
@@ -24,10 +23,10 @@ class UserController extends Controller
         Request $request,
         UserClock $clock,
         AgendaService $agenda,
+        DashboardAttention $dashboardAttention,
         MonthlySummary $summary,
         WalletBalance $balances,
         GoalProgress $goalProgress,
-        BudgetProgress $budgetProgress
     ) {
         $user = $request->user();
         $today = $clock->date($user);
@@ -50,22 +49,6 @@ class UserController extends Controller
             $nextWeekStartLocal->copy()->utc(),
             true
         );
-        $nowUtc = Carbon::now('UTC');
-        $overdueTasks = $user->tasks()
-            ->with(['category', 'status'])
-            ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true))
-            ->where(function ($query) use ($nowUtc) {
-                $query->where(function ($query) use ($nowUtc) {
-                    $query->whereNotNull('due_date')->where('due_date', '<', $nowUtc);
-                })->orWhere(function ($query) use ($nowUtc) {
-                    $query->whereNull('due_date')
-                        ->whereNotNull('ends_at')
-                        ->where('ends_at', '<', $nowUtc);
-                });
-            })
-            ->get()
-            ->sortBy(fn ($task) => ($task->due_date ?? $task->ends_at)->timestamp);
-
         $todayHabits = $user->habits()->whereNull('archived_at')
             ->where('starts_on', '<=', $today)
             ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
@@ -91,27 +74,14 @@ class UserController extends Controller
                 ));
             });
         $doneHabits = $todayHabits->filter(fn ($habit) => $habit->today_log?->status === \App\Enums\HabitLogStatus::Done)->count();
-        $dashboardSections = $user->dashboard_sections ?? ['attention', 'habits', 'today_tasks', 'upcoming', 'finance'];
-        $attentionItems = $agenda->attentionFor($user, $today);
-        if (in_array('finance', $dashboardSections, true)) {
-            $monthRange = MonthRange::fromString(substr($today, 0, 7));
-            foreach ($budgetProgress->forMonth($user, $monthRange) as $budgetItem) {
-                if (! in_array($budgetItem['status'], ['warning', 'over'], true)
-                    || $budgetItem['category'] === null
-                    || $budgetItem['category']->archived_at !== null) {
-                    continue;
-                }
-
-                $attentionItems->push([
-                    'type' => 'budget_attention',
-                    'title' => 'Anggaran: '.$budgetItem['category']->name,
-                    'time' => null,
-                    'status' => __('ui.budget.attention_'.$budgetItem['status']),
-                    'url' => route('user.reports.index', ['month' => $monthRange->key()]),
-                    'quick_action' => null,
-                ]);
-            }
-        }
+        $dashboardSections = $user->dashboard_sections ?? ['attention', 'habits', 'today_tasks', 'upcoming', 'finance', 'goals'];
+        $attention = $dashboardAttention->forUser(
+            $user,
+            $today,
+            in_array('finance', $dashboardSections, true)
+        );
+        $overdueTasks = $attention['overdueTasks'];
+        $attentionItems = $attention['attentionItems'];
         $agendaByDay = $agenda->forRange($user, $today, Carbon::parse($today, $user->timezone)->addDays(7)->toDateString());
         $monthlySummary = $summary->forMonth($user, substr($today, 0, 7));
         $wallets = $balances->forUser($user);
@@ -249,6 +219,11 @@ class UserController extends Controller
             ->sortBy(fn ($task) => ($task->starts_at ?? $task->due_date)->timestamp)
             ->groupBy(fn ($task) => ($task->starts_at ?? $task->due_date)->timezone($timezone)->toDateString());
         $calendarAgendaByDay = $agenda->forRange($user, $calendarStart->toDateString(), $calendarEnd->toDateString());
+        $unscheduledTaskCount = $user->tasks()
+            ->whereNull('starts_at')
+            ->whereNull('due_date')
+            ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true))
+            ->count();
         $days = collect();
 
         for ($date = $calendarStart->copy(); $date->lte($calendarEnd); $date->addDay()) {
@@ -264,6 +239,6 @@ class UserController extends Controller
         $previousMonth = $month->copy()->subMonthNoOverflow();
         $nextMonth = $month->copy()->addMonthNoOverflow();
 
-        return compact('month', 'weeks', 'previousMonth', 'nextMonth', 'calendarAgendaByDay', 'weekStartsAt');
+        return compact('month', 'weeks', 'previousMonth', 'nextMonth', 'calendarAgendaByDay', 'weekStartsAt', 'unscheduledTaskCount');
     }
 }

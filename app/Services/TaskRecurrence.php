@@ -60,6 +60,7 @@ class TaskRecurrence
             ],
             [
                 'category_id' => $task->category_id,
+                'priority' => $task->priority,
                 'title' => $task->title,
                 'description' => $task->description,
                 'starts_at' => $startAt,

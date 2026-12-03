@@ -16,7 +16,11 @@ class PasswordResetTest extends TestCase
     {
         $response = $this->get('/forgot-password');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('guest-auth-hero', false)
+            ->assertSee('guest-auth-form', false)
+            ->assertSee('class="fld"', false)
+            ->assertSee('class="required-note"', false);
     }
 
     public function test_reset_password_link_can_be_requested(): void
@@ -71,7 +75,10 @@ class PasswordResetTest extends TestCase
         Notification::assertSentTo($user, ResetPassword::class, function ($notification) {
             $response = $this->get('/reset-password/'.$notification->token);
 
-            $response->assertStatus(200);
+            $response->assertOk()
+                ->assertSee('guest-auth-hero', false)
+                ->assertSee('guest-auth-form', false)
+                ->assertSee('class="fld"', false);
 
             return true;
         });

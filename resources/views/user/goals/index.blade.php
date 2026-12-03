@@ -5,7 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-5xl space-y-6">
         <x-page-header eyebrow="Langkah demi langkah" title="Target" description="Pantau kemajuan dari hal yang ingin kamu capai.">
-            <x-button href="{{ route('user.goals.create') }}" variant="primary" icon="tambah">Buat target</x-button>
+            <x-button href="{{ route('user.goals.create') }}" variant="primary" icon="tambah">Tambah target</x-button>
         </x-page-header>
         @include('user.partials.habits-subnav')
         <form method="GET" action="{{ route('user.goals.index') }}" class="surface-card p-4" data-auto-submit>
@@ -34,9 +34,21 @@
                                     @csrf
                                     <div>
                                         <label class="field-label" for="progress-{{ $goal->id }}">{{ __('ui.goal.progress_change') }}</label>
-                                        <input id="progress-{{ $goal->id }}" name="amount" type="number"
-                                            min="-{{ \App\Support\Rupiah::MAX_AMOUNT }}" max="{{ \App\Support\Rupiah::MAX_AMOUNT }}"
-                                            step="1" required class="form-control">
+                                        <div class="flex items-center gap-2">
+                                            <x-button type="button" variant="secondary" class="min-h-11 min-w-11 px-2"
+                                                aria-label="{{ __('ui.goal.quick_decrease') }}"
+                                                data-number-adjust data-number-adjust-target="progress-{{ $goal->id }}" data-number-adjust-step="-1">−</x-button>
+                                            <input id="progress-{{ $goal->id }}" name="amount" type="number"
+                                                min="-{{ \App\Support\Rupiah::MAX_AMOUNT }}" max="{{ \App\Support\Rupiah::MAX_AMOUNT }}"
+                                                step="1" required class="form-control min-w-0 flex-1"
+                                                placeholder="{{ $goal->unit ?: __('ui.goal.progress_change_placeholder') }}">
+                                            @if ($goal->unit)
+                                                <span class="shrink-0 text-sm text-muted">{{ $goal->unit }}</span>
+                                            @endif
+                                            <x-button type="button" variant="secondary" class="min-h-11 min-w-11 px-2"
+                                                aria-label="{{ __('ui.goal.quick_increase') }}"
+                                                data-number-adjust data-number-adjust-target="progress-{{ $goal->id }}" data-number-adjust-step="1">+</x-button>
+                                        </div>
                                         <p class="field-help">{{ __('ui.goal.progress_change_help') }}</p>
                                     </div>
                                     <input type="hidden" name="recorded_on" value="{{ $today }}">
@@ -103,12 +115,12 @@
                     @endif
                 </article>
             @empty
-                <x-empty-state
+                <x-empty-state mascot="mascot"
                     class="surface-card"
                     :title="$status === 'active' ? 'Belum ada target aktif.' : 'Belum ada target pada status ini.'"
                     description="Target akan muncul di sini sesuai statusnya."
                     :action-url="route('user.goals.create')"
-                    action-label="Buat target pertama"
+                    action-label="Tambah target pertama"
                 >
                     <x-slot:icon><x-icon name="target" /></x-slot:icon>
                 </x-empty-state>

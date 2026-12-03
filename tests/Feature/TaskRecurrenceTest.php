@@ -2,6 +2,7 @@
 
 namespace Tests\Feature;
 
+use App\Enums\TaskPriority;
 use App\Models\TaskStatus;
 use App\Models\User;
 use Carbon\Carbon;
@@ -19,6 +20,7 @@ class TaskRecurrenceTest extends TestCase
         TaskStatus::create(['name' => 'Selesai', 'is_completed' => true]);
         $task = $user->tasks()->create([
             'title' => 'Olahraga',
+            'priority' => TaskPriority::High,
             'task_status_id' => null,
             'starts_at' => '2026-11-01 02:00:00',
             'ends_at' => '2026-11-01 03:30:00',
@@ -36,6 +38,7 @@ class TaskRecurrenceTest extends TestCase
         $this->assertSame('2026-11-03 02:00:00', $occurrence->starts_at->format('Y-m-d H:i:s'));
         $this->assertSame('2026-11-03 03:30:00', $occurrence->ends_at->format('Y-m-d H:i:s'));
         $this->assertSame('daily', $occurrence->recurrence);
+        $this->assertSame(TaskPriority::High, $occurrence->priority);
 
         $this->patch(route('user.tasks.complete', $task))
             ->assertSessionHas('feedback.message', 'Tugas ini sudah ditandai selesai.');

@@ -12,6 +12,26 @@ class TaskManagementTest extends TestCase
 {
     use RefreshDatabase;
 
+    public function test_task_list_reuses_one_action_sheet_and_confirmation_for_all_rows(): void
+    {
+        $user = User::factory()->create();
+        $user->tasks()->createMany([
+            ['title' => 'Tugas bersama satu'],
+            ['title' => 'Tugas bersama dua'],
+            ['title' => 'Tugas bersama tiga'],
+        ]);
+
+        $content = $this->actingAs($user)
+            ->get(route('user.tasks.index'))
+            ->assertOk()
+            ->getContent();
+
+        $this->assertSame(3, preg_match_all('/<button\b[^>]*\bdata-shared-action-trigger(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $content));
+        $this->assertStringNotContainsString('task-actions-', $content);
+    }
+
     public function test_default_task_order_prioritizes_incomplete_near_deadlines_and_supports_sorting(): void
     {
         $this->travelTo(Carbon::parse('2026-11-17 12:00:00', 'UTC'));
@@ -61,6 +81,7 @@ class TaskManagementTest extends TestCase
                 'upcoming' => 1,
                 'overdue' => 2,
                 'completed' => 1,
+                'unscheduled' => 0,
             ]);
 
         $this->get(route('user.tasks.index', ['due' => 'today']))
@@ -77,6 +98,26 @@ class TaskManagementTest extends TestCase
             ->assertSee('Due earlier today')
             ->assertDontSee('Due late today')
             ->assertDontSee('Completed today');
+    }
+
+    public function test_unscheduled_filter_shows_only_incomplete_tasks_without_any_schedule(): void
+    {
+        $user = User::factory()->create();
+        $completed = TaskStatus::create(['name' => 'Selesai', 'is_completed' => true]);
+        $user->tasks()->create(['title' => 'Belum dijadwalkan']);
+        $user->tasks()->create(['title' => 'Sudah punya waktu', 'starts_at' => '2026-11-20 09:00:00']);
+        $user->tasks()->create([
+            'title' => 'Selesai tanpa jadwal',
+            'task_status_id' => $completed->id,
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.tasks.index', ['schedule' => 'unscheduled']))
+            ->assertOk()
+            ->assertSee('Belum dijadwalkan')
+            ->assertDontSee('Sudah punya waktu')
+            ->assertDontSee('Selesai tanpa jadwal')
+            ->assertViewHas('taskCounts', fn (array $counts) => $counts['unscheduled'] === 1);
     }
 
     public function test_category_filter_is_owner_scoped_and_excludes_other_users_categories(): void

@@ -22,6 +22,9 @@ class PwaAndHealthTest extends TestCase
         $this->assertIsString($offlinePage);
         $this->assertStringContainsString('Kamu sedang offline', $offlinePage);
         $this->assertStringContainsString('Data tersimpan di server aman.', $offlinePage);
+        $this->assertStringContainsString('window.location.reload()', $offlinePage);
+        $this->assertStringContainsString('prefers-color-scheme: dark', $offlinePage);
+        $this->assertStringNotContainsString('href="/"', $offlinePage);
 
         $this->get('/')
             ->assertOk()

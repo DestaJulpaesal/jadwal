@@ -64,6 +64,17 @@ class LifeHubTest extends TestCase
         $this->delete(route('user.habits.check-in.cancel', $habit), ['log_date' => '2026-11-01'])
             ->assertRedirect();
         $this->assertDatabaseMissing('habit_logs', ['habit_id' => $habit->id, 'log_date' => '2026-11-01']);
+
+        $owner->habits()->create([
+            'title' => 'Membaca buku',
+            'frequency' => HabitFrequency::Daily,
+            'starts_on' => '2026-11-01',
+        ]);
+        $content = $this->actingAs($owner)->get(route('user.habits.index'))->assertOk()->getContent();
+        $this->assertSame(2, preg_match_all('/<button\b[^>]*\bdata-shared-action-trigger(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $content));
+        $this->assertStringNotContainsString('data-modal-name="habit-actions-', $content);
     }
 
     public function test_habit_check_in_supports_json_for_progressive_enhancement(): void
@@ -202,7 +213,17 @@ class LifeHubTest extends TestCase
     public function test_money_views_provide_separate_tabs_and_quick_add_forms(): void
     {
         $user = User::factory()->create();
-        $this->actingAs($user)
+        $wallet = $user->wallets()->create(['name' => 'Tunai', 'type' => WalletType::Cash]);
+        $category = $user->moneyCategories()->create(['name' => 'Makan', 'type' => MoneyCategoryType::Expense]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'money_category_id' => $category->id,
+            'type' => TransactionType::Expense,
+            'amount' => 25_000,
+            'occurred_on' => now()->toDateString(),
+        ]);
+
+        $content = $this->actingAs($user)
             ->get(route('user.money.index', ['section' => 'transactions']))
             ->assertOk()
             ->assertSee('Catat transaksi')
@@ -210,7 +231,21 @@ class LifeHubTest extends TestCase
             ->assertSee('transaction-create')
             ->assertSee('data-receipt-scan')
             ->assertSee('Foto struk')
-            ->assertDontSee('onchange=');
+            ->assertSeeInOrder([
+                'Jenis transaksi',
+                'Nominal',
+                'Dompet',
+                'Tanggal transaksi',
+                'Kategori',
+                'Catatan',
+                'Scan struk (opsional)',
+            ])
+            ->assertDontSee('onchange=')
+            ->getContent();
+
+        $this->assertSame(1, preg_match_all('/<button\b[^>]*\bdata-shared-action-trigger(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $content));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $content));
 
         $this->get(route('user.money.index', ['section' => 'wallets']))
             ->assertOk()
@@ -239,6 +274,7 @@ class LifeHubTest extends TestCase
         $wallet = $user->wallets()->create(['name' => 'Bank', 'type' => WalletType::Bank]);
         $food = $user->moneyCategories()->create(['name' => 'Makan', 'type' => MoneyCategoryType::Expense]);
         $travel = $user->moneyCategories()->create(['name' => 'Transportasi', 'type' => MoneyCategoryType::Expense]);
+        $salary = $user->moneyCategories()->create(['name' => 'Gaji', 'type' => MoneyCategoryType::Income]);
         $user->transactions()->create([
             'wallet_id' => $wallet->id,
             'money_category_id' => $food->id,
@@ -260,11 +296,21 @@ class LifeHubTest extends TestCase
             'amount' => 80_000,
             'occurred_on' => '2026-11-11',
         ]);
+        $user->transactions()->create([
+            'wallet_id' => $wallet->id,
+            'money_category_id' => $salary->id,
+            'type' => TransactionType::Income,
+            'amount' => 1_000_000,
+            'occurred_on' => '2026-11-12',
+        ]);
 
         $this->actingAs($user)->get(route('user.reports.index', ['month' => '2026-11']))
             ->assertOk()
             ->assertSee('Makan')
             ->assertSee('Transportasi')
+            ->assertSee('Gaji')
+            ->assertSee('Tren pemasukan dan pengeluaran')
+            ->assertSee('Enam bulan hingga November 2026')
             ->assertSee('100% lebih tinggi');
     }
 
@@ -298,13 +344,13 @@ class LifeHubTest extends TestCase
         $cases = [
             [
                 'today' => '2026-12-31',
-                'route' => 'user.money.index',
-                'query' => ['month' => '2026-11', 'section' => 'reports'],
+                'route' => 'user.reports.index',
+                'query' => ['month' => '2026-11'],
                 'previous' => '2026-10',
                 'amount' => 110_000,
                 'category' => 'November',
-                'summary' => 'totals',
-                'categories' => 'reportCategories',
+                'summary' => 'current',
+                'categories' => 'categories',
             ],
             [
                 'today' => '2027-03-31',
@@ -318,13 +364,13 @@ class LifeHubTest extends TestCase
             ],
             [
                 'today' => '2026-05-31',
-                'route' => 'user.money.index',
-                'query' => ['month' => '2026-04', 'section' => 'reports'],
+                'route' => 'user.reports.index',
+                'query' => ['month' => '2026-04'],
                 'previous' => '2026-03',
                 'amount' => 440_000,
                 'category' => 'April',
-                'summary' => 'totals',
-                'categories' => 'reportCategories',
+                'summary' => 'current',
+                'categories' => 'categories',
             ],
         ];
 
@@ -651,7 +697,7 @@ class LifeHubTest extends TestCase
             ->assertOk()
             ->assertSee('Terlambat')
             ->assertSee('Belum jatuh tempo')
-            ->assertSee('value="2026-09-15"', false);
+            ->assertSee('data-due="2026-09-15"', false);
 
         $this->post(route('user.obligations.pay', $obligation), [
             'due_on' => '2026-11-15',
@@ -797,7 +843,18 @@ class LifeHubTest extends TestCase
         ])->assertRedirect();
         $this->assertSame(700_000, app(WalletBalance::class)->forWallet($wallet));
         $this->assertSame(0, app(MonthlySummary::class)->forMonth($user, '2026-11')['income']);
-        $this->get(route('user.loans.index'))->assertOk()->assertSee('300.000');
+        $loanContent = $this->get(route('user.loans.index'))
+            ->assertOk()
+            ->assertSee('300.000')
+            ->assertSee('Lunasi penuh')
+            ->assertSee('data-fill-money-target="repay-amount-'.$loan->id.'"', false)
+            ->assertSee('data-fill-money-value="300000"', false)
+            ->getContent();
+
+        $this->assertSame(1, preg_match_all('/<button\b[^>]*\bdata-shared-action-trigger(?:="[^"]*")?/', $loanContent));
+        $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $loanContent));
+        $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $loanContent));
+        $this->assertStringNotContainsString('loan-actions-', $loanContent);
 
         $this->post(route('user.loans.repay', $loan), [
             'amount' => '400.000',

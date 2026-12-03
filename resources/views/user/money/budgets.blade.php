@@ -15,14 +15,8 @@
             <p class="text-sm">{{ __('ui.budget.description') }}</p>
         </div>
         @unless ($onReportsPage)
-            <form method="GET" action="{{ route('user.money.index') }}" class="flex items-end gap-2" data-auto-submit>
-                <input type="hidden" name="section" value="overview">
-                <div>
-                    <label class="sr-only" for="budget-month">{{ __('ui.budget.month') }}</label>
-                    <input id="budget-month" name="month" type="month" value="{{ $month }}" class="form-control">
-                </div>
-                <x-button type="submit" variant="secondary" data-submit-default>Terapkan</x-button>
-            </form>
+            <x-month-switcher :month="$month" route="user.money.index" :current-month="substr($today, 0, 7)"
+                :query="['section' => 'overview']" />
         @endunless
     </div>
     <div class="mt-4 flex flex-wrap items-center justify-between gap-3">
@@ -98,17 +92,13 @@
                             <input type="hidden" name="form_context" value="{{ $formContext }}">
                             <input type="hidden" name="money_category_id" value="{{ $category->id }}">
                             <input type="hidden" name="month" value="{{ $month }}">
-                            <x-field id="budget-amount-{{ $category->id }}" :label="__('ui.budget.amount')" help="Masukkan nominal Rupiah tanpa tanda mata uang." required :error="$errors->first('amount')">
-                                <input
-                                    id="budget-amount-{{ $category->id }}"
-                                    name="amount"
-                                    type="text"
-                                    inputmode="numeric"
-                                    maxlength="15"
-                                    value="{{ old('form_context') === $formContext ? old('amount', $item['budget']) : $item['budget'] }}"
-                                    required
-                                    class="form-control">
-                            </x-field>
+                            <x-money-input
+                                id="budget-amount-{{ $category->id }}"
+                                name="amount"
+                                :label="__('ui.budget.amount')"
+                                :value="old('form_context') === $formContext ? old('amount', $item['budget']) : $item['budget']"
+                                :restore-old="false"
+                                :error="old('form_context') === $formContext ? $errors->first('amount') : null" />
                             <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
                                 <x-button type="button" variant="secondary" icon="kembali" x-on:click="$dispatch('close')">Batal</x-button>
                                 <x-button type="submit" variant="primary" loading-text="Menyimpan anggaran…">Simpan anggaran</x-button>

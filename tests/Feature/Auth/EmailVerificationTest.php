@@ -23,7 +23,10 @@ class EmailVerificationTest extends TestCase
 
         $response = $this->actingAs($user)->get('/verify-email');
 
-        $response->assertStatus(200);
+        $response->assertOk()
+            ->assertSee('guest-auth-hero', false)
+            ->assertSee('guest-auth-form', false)
+            ->assertSee('Kembali ke beranda');
     }
 
     public function test_verification_notifications_are_disabled_by_default(): void

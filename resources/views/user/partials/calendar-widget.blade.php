@@ -16,17 +16,28 @@
     <section id="user-calendar" class="surface-card dashboard-wide p-5" data-selected-day="{{ $selectedDate }}" aria-labelledby="user-calendar-heading">
         <header class="concept-card-header">
             <div>
-                <div class="concept-heading mb-0"><x-concept-icon name="cl" /><div><h2 id="user-calendar-heading" class="text-lg font-semibold">Kalender</h2><p class="mt-1 text-sm">Pilih tanggal untuk melihat agenda bulanan.</p></div></div>
+                <div class="concept-heading mb-0"><x-concept-icon name="cl" /><div><h2 id="user-calendar-heading" class="text-lg font-semibold">Agenda bulanan</h2><p class="mt-1 text-sm">Pilih tanggal untuk melihat agenda bulanan.</p></div></div>
             </div>
-            <x-button href="{{ route('user.tasks.create') }}" variant="secondary"><x-concept-icon name="tk" class="h-5 w-5" />Tambah tugas</x-button>
+            <x-button href="{{ route('user.tasks.create', ['date' => $selectedDate]) }}" data-calendar-add-task variant="secondary"><x-concept-icon name="tk" class="h-5 w-5" />Tambah tugas</x-button>
         </header>
+        @if ($unscheduledTaskCount > 0)
+            <p class="mt-4 rounded-xl border border-warning/40 bg-warning-soft p-3 text-sm text-ink">
+                {{ $unscheduledTaskCount }} tugas belum dijadwalkan.
+                <a href="{{ route('user.tasks.index', ['schedule' => 'unscheduled']) }}" class="ml-1 inline-flex min-h-11 items-center font-semibold text-primary-800 underline-offset-4 hover:underline">Lihat tugas</a>
+            </p>
+        @endif
 
         <section class="surface-card overflow-hidden">
             <div class="flex items-center justify-between gap-2 border-b border-line p-3 sm:p-4">
                 <x-button href="{{ route('user.calendar', ['year' => $previousMonth->year, 'month' => $previousMonth->month]) }}" variant="secondary" size="sm" aria-label="Bulan sebelumnya" title="Bulan sebelumnya">
                     <span>Sebelumnya</span>
                 </x-button>
-                <h2 class="text-center text-base font-semibold sm:text-lg">{{ $month->translatedFormat('F Y') }}</h2>
+                <div class="flex flex-col items-center gap-1">
+                    <h3 class="text-center text-base font-semibold sm:text-lg">{{ $month->translatedFormat('F Y') }}</h3>
+                    @unless ($month->isCurrentMonth())
+                        <a href="{{ route('user.calendar') }}" class="inline-flex min-h-11 items-center text-sm font-semibold text-primary-800 underline-offset-4 hover:underline">Ke bulan ini</a>
+                    @endunless
+                </div>
                 <x-button href="{{ route('user.calendar', ['year' => $nextMonth->year, 'month' => $nextMonth->month]) }}" variant="secondary" size="sm" aria-label="Bulan berikutnya" title="Bulan berikutnya">
                     <span>Berikutnya</span>
                 </x-button>
@@ -85,7 +96,7 @@
                                     <span class="h-1.5 w-1.5 rounded-full {{ $task->category ? '' : 'bg-primary-600' }}" style="background-color: {{ $task->category ? $task->category->displayColor() : '#226B50' }}"></span>
                                 @endforeach
                                 @if ($day['tasks']->count() > 3)
-                                    <span class="text-[9px] leading-none">+</span>
+                                    <span class="text-xs leading-none">+</span>
                                 @endif
                             </div>
                         </div>
@@ -129,7 +140,7 @@
                             <div class="mt-3 border-t border-line py-4">
                                 <p class="font-medium">Belum ada tugas pada tanggal ini.</p>
                                 <p class="mt-1 text-sm text-muted">Tambahkan tugas jika ada rencana yang ingin diingat.</p>
-                                <a href="{{ route('user.tasks.create') }}" class="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-primary-800 underline-offset-4 hover:underline"><x-concept-icon name="tk" class="h-5 w-5" />Tambah tugas</a>
+                                <a href="{{ route('user.tasks.create', ['date' => $dayKey]) }}" class="mt-2 inline-flex min-h-11 items-center gap-2 font-semibold text-primary-800 underline-offset-4 hover:underline"><x-concept-icon name="tk" class="h-5 w-5" />Tambah tugas</a>
                             </div>
                         @endforelse
                         @foreach ($calendarAgendaByDay->get($dayKey, collect())->where('type', '!=', 'task') as $agendaItem)

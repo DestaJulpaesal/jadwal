@@ -28,10 +28,17 @@ class RegistrationTest extends TestCase
             ->assertSee('Hari baru,')
             ->assertSee('Buat akun')
             ->assertSee('register-form')
+            ->assertSee('data-password-checklist', false)
+            ->assertSee('data-password-toggle', false)
+            ->assertSee('icon-lihat-password')
             ->assertSee('Hari lebih tertata')
             ->assertSee('Kembali ke beranda')
             ->assertSee('href="'.route('home').'"', false)
             ->assertSee(route('login'));
+
+        $content = $response->getContent();
+        $this->assertSame(1, preg_match_all('/<ul\b[^>]*\bdata-password-checklist(?:="[^"]*")?/', $content));
+        $this->assertSame(2, preg_match_all('/<button\b[^>]*\bdata-password-toggle(?:="[^"]*")?/', $content));
     }
 
     public function test_new_users_can_register(): void

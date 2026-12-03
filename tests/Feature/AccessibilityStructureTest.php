@@ -32,8 +32,8 @@ class AccessibilityStructureTest extends TestCase
         $this->assertStringContainsString('outline: 3px solid var(--color-focus);', $baseStyles);
         $this->assertStringContainsString('@media (prefers-reduced-motion: reduce)', $baseStyles);
         $this->assertStringContainsString('scroll-behavior: auto;', $baseStyles);
-        $this->assertStringContainsString('--color-focus: #226b50;', $tokens);
-        $this->assertStringContainsString('--color-focus: #b7d4c2;', $tokens);
+        $this->assertStringContainsString('--color-focus: #5b48c8;', $tokens);
+        $this->assertStringContainsString('--color-focus: #d0c6fb;', $tokens);
 
         foreach ([
             'components/buttons.css',

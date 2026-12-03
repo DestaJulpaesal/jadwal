@@ -20,6 +20,7 @@
             @auth
                 <a href="{{ route('user.dashboard') }}" class="home-button home-button-primary"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#home" /></svg>Buka beranda</a>
             @else
+                <a href="#fitur" class="home-login"><span>Fitur</span></a>
                 <a href="{{ route('login') }}" class="home-login"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#us" /></svg><span>Masuk</span></a>
                 @if (config('auth.registration_enabled'))
                     <a href="{{ route('register') }}" class="home-button home-button-primary"><span class="home-plus" aria-hidden="true">+</span>Daftar gratis</a>
@@ -55,7 +56,7 @@
                     <span class="today-badge">Hari ini</span>
                 </div>
                 <ol class="agenda-list">
-                    <li><time>09.00</time><span class="agenda-icon agenda-green"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tk" /></svg></span><div><h3>Tinjau rencana hari ini</h3><p>Mulai dengan melihat prioritas</p></div></li>
+                    <li><time>09.00</time><span class="agenda-icon agenda-green"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tk" /></svg></span><div><h3>Tinjau rencana hari ini</h3><p>Mulai dengan melihat rencana</p></div></li>
                     <li><time>13.00</time><span class="agenda-icon agenda-yellow"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#cl" /></svg></span><div><h3>Kerjakan satu hal penting</h3><p>Atur waktu agar agenda tetap realistis</p></div></li>
                     <li><time>16.30</time><span class="agenda-icon agenda-pink"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#wl" /></svg></span><div><h3>Periksa tugas berikutnya</h3><p>Satu langkah kecil tetap berarti</p></div></li>
                 </ol>
@@ -64,9 +65,34 @@
         </section>
 
         <section id="fitur" class="home-features" aria-label="Yang bisa kamu atur">
-            <article class="feature-card feature-green"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tk" /></svg></span><h2>Tugas lebih jelas</h2><p>Catat yang penting, tentukan prioritas, lalu selesaikan satu per satu.</p></article>
+            <article class="feature-card feature-green"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#tk" /></svg></span><h2>Tugas lebih jelas</h2><p>Catat yang penting, atur waktunya, lalu selesaikan satu per satu.</p></article>
             <article class="feature-card feature-pink"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#fl" /></svg></span><h2>Kebiasaan baik</h2><p>Bangun rutinitas kecil dan rayakan progres yang kamu capai.</p></article>
             <article class="feature-card feature-blue"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#cl" /></svg></span><h2>Agenda tertata</h2><p>Atur waktu dengan tenang dan lihat rencanamu dalam satu kalender.</p></article>
+            <article class="feature-card feature-yellow"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#wl" /></svg></span><h2>Keuangan terpantau</h2><p>Kelola dompet dan anggaran, lalu catat transaksi manual atau dari scan struk.</p></article>
+            <article class="feature-card feature-pink"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#trophy" /></svg></span><h2>Target bertahap</h2><p>Pantau progres tujuan kecil maupun target tabungan dengan langkah yang jelas.</p></article>
+            <article class="feature-card feature-green"><span class="feature-icon"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#bk" /></svg></span><h2>Laporan sederhana</h2><p>Lihat tren pemasukan, pengeluaran, dan kategori untuk memahami pola bulananmu.</p></article>
+        </section>
+        <section class="home-preview" aria-labelledby="preview-title">
+            <div class="home-preview-copy">
+                <p class="home-script">Semuanya dalam satu tempat</p>
+                <h2 id="preview-title">Rencana yang terlihat, terasa lebih ringan.</h2>
+                <p>Dashboard ringkas membantumu melihat tugas, progres, dan catatan uang tanpa memenuhi layar.</p>
+            </div>
+            <div class="preview-window" role="region" aria-label="Pratinjau dashboard Jadwal Harian">
+                <header class="preview-topbar">
+                    <span class="preview-brand"><svg viewBox="0 0 48 48" aria-hidden="true"><use href="#cl" /></svg>Jadwal Harian</span>
+                    <span class="preview-avatar" aria-hidden="true">D</span>
+                </header>
+                <div class="preview-content">
+                    <div class="preview-greeting"><span>Hari ini</span><strong>Rencana kecil, progres nyata.</strong></div>
+                    <div class="preview-summary-grid">
+                        <article><span>Tugas selesai</span><strong>3 dari 5</strong><i><b style="width:60%"></b></i></article>
+                        <article><span>Kebiasaan</span><strong>2 hari beruntun</strong><i><b style="width:72%"></b></i></article>
+                    </div>
+                    <div class="preview-task"><span class="preview-check" aria-hidden="true">✓</span><span><strong>Tinjau rencana hari ini</strong><small>09.00 · Tugas</small></span><span class="preview-pill">Selesai</span></div>
+                    <div class="preview-task"><span class="preview-dot" aria-hidden="true"></span><span><strong>Catat pengeluaran makan</strong><small>Keuangan · Hari ini</small></span><span class="preview-amount">Rp 35.000</span></div>
+                </div>
+            </div>
         </section>
     </main>
 

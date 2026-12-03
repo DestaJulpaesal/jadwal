@@ -1,0 +1,713 @@
+/*
+ * Cute forms & delight layer.
+ * Loaded after cute.css. Pakai warna, radius, dan font yang sama (tokens.css),
+ * hanya menambah aksen, animasi, dan bentuk komponen form.
+ */
+
+/* ------------------------------------------------------------------ keyframes */
+@keyframes cf-rise {
+    from { opacity: 0; transform: translateY(14px) scale(.985); }
+    to { opacity: 1; transform: none; }
+}
+
+@keyframes cf-pop {
+    0% { transform: scale(.7) rotate(-8deg); opacity: 0; }
+    65% { transform: scale(1.08) rotate(3deg); opacity: 1; }
+    100% { transform: none; }
+}
+
+@keyframes cf-shake {
+    0%, 100% { transform: translateX(0); }
+    20% { transform: translateX(-6px); }
+    40% { transform: translateX(5px); }
+    60% { transform: translateX(-4px); }
+    80% { transform: translateX(3px); }
+}
+
+@keyframes cf-check-pop {
+    0% { transform: scale(.4); }
+    60% { transform: scale(1.25); }
+    100% { transform: scale(1); }
+}
+
+@keyframes cf-burst {
+    from { opacity: 1; transform: translate(-50%, -50%) scale(1); }
+    to { opacity: 0; transform: translate(calc(-50% + var(--dx)), calc(-50% + var(--dy))) scale(.2); }
+}
+
+@keyframes cf-shine {
+    from { transform: translateX(-120%) skewX(-18deg); }
+    to { transform: translateX(220%) skewX(-18deg); }
+}
+
+@keyframes cf-wave {
+    0%, 100% { transform: rotate(-4deg); }
+    50% { transform: rotate(5deg); }
+}
+
+/* ------------------------------------------------------------------ page entrance */
+body.user-app .user-main > * {
+    animation: cf-rise var(--dur-slow) var(--ease-enter) backwards;
+}
+
+body.user-app .user-main > *:nth-child(2) { animation-delay: var(--dur-page-stagger); }
+body.user-app .user-main > *:nth-child(3) { animation-delay: var(--dur-page-stagger-2); }
+body.user-app .user-main > *:nth-child(n+4) { animation-delay: 180ms; }
+
+/* kartu besar di halaman form: hiasan blob pastel */
+body.user-app .surface-card:has(> .form-hero),
+body.user-app .surface-card:has(> .habit-form-heading) {
+    background-image:
+        radial-gradient(circle 170px at 100% 0, var(--cute-violet-soft), transparent 72%),
+        radial-gradient(circle 150px at 0 100%, var(--cute-orange-soft), transparent 72%);
+    background-repeat: no-repeat;
+}
+
+/* ------------------------------------------------------------------ form hero */
+body.user-app .form-hero {
+    --tone: var(--color-primary-600);
+    --tone-soft: var(--cute-violet-soft);
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    min-height: 104px;
+    margin-bottom: 22px;
+    padding: 18px 120px 18px 18px;
+    border: 2px solid color-mix(in srgb, var(--tone) 16%, transparent);
+    border-radius: 26px;
+    background:
+        radial-gradient(circle 90px at 92% 20%, color-mix(in srgb, var(--tone) 14%, transparent), transparent 70%),
+        linear-gradient(135deg, var(--tone-soft), color-mix(in srgb, var(--tone-soft) 35%, var(--color-surface)));
+}
+
+body.user-app .form-hero-badge {
+    display: grid;
+    flex-shrink: 0;
+    width: 58px;
+    height: 58px;
+    place-items: center;
+    border-radius: 21px;
+    background: var(--color-surface);
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--tone) 26%, transparent);
+    animation: cf-pop .6s var(--ease-bounce) both;
+}
+
+body.user-app .form-hero:hover .form-hero-badge { animation: cf-wave 1s var(--ease-standard) 1; }
+
+body.user-app .form-hero-copy { min-width: 0; }
+
+body.user-app .form-hero-eyebrow {
+    display: inline-block;
+    padding: 3px 11px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--tone) 16%, var(--color-surface));
+    color: color-mix(in srgb, var(--tone) 70%, var(--color-ink));
+    font-size: .75rem;
+    font-weight: 800;
+}
+
+body.user-app .form-hero h1 {
+    margin-top: 6px;
+    font-family: "Fredoka", var(--font-sans);
+    font-size: clamp(1.45rem, 5vw, 1.9rem);
+    font-weight: 600;
+    line-height: 1.15;
+}
+
+body.user-app .form-hero-desc {
+    margin-top: 6px;
+    color: var(--color-muted);
+    font-size: .88rem;
+    font-weight: 600;
+    line-height: 1.5;
+}
+
+body.user-app .form-hero-art {
+    position: absolute;
+    top: 0;
+    right: 10px;
+    bottom: 0;
+    width: 104px;
+    pointer-events: none;
+}
+
+body.user-app .form-hero .form-hero-mascot {
+    position: absolute;
+    right: 0;
+    bottom: -6px;
+    width: 92px;
+    height: 84px;
+    animation: cute-float 4s ease-in-out infinite;
+}
+
+body.user-app .form-hero .form-hero-spark {
+    position: absolute;
+    width: 18px;
+    height: 18px;
+    animation: cute-twinkle 2.8s ease-in-out infinite;
+}
+
+body.user-app .form-hero .form-hero-spark--a { top: 12px; left: 6px; }
+body.user-app .form-hero .form-hero-spark--b { top: 30px; right: 0; width: 13px; height: 13px; animation-delay: -1.2s; }
+
+@media (max-width: 520px) {
+    body.user-app .form-hero { padding-right: 78px; gap: 12px; }
+    body.user-app .form-hero-badge { width: 48px; height: 48px; border-radius: 18px; }
+    body.user-app .form-hero-badge .concept-icon { width: 28px; height: 28px; }
+    body.user-app .form-hero-art { width: 70px; right: 6px; }
+    body.user-app .form-hero .form-hero-mascot { width: 64px; height: 58px; }
+    body.user-app .form-hero-desc { font-size: .8rem; }
+}
+
+/* ------------------------------------------------------------------ progress meter (diisi oleh delight.js) */
+body.user-app .form-progress {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 4px;
+    padding: 9px 14px;
+    border-radius: 999px;
+    background: var(--cute-violet-soft);
+}
+
+body.user-app .form-progress-label {
+    flex-shrink: 0;
+    color: var(--color-primary-800);
+    font-size: .8rem;
+    font-weight: 800;
+}
+
+body.user-app .form-progress-track {
+    position: relative;
+    flex: 1;
+    height: 10px;
+    border-radius: 999px;
+    background: color-mix(in srgb, var(--color-primary-500) 20%, transparent);
+    overflow: hidden;
+}
+
+body.user-app .form-progress-bar {
+    display: block;
+    width: var(--p, 0%);
+    height: 100%;
+    border-radius: inherit;
+    background: linear-gradient(90deg, #8a7ee6, #5b48c8);
+    transition: width .45s var(--ease-bounce), background .3s;
+}
+
+body.user-app .form-progress.is-complete { background: var(--cute-mint-soft); }
+body.user-app .form-progress.is-complete .form-progress-label { color: var(--color-success); }
+body.user-app .form-progress.is-complete .form-progress-bar { background: linear-gradient(90deg, var(--cute-mint), #5ed9a0); }
+
+/* ------------------------------------------------------------------ form sections (step cards) */
+body.user-app form { counter-reset: form-step; }
+
+body.user-app .form-card {
+    --tone: var(--color-primary-600);
+    --tone-soft: var(--cute-violet-soft);
+    position: relative;
+    min-width: 0;
+    margin: 0;
+    padding: 18px 16px 20px;
+    border: 2px solid color-mix(in srgb, var(--tone) 13%, transparent);
+    border-radius: 26px;
+    background: color-mix(in srgb, var(--tone-soft) 34%, var(--color-surface));
+    counter-increment: form-step;
+    transition: border-color var(--dur-base) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard);
+    animation: cf-rise var(--dur-slow) var(--ease-enter) backwards;
+}
+
+body.user-app .form-card:nth-of-type(2) { animation-delay: var(--dur-page-stagger); }
+body.user-app .form-card:nth-of-type(3) { animation-delay: var(--dur-page-stagger-2); }
+body.user-app .form-card:nth-of-type(n+4) { animation-delay: 180ms; }
+
+/* section yang sedang diisi menyala lembut */
+body.user-app .form-card:focus-within {
+    border-color: color-mix(in srgb, var(--tone) 45%, transparent);
+    box-shadow: 0 10px 26px color-mix(in srgb, var(--tone) 16%, transparent);
+}
+
+body.user-app .form-card-head {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin-bottom: 16px;
+}
+
+body.user-app .form-card-badge {
+    display: grid;
+    flex-shrink: 0;
+    width: 46px;
+    height: 46px;
+    place-items: center;
+    border-radius: 17px;
+    background: var(--color-surface);
+    box-shadow: 0 6px 14px color-mix(in srgb, var(--tone) 22%, transparent);
+    transition: transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app .form-card:hover .form-card-badge,
+body.user-app .form-card:focus-within .form-card-badge { transform: rotate(-7deg) scale(1.08); }
+
+body.user-app .form-card-badge .concept-icon { width: 28px; height: 28px; }
+
+body.user-app .form-card-step::before {
+    content: counter(form-step);
+    color: var(--tone);
+    font-family: "Fredoka", var(--font-sans);
+    font-size: 1.2rem;
+    font-weight: 700;
+}
+
+body.user-app .form-card-title {
+    font-family: "Fredoka", var(--font-sans);
+    font-size: 1.08rem;
+    font-weight: 600;
+    line-height: 1.25;
+}
+
+body.user-app .form-card-desc {
+    margin-top: 2px;
+    color: var(--color-muted);
+    font-size: .82rem;
+    font-weight: 600;
+    line-height: 1.45;
+}
+
+/* section bawaan halaman kebiasaan */
+body.user-app .habit-form-section {
+    animation: cf-rise var(--dur-slow) var(--ease-enter) backwards;
+    transition: box-shadow var(--dur-base) var(--ease-standard), border-color var(--dur-base);
+}
+
+body.user-app .habit-form-section:nth-of-type(2) { animation-delay: var(--dur-page-stagger); }
+body.user-app .habit-form-section:nth-of-type(3) { animation-delay: var(--dur-page-stagger-2); }
+body.user-app .habit-form-section:focus-within { box-shadow: 0 10px 26px rgb(91 72 200 / 14%); }
+body.user-app .habit-form-step { animation: cf-pop .6s var(--ease-bounce) both; }
+body.user-app .habit-form-icon { animation: cf-pop .6s var(--ease-bounce) both; }
+body.user-app .habit-form-section:focus-within .habit-form-step { animation: cf-wave 1s var(--ease-standard) 1; }
+
+/* ------------------------------------------------------------------ inputs */
+body.user-app .field-label {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px;
+    margin-bottom: 6px;
+    font-size: .9rem;
+    font-weight: 800;
+    transition: color var(--dur-fast);
+}
+
+body.user-app .field-label .text-muted {
+    font-size: .74rem;
+    font-weight: 700;
+    opacity: .85;
+}
+
+body.user-app div:has(> .form-control:focus) > .field-label,
+body.user-app div:has(> .form-control:focus-visible) > .field-label { color: var(--color-primary-700); }
+
+body.user-app .form-control,
+body.user-app input[type="text"],
+body.user-app input[type="email"],
+body.user-app input[type="password"],
+body.user-app input[type="number"],
+body.user-app input[type="date"],
+body.user-app input[type="time"],
+body.user-app input[type="datetime-local"],
+body.user-app select,
+body.user-app textarea {
+    min-height: 52px;
+    padding-inline: 16px;
+    transition: border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-base) var(--ease-standard), background-color var(--dur-fast), transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app textarea.form-control { padding-block: 13px; line-height: 1.5; }
+
+body.user-app .form-control::placeholder { color: color-mix(in srgb, var(--color-muted) 62%, transparent); font-weight: 600; }
+
+body.user-app .form-control:focus {
+    transform: translateY(-1px);
+    background-color: var(--color-surface);
+}
+
+/* terisi dengan benar: hijau lembut + centang */
+body.user-app input.form-control:required:user-valid:not(:focus):not([type="date"]):not([type="datetime-local"]):not([type="time"]):not([type="number"]) {
+    padding-right: 44px;
+    border-color: color-mix(in srgb, var(--cute-mint) 55%, var(--color-primary-100));
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231fb06b'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
+    background-repeat: no-repeat;
+    background-position: right 14px center;
+    background-size: 20px 20px;
+}
+
+/* salah: merah muda + goyang */
+body.user-app .form-control[aria-invalid="true"],
+body.user-app .form-control:user-invalid:not(:focus) {
+    border-color: var(--color-danger);
+    background-color: color-mix(in srgb, var(--color-danger-soft) 55%, var(--color-surface));
+}
+
+body.user-app .form-control[aria-invalid="true"]:focus { box-shadow: 0 0 0 5px color-mix(in srgb, var(--color-danger) 22%, transparent); }
+body.user-app .is-shaking { animation: cf-shake .45s var(--ease-standard); }
+
+body.user-app .field-help { font-size: .8rem; font-weight: 600; line-height: 1.45; }
+
+body.user-app .field-error {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    width: fit-content;
+    max-width: 100%;
+    padding: 5px 11px 5px 7px;
+    border-radius: 999px;
+    background: var(--color-danger-soft);
+    font-size: .8rem;
+    font-weight: 800;
+    animation: cf-rise .3s var(--ease-enter) backwards;
+}
+
+body.user-app .field-error::before {
+    content: "!";
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 18px;
+    height: 18px;
+    place-items: center;
+    border-radius: 50%;
+    background: var(--color-danger);
+    color: var(--color-danger-foreground);
+    font-size: .72rem;
+    font-weight: 900;
+}
+
+/* penghitung karakter jadi pil kecil */
+body.user-app [data-character-count-for]:not(input):not(textarea) {
+    width: fit-content;
+    margin-left: auto;
+    padding: 2px 10px;
+    border-radius: 999px;
+    background: var(--cute-violet-soft);
+    color: var(--color-primary-800);
+    font-size: .72rem;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    transition: background-color var(--dur-fast), color var(--dur-fast);
+}
+
+body.user-app [data-character-count-for][data-state="near"] { background: var(--cute-sun-soft); color: var(--color-warning); }
+body.user-app [data-character-count-for][data-state="full"] { background: var(--color-danger-soft); color: var(--color-danger); }
+
+/* pintasan tanggal / jam / durasi */
+body.user-app [data-datetime-shortcut],
+body.user-app [data-time-shortcut],
+body.user-app [data-duration-minutes] {
+    min-height: 34px;
+    padding: 4px 13px;
+    border: 2px solid color-mix(in srgb, var(--cute-sky) 28%, transparent);
+    background: var(--cute-sky-soft);
+    color: color-mix(in srgb, var(--cute-sky) 55%, var(--color-ink));
+    font-size: .78rem;
+}
+
+body.user-app [data-datetime-shortcut]:hover,
+body.user-app [data-time-shortcut]:hover,
+body.user-app [data-duration-minutes]:hover {
+    border-color: var(--cute-sky);
+    background: var(--cute-sky-soft);
+    transform: translateY(-2px) rotate(-1.5deg);
+}
+
+body.user-app [data-datetime-shortcut]:active,
+body.user-app [data-time-shortcut]:active,
+body.user-app [data-duration-minutes]:active { transform: scale(.93); }
+
+/* input nominal Rupiah */
+body.user-app [x-data^="rupiahInput"] > div:first-child {
+    min-height: 52px;
+    border: 2px solid var(--color-primary-100);
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: none;
+    transition: border-color var(--dur-fast), box-shadow var(--dur-base);
+    overflow: hidden;
+}
+
+body.user-app [x-data^="rupiahInput"] > div:first-child:hover { border-color: var(--color-primary-300); }
+
+body.user-app [x-data^="rupiahInput"] > div:first-child:focus-within {
+    border-color: var(--color-primary-500);
+    box-shadow: 0 0 0 5px var(--color-primary-100);
+}
+
+body.user-app [x-data^="rupiahInput"] > div:first-child > span {
+    align-self: stretch;
+    display: flex;
+    align-items: center;
+    padding: 0 12px 0 16px;
+    background: var(--cute-mint-soft);
+    color: var(--color-success);
+    font-family: "Fredoka", var(--font-sans);
+    font-size: .95rem;
+    font-weight: 600;
+}
+
+body.user-app [x-data^="rupiahInput"] input {
+    padding-inline: 12px;
+    border: 0;
+    font-family: "Fredoka", var(--font-sans);
+    font-size: 1.1rem;
+    font-weight: 600;
+    box-shadow: none;
+}
+
+body.user-app [x-data^="rupiahInput"] input:focus { box-shadow: none; transform: none; }
+
+body.user-app [x-data^="rupiahInput"] .field-help:first-of-type:not(:empty) {
+    color: var(--color-success);
+    font-weight: 800;
+}
+
+/* ------------------------------------------------------------------ chips (segmented) */
+body.user-app .chip,
+body.user-app .day-pill,
+body.user-app .choice-card { position: relative; }
+
+body.user-app .chip {
+    border: 2px solid var(--color-primary-100);
+    border-radius: 999px;
+    background: var(--color-surface);
+    color: var(--color-primary-800);
+    transition: transform var(--dur-base) var(--ease-bounce), border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-base), color var(--dur-fast);
+}
+
+body.user-app .chip:hover {
+    border-color: var(--color-primary-300);
+    background: var(--cute-violet-soft);
+    transform: translateY(-2px);
+}
+
+body.user-app .chip:active { transform: scale(.95); }
+
+body.user-app .chip-check {
+    display: inline-grid;
+    flex-shrink: 0;
+    width: 20px;
+    height: 20px;
+    place-items: center;
+    border: 2px solid var(--color-primary-200);
+    border-radius: 50%;
+    transition: background var(--dur-fast), border-color var(--dur-fast);
+}
+
+body.user-app .chip:has(input:checked) {
+    --chip-a: #8a7ee6;
+    --chip-b: #5b48c8;
+    border-color: transparent;
+    background: linear-gradient(135deg, var(--chip-a), var(--chip-b));
+    box-shadow: 0 8px 18px color-mix(in srgb, var(--chip-b) 34%, transparent);
+    color: #fff;
+}
+
+body.user-app .chip:has(input:checked) .chip-check {
+    border-color: transparent;
+    background: #fff;
+}
+
+body.user-app .chip:has(input:checked) .chip-check::before {
+    content: "";
+    width: 9px;
+    height: 5px;
+    margin-top: -2px;
+    border-bottom: 2.5px solid var(--chip-b);
+    border-left: 2.5px solid var(--chip-b);
+    transform: rotate(-45deg);
+    animation: cf-check-pop .4s var(--ease-bounce);
+}
+
+body.user-app .chip:has(input:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* warna chip mengikuti artinya */
+body.user-app .chip:has(input[value="expense"]:checked),
+body.user-app .chip:has(input[value="decrease"]:checked),
+body.user-app .chip:has(input[value="borrowed"]:checked) { --chip-a: #ff8aa5; --chip-b: #e03a62; }
+
+body.user-app .chip:has(input[value="income"]:checked),
+body.user-app .chip:has(input[value="increase"]:checked),
+body.user-app .chip:has(input[value="lent"]:checked) { --chip-a: #4cd694; --chip-b: #14935a; }
+
+body.user-app .chip:has(input[value="transfer"]:checked),
+body.user-app .chip:has(input[value="bill"]:checked) { --chip-a: #5cc0ff; --chip-b: #2182d6; }
+
+body.user-app .chip:has(input[value="installment"]:checked) { --chip-a: #ffb066; --chip-b: #ee7424; }
+
+/* ------------------------------------------------------------------ pill hari */
+body.user-app .day-pill-face {
+    border: 2px solid var(--color-primary-100);
+    background: var(--color-surface);
+    color: var(--color-primary-800);
+    transition: transform var(--dur-base) var(--ease-bounce), background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-base), color var(--dur-fast);
+}
+
+body.user-app .day-pill:hover .day-pill-face {
+    border-color: var(--color-primary-300);
+    background: var(--cute-violet-soft);
+    transform: translateY(-2px) rotate(-3deg);
+}
+
+body.user-app .day-pill input:checked + .day-pill-face {
+    border-color: transparent;
+    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    box-shadow: 0 8px 16px rgb(91 72 200 / 34%);
+    color: #fff;
+    transform: scale(1.06);
+}
+
+body.user-app .day-pill input:focus-visible + .day-pill-face { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ kartu pilihan */
+body.user-app .choice-card {
+    border: 2px solid var(--color-primary-100);
+    border-radius: 22px;
+    background: var(--color-surface);
+    transition: transform var(--dur-base) var(--ease-bounce), border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-base);
+}
+
+body.user-app .choice-card:hover { border-color: var(--color-primary-300); transform: translateY(-2px); }
+
+body.user-app .choice-card:has(:checked) {
+    border-color: var(--color-primary-500);
+    background: var(--cute-violet-soft);
+    box-shadow: 0 8px 18px rgb(91 72 200 / 16%);
+}
+
+body.user-app .choice-card:has(:focus-visible) { outline: 3px solid var(--color-focus); outline-offset: 3px; }
+
+/* ------------------------------------------------------------------ lanjutan (disclosure) */
+body.user-app [data-disclosure] {
+    border: 2px dashed var(--color-primary-200);
+    border-radius: 24px;
+    background: color-mix(in srgb, var(--cute-violet-soft) 40%, var(--color-surface));
+    transition: border-color var(--dur-fast), background var(--dur-fast);
+}
+
+body.user-app [data-disclosure]:hover { border-color: var(--color-primary-400); }
+
+body.user-app [data-disclosure-trigger] {
+    border-radius: 999px;
+    transition: transform var(--dur-base) var(--ease-bounce);
+}
+
+body.user-app [data-disclosure-trigger]:hover { transform: translateX(3px); }
+
+/* ------------------------------------------------------------------ dock tombol simpan */
+body.user-app .form-dock {
+    z-index: var(--z-nav);
+    margin-top: 24px;
+    border: 0;
+    border-radius: 28px;
+    background: color-mix(in srgb, var(--color-surface) 90%, transparent);
+    -webkit-backdrop-filter: blur(14px) saturate(1.3);
+    backdrop-filter: blur(14px) saturate(1.3);
+    box-shadow: 0 -4px 0 0 transparent, var(--shadow-raised);
+}
+
+@media (min-width: 640px) {
+    body.user-app .form-dock {
+        margin-inline: 0;
+        padding: 12px 14px;
+        background: color-mix(in srgb, var(--cute-violet-soft) 85%, var(--color-surface));
+        box-shadow: var(--shadow-xs);
+    }
+}
+
+@media (min-width: 1024px) {
+    body.user-app .form-dock { bottom: 16px; }
+}
+
+body.user-app .form-dock .button--primary {
+    position: relative;
+    overflow: hidden;
+    min-height: 52px;
+    padding-inline: 26px;
+    font-size: 1rem;
+}
+
+body.user-app .form-dock .button--primary::after {
+    content: "";
+    position: absolute;
+    inset: 0 auto 0 0;
+    width: 38%;
+    background: linear-gradient(90deg, transparent, rgb(255 255 255 / 38%), transparent);
+    transform: translateX(-120%) skewX(-18deg);
+    pointer-events: none;
+}
+
+body.user-app .form-dock .button--primary:hover::after { animation: cf-shine .8s var(--ease-standard); }
+
+body.user-app .form-dock .button--secondary { min-height: 52px; }
+
+/* ------------------------------------------------------------------ hiasan header halaman lain */
+body.user-app .user-page-header { position: relative; }
+
+body.user-app .page-header-doodle {
+    position: absolute;
+    top: -4px;
+    right: 6px;
+    pointer-events: none;
+    animation: cute-twinkle 3s ease-in-out infinite;
+}
+
+body.user-app .page-header-doodle .concept-icon { width: 22px; height: 22px; }
+
+/* ------------------------------------------------------------------ partikel */
+body.user-app .burst {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    z-index: 5;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+}
+
+body.user-app .burst i {
+    position: absolute;
+    width: 8px;
+    height: 8px;
+    border-radius: 50%;
+    background: var(--c, #f25c86);
+    animation: cf-burst .65s var(--ease-enter) forwards;
+}
+
+body.user-app .burst i:nth-child(3n) { border-radius: 2px; width: 7px; height: 7px; }
+
+/* ------------------------------------------------------------------ dark mode */
+html[data-color-scheme="dark"] body.user-app .surface-card:has(> .form-hero),
+html[data-color-scheme="dark"] body.user-app .surface-card:has(> .habit-form-heading) {
+    background-image:
+        radial-gradient(circle 170px at 100% 0, rgb(106 86 220 / 26%), transparent 72%),
+        radial-gradient(circle 150px at 0 100%, rgb(255 138 76 / 12%), transparent 72%);
+}
+
+html[data-color-scheme="dark"] body.user-app .chip:has(input:checked),
+html[data-color-scheme="dark"] body.user-app .day-pill input:checked + .day-pill-face { color: #fff; }
+
+html[data-color-scheme="dark"] body.user-app .form-dock { background: color-mix(in srgb, #211d42 88%, transparent); }
+
+/* ------------------------------------------------------------------ reduce motion */
+@media (prefers-reduced-motion: reduce) {
+    body.user-app .form-card,
+    body.user-app .form-hero *,
+    body.user-app .chip,
+    body.user-app .day-pill-face,
+    body.user-app .choice-card,
+    body.user-app .form-control,
+    body.user-app .form-progress-bar {
+        transition-duration: var(--dur-reduced);
+    }
+
+    body.user-app .burst { display: none; }
+}

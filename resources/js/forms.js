@@ -127,6 +127,13 @@ const confirmDiscardChanges = (onDiscard) => {
 
 window.isDirtyForm = isDirty;
 window.confirmDiscardChanges = confirmDiscardChanges;
+window.updateDirtyFormBaseline = (form) => {
+    if (!(form instanceof HTMLFormElement)) {
+        throw new TypeError('Expected a form element to update its dirty baseline.');
+    }
+
+    form.dataset.dirtyBaseline = formSnapshot(form);
+};
 
 const formatDate = (date) => {
     const pad = (value) => String(value).padStart(2, '0');
@@ -394,6 +401,34 @@ const initializeForms = () => {
     document.addEventListener('click', (event) => {
         const target = event.target instanceof Element ? event.target : null;
         handlePasswordToggle(target);
+        const numberAdjuster = target?.closest('[data-number-adjust]');
+
+        if (numberAdjuster instanceof HTMLButtonElement) {
+            const input = document.getElementById(numberAdjuster.dataset.numberAdjustTarget);
+            const step = Number(numberAdjuster.dataset.numberAdjustStep);
+
+            if (input instanceof HTMLInputElement && Number.isFinite(step)) {
+                const current = Number(input.value) || 0;
+                const minimum = input.min === '' ? Number.NEGATIVE_INFINITY : Number(input.min);
+                const maximum = input.max === '' ? Number.POSITIVE_INFINITY : Number(input.max);
+                input.value = String(Math.max(minimum, Math.min(maximum, current + step)));
+                dispatchFieldChange(input);
+                input.focus();
+            }
+        }
+
+        const moneyFill = target?.closest('[data-fill-money-target]');
+
+        if (moneyFill instanceof HTMLButtonElement) {
+            const input = document.getElementById(moneyFill.dataset.fillMoneyTarget);
+
+            if (input instanceof HTMLInputElement) {
+                input.value = moneyFill.dataset.fillMoneyValue ?? '';
+                dispatchFieldChange(input);
+                input.focus();
+            }
+        }
+
         const walletPreset = target?.closest('[data-wallet-preset], [data-wallet-custom]');
 
         if (walletPreset) {
@@ -489,7 +524,15 @@ const initializeForms = () => {
         const errorLink = target?.closest('[data-error-summary] a[href^="#"]');
 
         if (errorLink) {
-            const field = document.getElementById(decodeURIComponent(errorLink.hash.slice(1)));
+            const hashValue = decodeURIComponent(errorLink.hash.slice(1));
+            const escaped = window.CSS?.escape ? window.CSS.escape(hashValue) : hashValue;
+            // Id input sering berbeda dari nama field (mis. transaction_amount untuk "amount"),
+            // jadi cari juga berdasarkan name / akhiran id di dalam area ringkasan error yang sama.
+            const scope = errorLink.closest('[data-error-summary]')?.parentElement ?? document;
+            const field = document.getElementById(hashValue)
+                ?? scope.querySelector(`[name="${escaped}"]:not([type="hidden"])`)
+                ?? scope.querySelector(`[id$="_${escaped}"], [id$="-${escaped}"]`);
+            event.preventDefault();
             field?.focus();
             field?.scrollIntoView({ behavior: 'smooth', block: 'center' });
         }

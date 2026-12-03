@@ -19,6 +19,11 @@ class ExampleTest extends TestCase
             ->assertSee('favicon.svg?v=3', false)
             ->assertSee('Satu langkah kecil bisa bikin harimu lebih tertata.')
             ->assertSee('footer-links')
-            ->assertSee('Daftar gratis');
+            ->assertSee('Daftar gratis')
+            ->assertSee('Keuangan terpantau')
+            ->assertSee('Target bertahap')
+            ->assertSee('Laporan sederhana')
+            ->assertSee('Pratinjau dashboard Jadwal Harian')
+            ->assertSee('class="home-preview"', false);
     }
 }

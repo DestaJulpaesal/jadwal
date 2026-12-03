@@ -4,9 +4,9 @@
     <label for="{{ $id }}" class="field-label">
         {{ $label }}
         @if ($required)
-            <span class="font-normal text-muted">(wajib)</span>
+            <span class="required-mark" aria-hidden="true">*</span>
         @elseif ($optional)
-            <span class="font-normal text-muted">(opsional)</span>
+            <span class="optional-mark">(opsional)</span>
         @endif
     </label>
     {{ $slot }}

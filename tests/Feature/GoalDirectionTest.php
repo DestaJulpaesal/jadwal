@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Enums\GoalDirection;
 use App\Enums\GoalStatus;
+use App\Enums\WalletType;
 use App\Models\User;
 use App\Services\GoalProgress;
 use Illuminate\Foundation\Testing\RefreshDatabase;
@@ -12,6 +13,59 @@ use Tests\TestCase;
 class GoalDirectionTest extends TestCase
 {
     use RefreshDatabase;
+
+    public function test_goal_form_shows_type_specific_fields_and_savings_use_rupiah_input(): void
+    {
+        $user = User::factory()->create();
+        $wallet = $user->wallets()->create(['name' => 'Tabungan', 'type' => WalletType::Cash]);
+
+        $this->actingAs($user)
+            ->get(route('user.goals.create'))
+            ->assertOk()
+            ->assertSee('data-condition-name="type" data-condition-value="number"', false)
+            ->assertSee('data-condition-name="type" data-condition-value="habit"', false)
+            ->assertSee('data-condition-name="type" data-condition-value="savings"', false)
+            ->assertSee('id="target_value_savings"', false)
+            ->assertSee('id="wallet_id"', false)
+            ->assertSee('id="unit"', false);
+
+        $this->post(route('user.goals.store'), [
+            'title' => 'Dana darurat',
+            'type' => 'savings',
+            'direction' => 'increase',
+            'target_value' => '1.250.000',
+            'wallet_id' => $wallet->id,
+        ])->assertRedirect();
+
+        $this->assertDatabaseHas('goals', [
+            'user_id' => $user->id,
+            'title' => 'Dana darurat',
+            'type' => 'savings',
+            'target_value' => 1_250_000,
+            'wallet_id' => $wallet->id,
+        ]);
+    }
+
+    public function test_goal_progress_form_shows_its_unit_and_quick_adjustment_buttons(): void
+    {
+        $user = User::factory()->create();
+        $user->goals()->create([
+            'title' => 'Baca buku',
+            'type' => 'number',
+            'direction' => 'increase',
+            'target_value' => 12,
+            'unit' => 'bab',
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.goals.index'))
+            ->assertOk()
+            ->assertSee('placeholder="bab"', false)
+            ->assertSee('data-number-adjust-step="-1"', false)
+            ->assertSee('data-number-adjust-step="1"', false)
+            ->assertSee('Kurangi progres satu satuan')
+            ->assertSee('Tambah progres satu satuan');
+    }
 
     public function test_decreasing_goal_accepts_signed_updates_and_only_allows_undo_of_the_latest(): void
     {

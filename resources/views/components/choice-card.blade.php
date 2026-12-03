@@ -7,7 +7,7 @@
             $description = is_array($option) ? ($option['description'] ?? null) : null;
             $icon = is_array($option) ? ($option['icon'] ?? null) : null;
         @endphp
-        <label class="flex min-h-16 cursor-pointer items-start gap-3 rounded-xl border border-line bg-white p-3 has-[:checked]:border-primary-700 has-[:checked]:bg-primary-50">
+        <label class="choice-card flex min-h-16 cursor-pointer items-start gap-3 p-3">
             <input type="{{ $type }}" name="{{ $name }}" value="{{ $optionValue }}" class="mt-1 h-5 w-5 shrink-0"
                 @checked((string) old($name, $value) === (string) $optionValue)>
             @if ($icon)

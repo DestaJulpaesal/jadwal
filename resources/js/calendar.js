@@ -11,6 +11,12 @@ const initializeCalendar = () => {
         calendar.querySelectorAll('[data-calendar-panel]').forEach((panel) => {
             panel.hidden = panel.dataset.calendarPanel !== day;
         });
+        const addTaskLink = calendar.querySelector('[data-calendar-add-task]');
+        if (addTaskLink) {
+            const url = new URL(addTaskLink.href);
+            url.searchParams.set('date', day);
+            addTaskLink.href = url.toString();
+        }
     };
 
     calendar.addEventListener('click', (event) => {
