@@ -18,7 +18,6 @@ use App\Support\UserClock;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
-use Illuminate\Support\Facades\DB;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -247,7 +246,7 @@ class MoneyController extends Controller
         $this->authorize('create', Transaction::class);
         $data = $this->validatedTransactionData($request);
 
-        DB::transaction(fn () => $request->user()->transactions()->create($data));
+        DatabaseTransaction::immediate(fn () => $request->user()->transactions()->create($data));
 
         return Feedback::success(back(), __('ui.feedback.transaction_created'));
     }
@@ -287,7 +286,7 @@ class MoneyController extends Controller
         }
 
         $data = $this->validatedTransactionData($request);
-        DB::transaction(fn () => $transaction->update($data));
+        DatabaseTransaction::immediate(fn () => $transaction->update($data));
 
         return Feedback::success(redirect()->route('user.money.index', [
             'section' => 'transactions',
