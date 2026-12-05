@@ -237,19 +237,34 @@ class TaskManagementTest extends TestCase
         $this->assertDatabaseHas('tasks', ['id' => $foreignTask->id]);
     }
 
-    public function test_bulk_delete_removes_selected_owned_tasks(): void
+    public function test_bulk_delete_soft_deletes_selected_tasks_and_can_restore_them(): void
     {
         $user = User::factory()->create();
-        $task = $user->tasks()->create(['title' => 'Hapus pilihan']);
+        $tasks = $user->tasks()->createMany([
+            ['title' => 'Hapus pilihan satu'],
+            ['title' => 'Hapus pilihan dua'],
+        ]);
+        $taskIds = $tasks->modelKeys();
 
         $this->actingAs($user)
             ->patch(route('user.tasks.bulk'), [
                 'action' => 'delete',
-                'task_ids' => [$task->id],
+                'task_ids' => $taskIds,
             ])
             ->assertRedirect(route('user.tasks.index'))
-            ->assertSessionHas('feedback.message', 'Tugas terpilih berhasil dihapus.');
+            ->assertSessionHas('feedback.message', 'Tugas terpilih berhasil dihapus.')
+            ->assertSessionHas('feedback.action.url', route('user.tasks.restore-many'));
 
-        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+        foreach ($taskIds as $taskId) {
+            $this->assertSoftDeleted('tasks', ['id' => $taskId]);
+        }
+
+        $this->post(route('user.tasks.restore-many'), ['task_ids' => $taskIds])
+            ->assertRedirect(route('user.tasks.index'))
+            ->assertSessionHas('feedback.message', 'Tugas berhasil dipulihkan.');
+
+        foreach ($taskIds as $taskId) {
+            $this->assertDatabaseHas('tasks', ['id' => $taskId, 'deleted_at' => null]);
+        }
     }
 }

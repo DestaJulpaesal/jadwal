@@ -5,7 +5,7 @@
 @section('content')
     <div class="mx-auto max-w-6xl">
         <x-page-header class="mb-5" eyebrow="Ruang kerja pribadi" title="Daftar tugas" description="Fokus pada yang harus dikerjakan sekarang.">
-            <x-button href="{{ route('user.tasks.create') }}" variant="primary" class="min-h-11 md:inline-flex"><x-concept-icon name="tk" class="h-5 w-5" />Tambah tugas</x-button>
+            <x-button href="{{ route('user.tasks.create') }}" variant="primary" class="min-h-11 md:inline-flex"><x-icon name="tk" class="h-5 w-5" />Tambah tugas</x-button>
         </x-page-header>
 
         @if (session('schedule_conflicts'))
@@ -33,7 +33,7 @@
 
         <details class="surface-card mb-4" @if (request()->hasAny(['search', 'status_id', 'due', 'schedule', 'category_id', 'priority', 'sort'])) open @endif>
             <summary class="flex min-h-12 cursor-pointer items-center justify-between gap-3 px-4 py-3 font-semibold">
-                <span class="inline-flex items-center gap-2"><x-concept-icon name="sc" class="h-5 w-5" />Cari & filter</span>
+                <span class="inline-flex items-center gap-2"><x-icon name="sc" class="h-5 w-5" />Cari & filter</span>
                 <span class="text-sm font-normal text-muted">{{ request()->hasAny(['search', 'status_id', 'due', 'category_id', 'priority', 'sort']) ? 'Filter aktif' : 'Judul, status, jadwal, kategori, prioritas' }}</span>
             </summary>
             <form method="GET" action="{{ route('user.tasks.index') }}" class="grid gap-4 border-t border-line p-4 sm:grid-cols-2 lg:grid-cols-3">
@@ -127,23 +127,20 @@
                     {{ __('ui.task.bulk.selected_count', ['count' => 0]) }}
                 </span>
             </form>
-            <x-confirm-action
-                :action="route('user.tasks.bulk')"
-                method="PATCH"
-                form-id="bulk-delete-form"
-                :fields="['action' => 'delete']"
-                :title="__('ui.task.bulk.delete_title')"
-                :message="__('ui.task.bulk.delete_message')"
-                :label="__('ui.task.bulk.delete_selected')"
-                :disabled="true"
-                data-bulk-delete-submit
-            />
+            <form id="bulk-delete-form" method="POST" action="{{ route('user.tasks.bulk') }}">
+                @csrf
+                @method('PATCH')
+                <input type="hidden" name="action" value="delete">
+                <x-button type="submit" variant="danger" disabled data-bulk-delete-submit loading-text="Menghapus...">
+                    {{ __('ui.task.bulk.delete_selected') }}
+                </x-button>
+            </form>
         </div>
 
         <section class="surface-card overflow-hidden">
             @if ($tasks->isEmpty())
                 <div class="px-5 py-12 text-center sm:px-8">
-                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-800"><x-concept-icon name="tk" class="h-7 w-7" /></span>
+                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-800"><x-icon name="tk" class="h-7 w-7" /></span>
                     <h2 class="text-lg font-semibold">{{ request()->hasAny(['search', 'status_id', 'due', 'schedule', 'category_id', 'priority']) ? 'Tidak ada tugas yang cocok.' : 'Belum ada tugas.' }}</h2>
                     <p class="mx-auto mt-2 max-w-md text-sm leading-6 text-muted">{{ request()->hasAny(['search', 'status_id', 'due', 'schedule', 'category_id', 'priority']) ? 'Coba ubah kata pencarian atau filter, atau tampilkan semua tugas.' : 'Tambahkan tugas pertamamu agar rencana mudah diingat dan diatur.' }}</p>
                     <div class="mt-5 flex flex-col justify-center gap-2 sm:flex-row">
@@ -198,7 +195,7 @@
                                     <div class="mt-2 flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-muted">
                                     @if ($task->recurrence !== 'none')
                                         <span class="inline-flex items-center gap-1" aria-label="{{ __('ui.task.recurrence.label') }}">
-                                            <span aria-hidden="true">↻</span>
+                                            <x-icon name="ui-repeat" class="h-4 w-4" />
                                             {{ __('ui.task.recurrence.label') }}
                                         </span>
                                     @endif

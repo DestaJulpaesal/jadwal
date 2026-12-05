@@ -18,7 +18,7 @@
             @php($hasResults = $sections->contains(fn ($section) => $section['records']->isNotEmpty()))
             @if (! $hasResults)
                 <section class="surface-card p-6 text-center">
-                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-800"><x-concept-icon name="sc" class="h-7 w-7" /></span>
+                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-primary-50 text-primary-800"><x-icon name="sc" class="h-7 w-7" /></span>
                     <h2 class="text-lg font-semibold">Belum ada hasil yang cocok.</h2>
                     <p class="mt-2 text-sm text-muted">Coba kata kunci lain atau periksa kembali ejaannya.</p>
                     <x-button href="{{ route('user.search') }}" variant="primary" icon="cari" class="mt-5">Coba pencarian lain</x-button>
@@ -28,7 +28,7 @@
                     @if ($section['records']->isNotEmpty())
                         <section class="surface-card global-search-section overflow-hidden">
                             <h2 class="flex items-center gap-2 border-b-2 border-line px-5 py-4 text-lg font-semibold">
-                                <x-concept-icon :name="$section['icon']" class="h-6 w-6" />
+                                <x-icon :name="$section['icon']" class="h-6 w-6" />
                                 {{ $section['title'] }}
                                 <span class="ml-auto text-sm text-muted">{{ $section['records']->count() }}</span>
                             </h2>

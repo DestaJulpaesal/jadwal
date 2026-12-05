@@ -47,7 +47,7 @@
                                             @endif
                                             <x-button type="button" variant="secondary" class="min-h-11 min-w-11 px-2"
                                                 aria-label="{{ __('ui.goal.quick_increase') }}"
-                                                data-number-adjust data-number-adjust-target="progress-{{ $goal->id }}" data-number-adjust-step="1">+</x-button>
+                                                data-number-adjust data-number-adjust-target="progress-{{ $goal->id }}" data-number-adjust-step="1"><x-icon name="tambah" class="h-4 w-4" /></x-button>
                                         </div>
                                         <p class="field-help">{{ __('ui.goal.progress_change_help') }}</p>
                                     </div>
@@ -67,10 +67,11 @@
                                     @method('PATCH')
                                     <x-button variant="secondary" icon="kembali">Pulihkan</x-button>
                                 </form>
-                                <x-confirm-action :action="route('user.goals.destroy', $goal)"
-                                    title="Hapus target permanen?"
-                                    :message="'Target '.$goal->title.' dan seluruh catatan progresnya akan dihapus permanen.'"
-                                    label="Hapus permanen" />
+                                <form method="POST" action="{{ route('user.goals.destroy', $goal) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button type="submit" variant="danger" loading-text="Menghapus...">Hapus</x-button>
+                                </form>
                             @else
                                 <x-confirm-action :action="route('user.goals.archive', $goal)" method="PATCH"
                                     title="Arsipkan target?"
@@ -91,10 +92,13 @@
                                             @if ($update->note) · {{ $update->note }} @endif
                                         </span>
                                         @if ($loop->last && $status !== 'archived')
-                                            <x-confirm-action :action="route('user.goals.updates.destroy', [$goal, $update])"
-                                                :title="__('ui.goal.undo_title')"
-                                                :message="__('ui.goal.undo_message')"
-                                                :label="__('ui.goal.undo_action')" icon="kembali" />
+                                            <form method="POST" action="{{ route('user.goals.updates.destroy', [$goal, $update]) }}">
+                                                @csrf
+                                                @method('DELETE')
+                                                <x-button type="submit" variant="secondary" icon="kembali" loading-text="Mengurungkan...">
+                                                    {{ __('ui.goal.undo_action') }}
+                                                </x-button>
+                                            </form>
                                         @endif
                                     </li>
                                 @endforeach

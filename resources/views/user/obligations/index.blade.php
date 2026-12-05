@@ -82,11 +82,10 @@
                         $obligationActions[] = ['type' => 'form', 'label' => 'Pulihkan', 'action' => route('user.obligations.restore', $obligation), 'method' => 'PATCH', 'icon' => 'kembali'];
                         if ($obligation->payments->isEmpty()) {
                             $obligationActions[] = [
-                                'type' => 'confirm',
-                                'label' => 'Hapus permanen',
+                                'type' => 'form',
+                                'label' => 'Hapus',
                                 'action' => route('user.obligations.destroy', $obligation),
-                                'title' => 'Hapus tagihan/cicilan permanen?',
-                                'message' => 'Tagihan/cicilan '.$obligation->title.' akan dihapus permanen.',
+                                'method' => 'DELETE',
                                 'icon' => 'hapus',
                             ];
                         } else {
@@ -156,10 +155,13 @@
                     @foreach ($obligation->payments as $payment)
                         <div class="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm"><span>{{ __('ui.agenda.due') }} {{ $payment->due_on->translatedFormat('j M Y') }} · dibayar {{ rupiah($payment->amount_paid) }}</span>
                             @if ($status === 'active')
-                                <x-shared-confirm-button :action="route('user.obligations.payments.cancel', [$obligation, $payment])"
-                                    title="Batalkan pembayaran?"
-                                    :message="'Pembayaran '.rupiah($payment->amount_paid).' untuk periode '.$payment->due_on->translatedFormat('j F Y').' akan dihapus dan saldo dompet dihitung ulang.'"
-                                    label="Batalkan pembayaran" icon="kembali" />
+                                <form method="POST" action="{{ route('user.obligations.payments.cancel', [$obligation, $payment]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button type="submit" size="sm" variant="secondary" icon="kembali" loading-text="Mengurungkan...">
+                                        Batalkan pembayaran
+                                    </x-button>
+                                </form>
                             @endif
                         </div>
                     @endforeach

@@ -135,6 +135,7 @@
         @apply min-h-11 w-full rounded-lg border-line bg-white text-ink shadow-none placeholder:text-gray-500 focus:border-primary-600 focus:ring-primary-600;
         min-height: 48px;
         border-width: 1px;
+        border-color: var(--color-control-border);
         font-size: var(--text-base);
     }
 
@@ -198,7 +199,7 @@
     }
 
     .user-app .user-main {
-        animation: user-page-in var(--dur-fast) var(--ease-enter) backwards;
+        transition: opacity var(--dur-fast) var(--ease-standard);
     }
 
     .user-app .user-header {
@@ -227,7 +228,6 @@
     html[data-navigation-pending]::before {
         transform: scaleX(.8);
     }
-
 
     @media (prefers-reduced-motion: reduce) {
         .user-app .user-main {
@@ -769,6 +769,43 @@
 
     .user-app .sidebar-nav-group .sidebar-nav {
         padding: 0 8px 8px;
+    }
+
+    /* Menu sidebar datar: label kelompok kecil, semua tujuan langsung terlihat */
+    .user-app .sidebar-menu {
+        display: grid;
+        gap: 20px;
+    }
+
+    .user-app .sidebar-menu-label {
+        margin: 0 0 6px;
+        padding: 0 14px;
+        color: var(--color-muted, #8a857d);
+        font-size: 11px;
+        font-weight: 800;
+        letter-spacing: 0.08em;
+        line-height: 1;
+        text-transform: uppercase;
+    }
+
+    .user-app .habit-card-title {
+        display: flex;
+        min-width: 0;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .user-app .habit-card-icon {
+        display: inline-flex;
+        width: 48px;
+        height: 48px;
+        align-items: center;
+        justify-content: center;
+        flex: 0 0 auto;
+        border: 2px solid var(--ink);
+        border-radius: 15px;
+        background: var(--color-surface, #fff);
+        box-shadow: 2px 2px 0 var(--ink);
     }
 
     .user-app .user-subnav {
@@ -2047,6 +2084,190 @@
     .user-app .concept-hero-mascot.stk,
     .user-app .concept-hero-spark.stk {
         filter: drop-shadow(1.6px 0 0 #fff) drop-shadow(-1.6px 0 0 #fff) drop-shadow(0 1.6px 0 #fff) drop-shadow(0 -1.6px 0 #fff) drop-shadow(2px 3px 0 rgb(27 27 27 / 28%));
+    }
+
+    /* Maskot hidup: suasana mengikuti kondisi hari ini (lihat App\Support\MascotMood) */
+    .user-app .mascot-fx {
+        position: absolute;
+        display: none;
+        pointer-events: none;
+    }
+
+    .user-app [data-mascot-mood="happy"] .mascot-fx-sparkle {
+        top: 6px;
+        right: 4px;
+        display: block;
+        width: 22px;
+        height: 22px;
+    }
+
+    .user-app [data-mascot-mood="worried"] .mascot-fx-sweat {
+        top: 46px;
+        right: 100px;
+        display: block;
+        width: 18px;
+        height: 18px;
+    }
+
+    .user-app [data-mascot-mood="sleepy"] .mascot-fx-zzz {
+        top: 4px;
+        right: 96px;
+        display: block;
+        width: 24px;
+        height: 24px;
+    }
+
+    .user-app .icon-picker {
+        margin: 18px 0 0;
+        padding: 0;
+        border: 0;
+    }
+
+    .user-app .icon-picker-legend {
+        margin-bottom: 8px;
+        font-weight: 800;
+    }
+
+    .user-app .icon-picker-legend span {
+        margin-left: 6px;
+        color: var(--color-muted, #5f5a82);
+        font-size: 13px;
+        font-weight: 600;
+    }
+
+    .user-app .icon-picker-grid {
+        display: grid;
+        grid-template-columns: repeat(auto-fill, minmax(76px, 1fr));
+        gap: 8px;
+    }
+
+    .user-app .icon-picker-option {
+        position: relative;
+        display: block;
+        cursor: pointer;
+    }
+
+    .user-app .icon-picker-option input {
+        position: absolute;
+        opacity: 0;
+        inset: 0;
+        cursor: pointer;
+    }
+
+    .user-app .icon-picker-tile {
+        display: grid;
+        min-height: 68px;
+        justify-items: center;
+        align-content: center;
+        gap: 2px;
+        padding: 6px 4px;
+        border: 2px solid var(--color-line, #e4e0f5);
+        border-radius: 14px;
+        background: var(--color-surface, #fff);
+        font-size: 11px;
+        font-weight: 700;
+        text-align: center;
+    }
+
+    .user-app .icon-picker-option input:checked + .icon-picker-tile {
+        border-color: var(--ink);
+        background: var(--color-primary-50);
+        box-shadow: 2px 2px 0 var(--ink);
+    }
+
+    .user-app .icon-picker-option input:focus-visible + .icon-picker-tile {
+        outline: 3px solid var(--color-primary-700, #6a56dc);
+        outline-offset: 2px;
+    }
+
+    .user-app .habit-milestone {
+        display: inline-flex;
+        align-items: center;
+        gap: 6px;
+        margin: 8px 0 0;
+        padding: 4px 12px 4px 8px;
+        border: 2px solid var(--ink);
+        border-radius: 999px;
+        background: #fff4d6;
+        box-shadow: 2px 2px 0 var(--ink);
+        color: var(--ink);
+        font-size: 13px;
+        font-weight: 800;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+        .user-app .concept-hero-mascot,
+        .user-app .mascot-fx {
+            transform-box: fill-box;
+            transform-origin: 50% 100%;
+        }
+
+        .user-app [data-mascot-mood="happy"] .concept-hero-mascot {
+            animation: mascot-jump 1.8s ease-in-out infinite;
+        }
+
+        .user-app [data-mascot-mood="cheer"] .concept-hero-mascot {
+            animation: mascot-hop 1.6s ease-in-out infinite;
+        }
+
+        .user-app [data-mascot-mood="worried"] .concept-hero-mascot {
+            animation: mascot-shake 3s ease-in-out infinite;
+        }
+
+        .user-app [data-mascot-mood="sleepy"] .concept-hero-mascot {
+            animation: mascot-sway 4.5s ease-in-out infinite;
+        }
+
+        .user-app [data-mascot-mood="happy"] .mascot-fx-sparkle {
+            animation: mascot-twinkle 1.2s ease-in-out infinite;
+        }
+
+        .user-app [data-mascot-mood="worried"] .mascot-fx-sweat {
+            animation: mascot-drip 2s ease-in infinite;
+        }
+
+        .user-app [data-mascot-mood="sleepy"] .mascot-fx-zzz {
+            animation: mascot-float 3s ease-in-out infinite;
+        }
+
+        @keyframes mascot-jump {
+            0%, 55%, 100% { transform: translateY(0) rotate(0); }
+            20% { transform: translateY(-14px) rotate(-4deg); }
+            38% { transform: translateY(0) rotate(3deg); }
+            46% { transform: translateY(-5px); }
+        }
+
+        @keyframes mascot-hop {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
+
+        @keyframes mascot-shake {
+            0%, 30%, 100% { transform: translateX(0); }
+            5%, 15%, 25% { transform: translateX(-3px); }
+            10%, 20% { transform: translateX(3px); }
+        }
+
+        @keyframes mascot-sway {
+            0%, 100% { transform: rotate(-3deg); }
+            50% { transform: rotate(3deg); }
+        }
+
+        @keyframes mascot-twinkle {
+            0%, 100% { opacity: 1; transform: scale(1); }
+            50% { opacity: 0.5; transform: scale(0.7); }
+        }
+
+        @keyframes mascot-drip {
+            0% { opacity: 0; transform: translateY(-4px); }
+            30% { opacity: 1; }
+            100% { opacity: 0; transform: translateY(10px); }
+        }
+
+        @keyframes mascot-float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-6px); }
+        }
     }
 
     .user-app .user-subnav-link .concept-icon {

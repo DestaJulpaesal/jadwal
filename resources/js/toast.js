@@ -19,6 +19,7 @@ export function initializeToastQueue() {
         }
 
         toast.toastDeadline = Date.now() + toast.toastRemaining;
+        toast.style.setProperty('--toast-progress-state', 'running');
         toast.toastTimer = window.setTimeout(
             () => dismissToast(toast),
             toast.toastRemaining,
@@ -32,6 +33,7 @@ export function initializeToastQueue() {
 
         toast.toastPaused = true;
         toast.toastRemaining = Math.max(0, toast.toastDeadline - Date.now());
+        toast.style.setProperty('--toast-progress-state', 'paused');
         window.clearTimeout(toast.toastTimer);
     };
 
@@ -48,6 +50,7 @@ export function initializeToastQueue() {
         const duration = Number(toast.dataset.toastDuration);
         toast.toastRemaining = Number.isFinite(duration) && duration > 0 ? duration : 6000;
         toast.toastPaused = false;
+        toast.style.setProperty('--toast-duration', `${toast.toastRemaining}ms`);
         toast.hidden = false;
         toast.style.display = '';
         toast.removeAttribute('aria-hidden');
@@ -148,7 +151,7 @@ export function showErrorToast(message, action = null) {
     icon.setAttribute('class', 'h-5 w-5 shrink-0');
     icon.setAttribute('aria-hidden', 'true');
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
-    use.setAttribute('href', '/icons/sprite.svg#icon-galat');
+    use.setAttribute('href', '#ui-alert');
     icon.append(use);
 
     const text = document.createElement('p');
@@ -165,10 +168,120 @@ export function showErrorToast(message, action = null) {
     const dismiss = document.createElement('button');
     dismiss.type = 'button';
     dismiss.dataset.toastDismiss = '';
-    dismiss.className = 'shrink-0';
+    dismiss.className = 'button button--ghost button--icon-only button--sm shrink-0';
     dismiss.setAttribute('aria-label', 'Tutup pemberitahuan');
     dismiss.title = 'Tutup pemberitahuan';
-    dismiss.textContent = '×';
+    const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    closeIcon.setAttribute('class', 'h-5 w-5');
+    closeIcon.setAttribute('aria-hidden', 'true');
+    const closeUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    closeUse.setAttribute('href', '#ui-close');
+    closeIcon.append(closeUse);
+    dismiss.append(closeIcon);
     toast.append(icon, text, dismiss);
+    const progress = document.createElement('span');
+    progress.className = 'toast-progress';
+    progress.dataset.toastProgress = '';
+    progress.setAttribute('aria-hidden', 'true');
+    toast.append(progress);
+    region.append(toast);
+}
+
+export function showSuccessToast(message, action = null) {
+    const region = document.querySelector('[data-toast-region]');
+    if (!region) {
+        console.error('Unable to display success notification: toast region is missing.', message);
+        return;
+    }
+
+    const toast = document.createElement('div');
+    toast.dataset.toast = '';
+    toast.dataset.toastType = 'success';
+    toast.dataset.toastDuration = action ? '5000' : '6000';
+    toast.className = 'pointer-events-auto flex items-start gap-3 rounded-xl border border-green-200 bg-green-50 px-4 py-3 text-sm text-success shadow-card';
+    toast.setAttribute('role', 'status');
+    toast.setAttribute('aria-live', 'polite');
+
+    const icon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    icon.setAttribute('class', 'h-5 w-5 shrink-0');
+    icon.setAttribute('aria-hidden', 'true');
+    const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    use.setAttribute('href', '#ui-check');
+    icon.append(use);
+
+    const text = document.createElement('p');
+    text.className = 'flex-1';
+    text.textContent = message;
+    toast.append(icon, text);
+
+    if (action) {
+        if (!action.label || !action.url || !action.method) {
+            throw new Error('Undo toast action is incomplete.');
+        }
+
+        const token = document.querySelector('meta[name="csrf-token"]')?.content;
+        if (!token) {
+            throw new Error('CSRF token metadata is missing.');
+        }
+
+        const form = document.createElement('form');
+        form.method = 'POST';
+        form.action = action.url;
+        form.className = 'shrink-0';
+
+        const csrf = document.createElement('input');
+        csrf.type = 'hidden';
+        csrf.name = '_token';
+        csrf.value = token;
+        form.append(csrf);
+
+        if (action.method.toUpperCase() !== 'POST') {
+            const method = document.createElement('input');
+            method.type = 'hidden';
+            method.name = '_method';
+            method.value = action.method.toUpperCase();
+            form.append(method);
+        }
+
+        (action.fields ?? []).forEach(({ name, value }) => {
+            const field = document.createElement('input');
+            field.type = 'hidden';
+            field.name = name;
+            field.value = String(value);
+            form.append(field);
+        });
+
+        const undo = document.createElement('button');
+        undo.type = 'submit';
+        undo.className = 'button button--ghost button--sm';
+        undo.dataset.loadingText = 'Memproses...';
+        const label = document.createElement('span');
+        label.dataset.buttonLabel = '';
+        label.textContent = action.label;
+        undo.append(label);
+        form.append(undo);
+        toast.append(form);
+    }
+
+    const dismiss = document.createElement('button');
+    dismiss.type = 'button';
+    dismiss.dataset.toastDismiss = '';
+    dismiss.className = 'button button--ghost button--icon-only button--sm shrink-0';
+    dismiss.setAttribute('aria-label', 'Tutup pemberitahuan');
+    dismiss.title = 'Tutup pemberitahuan';
+    const closeIcon = document.createElementNS('http://www.w3.org/2000/svg', 'svg');
+    closeIcon.setAttribute('class', 'h-5 w-5');
+    closeIcon.setAttribute('aria-hidden', 'true');
+    const closeUse = document.createElementNS('http://www.w3.org/2000/svg', 'use');
+    closeUse.setAttribute('href', '#ui-close');
+    closeIcon.append(closeUse);
+    dismiss.append(closeIcon);
+    toast.append(dismiss);
+
+    const progress = document.createElement('span');
+    progress.className = 'toast-progress';
+    progress.dataset.toastProgress = '';
+    progress.setAttribute('aria-hidden', 'true');
+    toast.append(progress);
     region.append(toast);
 }

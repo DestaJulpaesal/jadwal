@@ -18,7 +18,16 @@ class AdminCategoryController extends Controller
 
     public function store(Request $request)
     {
-        $data = $this->validated($request);
+        $data = $this->validated($request, checkUnique: false);
+        $trashedCategory = Category::onlyTrashed()->where('name', $data['name'])->first();
+        if ($trashedCategory) {
+            $trashedCategory->restore();
+            $trashedCategory->update(['color' => $data['color']]);
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
+
+        $request->validate(['name' => [Rule::unique('categories', 'name')]]);
         Category::create(['user_id' => null, ...$data]);
 
         return Feedback::success(back(), __('ui.feedback.category_created'));
@@ -43,13 +52,31 @@ class AdminCategoryController extends Controller
             ? __('ui.feedback.category_deleted_with_items', ['count' => $usageCount])
             : __('ui.feedback.category_deleted');
 
-        return Feedback::success(back(), $message);
+        return Feedback::success(back(), $message, [
+            'label' => 'Urungkan',
+            'url' => route('admin.categories.restore', $category->id),
+            'method' => 'POST',
+        ]);
     }
 
-    private function validated(Request $request): array
+    public function restore(int $categoryId)
     {
+        $category = Category::withTrashed()->findOrFail($categoryId);
+        abort_unless($category->trashed(), 404);
+        $category->restore();
+
+        return Feedback::success(back(), __('ui.feedback.record_restored'));
+    }
+
+    private function validated(Request $request, bool $checkUnique = true): array
+    {
+        $nameRules = ['required', 'string', 'max:60'];
+        if ($checkUnique) {
+            $nameRules[] = Rule::unique('categories', 'name')->ignore($request->route('category'));
+        }
+
         return $request->validate([
-            'name' => ['required', 'string', 'max:60', Rule::unique('categories', 'name')->ignore($request->route('category'))],
+            'name' => $nameRules,
             'color' => ['required', 'regex:/\A#[0-9a-fA-F]{6}\z/'],
         ]);
     }

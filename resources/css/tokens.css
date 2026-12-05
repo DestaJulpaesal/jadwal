@@ -12,6 +12,7 @@
     --color-primary: #5b48c8;
     --color-primary-dark: #4636a6;
     --color-focus: #5b48c8;
+    --color-control-border: #8d84aa;
     --color-primary-50: #f3f0ff;
     --color-primary-100: #e7e1ff;
     --color-primary-200: #d0c6fb;
@@ -22,7 +23,7 @@
     --color-primary-700: #5b48c8;
     --color-primary-800: #4636a6;
     --color-primary-900: #35297f;
-    --color-success: #13804f;
+    --color-success: #117b4b;
     --color-success-foreground: #ffffff;
     --color-success-soft: #e5f8ee;
     --color-warning: #9a5206;
@@ -97,7 +98,9 @@
     --ease-spring: cubic-bezier(.2, 1.4, .4, 1);
 
     /* Cute extras (Habit Buddy palette) */
-    --cute-grad-hero: linear-gradient(160deg, #8a7ee6 0%, #6d5fd6 45%, #5a4cc4 100%);
+    --cute-grad-hero: linear-gradient(160deg, #6a56dc 0%, #5b48c8 45%, #4636a6 100%);
+    --cute-grad-action: linear-gradient(135deg, #6a56dc, #5b48c8);
+    --cute-grad-action-hover: linear-gradient(135deg, #5b48c8, #4636a6);
     --cute-grad-banner: linear-gradient(135deg, #5f52cf 0%, #4a3eb4 100%);
     --cute-grad-page: radial-gradient(ellipse 520px 420px at 0 100%, #c9c0f6 0, transparent 72%), radial-gradient(ellipse 760px 380px at 55% 100%, #ffcdb8 0, transparent 72%), radial-gradient(ellipse 420px 330px at 100% 92%, #ffd9c4 0, transparent 72%), linear-gradient(180deg, #e6e0fb 0, #f6f3ff 320px);
     --cute-pink: #f25c86;
@@ -127,7 +130,7 @@
 
 ::view-transition-old(root),
 ::view-transition-new(root) {
-    animation-duration: var(--dur-fast);
+    animation-duration: 90ms;
     animation-timing-function: var(--ease-standard);
 }
 
@@ -156,6 +159,8 @@
 
 html[data-color-scheme="dark"] {
     --cute-grad-hero: linear-gradient(160deg, #4a3f9e 0%, #3a3181 55%, #2d2768 100%);
+    --cute-grad-action: linear-gradient(135deg, #6a56dc, #5440c8);
+    --cute-grad-action-hover: linear-gradient(135deg, #5440c8, #4a3bb0);
     --cute-grad-banner: linear-gradient(135deg, #4a3eb4 0%, #392f93 100%);
     --cute-grad-page: radial-gradient(ellipse 520px 420px at 0 100%, rgb(106 86 220 / 34%) 0, transparent 72%), radial-gradient(ellipse 760px 380px at 55% 100%, rgb(255 138 76 / 16%) 0, transparent 72%), linear-gradient(180deg, #1d1840 0, #15122b 320px);
     --cute-pink-soft: #47202c;
@@ -172,6 +177,7 @@ html[data-color-scheme="dark"] {
     --color-primary: #b5a8f6;
     --color-primary-dark: #d0c6fb;
     --color-focus: #d0c6fb;
+    --color-control-border: #8e87af;
     --color-primary-50: #2b2557;
     --color-primary-100: #352d6c;
     --color-primary-200: #483e8c;

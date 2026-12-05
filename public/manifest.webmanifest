@@ -1,29 +1,29 @@
 {
   "name": "Jadwal Harian",
   "short_name": "Jadwal",
-  "description": "Atur tugas, kebiasaan, agenda, dan catatan uangmu.",
+  "description": "Tugas, kebiasaan, target, dan keuangan harian dalam satu tempat.",
   "lang": "id",
   "start_url": "/dashboard?source=pwa",
   "scope": "/",
   "display": "standalone",
   "orientation": "portrait",
-  "theme_color": "#5b48c8",
   "background_color": "#f6f3ff",
+  "theme_color": "#6a56dc",
   "icons": [
     {
-      "src": "/icons/jadwal-192.png",
+      "src": "/icons/icon-192.png",
       "sizes": "192x192",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/jadwal-512.png",
+      "src": "/icons/icon-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "any"
     },
     {
-      "src": "/icons/jadwal-maskable-512.png",
+      "src": "/icons/icon-maskable-512.png",
       "sizes": "512x512",
       "type": "image/png",
       "purpose": "maskable"

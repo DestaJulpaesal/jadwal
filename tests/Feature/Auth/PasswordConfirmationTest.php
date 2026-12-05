@@ -20,7 +20,8 @@ class PasswordConfirmationTest extends TestCase
             ->assertSee('guest-auth-hero', false)
             ->assertSee('guest-auth-form', false)
             ->assertSee('class="fld"', false)
-            ->assertSee('icon-lihat-password');
+            ->assertSee('href="#ey"', false)
+            ->assertSee('data-password-hide-icon="#ui-eye-off"', false);
     }
 
     public function test_password_can_be_confirmed(): void

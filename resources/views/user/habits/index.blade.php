@@ -6,7 +6,7 @@
     <div class="habits-page mx-auto max-w-5xl space-y-5">
         <header class="surface-card page-heading habit-hero mb-0 p-5">
             <div class="habit-page-heading">
-                <span class="habit-heading-icon" aria-hidden="true"><x-concept-icon name="fl" class="h-10 w-10" /></span>
+                <span class="habit-heading-icon" aria-hidden="true"><x-icon name="hb" class="h-10 w-10" /></span>
                 <div class="habit-hero-copy">
                     <p class="k">Ritme harian</p>
                     <h1 class="mt-1 text-3xl">Kebiasaan</h1>
@@ -14,7 +14,7 @@
                     <span class="habit-date-pill">{{ \Illuminate\Support\Carbon::parse($today)->translatedFormat('l, j F Y') }}</span>
                 </div>
             </div>
-            <x-button href="{{ route('user.habits.create') }}" variant="primary" class="habit-add-button"><x-concept-icon name="spark" class="h-5 w-5" />Tambah kebiasaan</x-button>
+            <x-button href="{{ route('user.habits.create') }}" variant="primary" class="habit-add-button"><x-icon name="spark" class="h-5 w-5" />Tambah kebiasaan</x-button>
         </header>
         @include('user.partials.habits-subnav')
         <form method="GET" class="surface-card p-4" data-auto-submit>
@@ -24,11 +24,11 @@
         @if ($status === 'active')
         <div class="habit-stats habit-overview">
             <article class="habit-stat habit-stat-blue">
-                <span class="habit-stat-icon" aria-hidden="true"><x-concept-icon name="fl" class="h-5 w-5" /></span>
+                <span class="habit-stat-icon" aria-hidden="true"><x-icon name="hb" class="h-5 w-5" /></span>
                 <div class="habit-stat-content"><b>{{ $habits->count() }}</b><span>Kebiasaan aktif</span></div>
             </article>
             <article class="habit-stat habit-stat-green">
-                <span class="habit-stat-icon" aria-hidden="true"><x-concept-icon name="spark" class="h-5 w-5" /></span>
+                <span class="habit-stat-icon" aria-hidden="true"><x-icon name="spark" class="h-5 w-5" /></span>
                 <div class="habit-stat-content"><b>{{ $habits->filter(fn ($habit) => $habit->today_log?->status->value === 'done')->count() }}</b><span>Selesai hari ini</span></div>
             </article>
         </div>
@@ -46,12 +46,15 @@
                     <span class="habit-card-accent" aria-hidden="true"></span>
                     <div class="habit-card-main">
                         <div class="habit-card-heading">
-                            <div>
-                                <p class="k">{{ $habit->frequency->label() }}</p>
-                                <h2 class="text-lg font-semibold">{{ $habit->title }}</h2>
+                            <div class="habit-card-title">
+                                <span class="habit-card-icon" aria-hidden="true"><x-icon :text="$habit->title" :override="$habit->icon" fallback="hb" class="h-8 w-8" /></span>
+                                <div class="min-w-0">
+                                    <p class="k">{{ $habit->frequency->label() }}</p>
+                                    <h2 class="text-lg font-semibold">{{ $habit->title }}</h2>
+                                </div>
                             </div>
                             @if ($habit->today_log?->status->value === 'done')
-                                <span data-habit-status class="habit-status habit-status-done"><x-concept-icon name="spark" class="h-4 w-4" />Selesai hari ini</span>
+                                <span data-habit-status class="habit-status habit-status-done"><x-icon name="spark" class="h-4 w-4" />Selesai hari ini</span>
                             @elseif ($habit->today_log?->status->value === 'skipped')
                                 <span data-habit-status class="habit-status habit-status-skipped">Dilewati hari ini</span>
                             @else
@@ -64,6 +67,10 @@
                                 @if ($habit->today_log->performed_at)<span>mulai {{ $habit->today_log->performed_at }}</span>@endif
                                 @if ($habit->today_log->value)<span>{{ $habit->today_log->value }} {{ $habit->goal_unit }}</span>@endif
                             </div>
+                        @endif
+                        @php $streak = (int) ($habit->statistics['current'] ?? 0); @endphp
+                        @if ($habit->today_log?->status->value === 'done' && in_array($streak, [7, 30, 100, 365], true))
+                            <p class="habit-milestone" data-celebrate-milestone="habit-{{ $habit->id }}-{{ $streak }}"><x-icon name="fl" class="h-5 w-5" />{{ $streak }} hari beruntun, mantap!</p>
                         @endif
                         <div class="habit-progress-label">
                             <p class="text-sm text-muted">{{ $habit->statistics['completion_percent'] }}% selesai</p>
@@ -105,7 +112,7 @@
                                                 <strong>Tambahkan detail aktivitas</strong>
                                                 <small>Opsional: durasi, jam mulai, dan hasil</small>
                                             </span>
-                                            <span class="habit-checkin-summary-icon">+</span>
+                                            <span class="habit-checkin-summary-icon"><x-icon name="tambah" class="h-4 w-4" /></span>
                                         </summary>
                                         <div class="habit-checkin-fields">
                                             <label><span>Durasi (menit)</span><input name="duration_minutes" type="number" min="1" max="1440" placeholder="30"></label>
@@ -131,11 +138,10 @@
                                     'icon' => 'kembali',
                                 ];
                                 $habitActions[] = [
-                                    'type' => 'confirm',
-                                    'label' => 'Hapus permanen',
+                                    'type' => 'form',
+                                    'label' => 'Hapus',
                                     'action' => route('user.habits.destroy', $habit),
-                                    'title' => 'Hapus kebiasaan permanen?',
-                                    'message' => 'Kebiasaan '.$habit->title.' dan seluruh riwayat catatannya akan dihapus permanen.',
+                                    'method' => 'DELETE',
                                     'icon' => 'hapus',
                                 ];
                             } else {
@@ -154,7 +160,7 @@
                         <x-shared-action-button :title="'Aksi kebiasaan: '.$habit->title" :actions="$habitActions" :aria-label="'Aksi lainnya untuk '.$habit->title" />
                     </div>
                     <details class="habit-history">
-                        <summary class="min-h-11 cursor-pointer font-medium text-primary-800"><span>Catatan 7 hari terakhir</span><span class="habit-history-chevron" aria-hidden="true">+</span></summary>
+                        <summary class="min-h-11 cursor-pointer font-medium text-primary-800"><span>Catatan 7 hari terakhir</span><span class="habit-history-chevron" aria-hidden="true"><x-icon name="tambah" class="h-4 w-4" /></span></summary>
                         <div class="habit-history-grid mt-2 grid grid-cols-2 gap-2 sm:grid-cols-4">
                             @for ($offset = 6; $offset >= 0; $offset--)
                                 @php
@@ -201,11 +207,11 @@
                         :title="__('ui.habit.empty_status', ['status' => strtolower($statusOptions[$status])])"
                         :description="__('ui.habit.empty_status_description')"
                     >
-                        <x-slot:icon><x-concept-icon name="fl" class="h-7 w-7" /></x-slot:icon>
+                        <x-slot:icon><x-icon name="hb" class="h-7 w-7" /></x-slot:icon>
                     </x-empty-state>
                 @else
                 <section class="surface-card px-5 py-12 text-center">
-                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white"><x-concept-icon name="fl" class="h-7 w-7" /></span>
+                    <span class="mx-auto mb-4 flex h-12 w-12 items-center justify-center rounded-full bg-white"><x-icon name="hb" class="h-7 w-7" /></span>
                     <h2 class="text-lg font-semibold">Belum ada kebiasaan</h2>
                     <p class="mt-2 text-sm text-muted">Mulai dengan satu kebiasaan kecil yang ingin dijaga.</p>
                     <x-button href="{{ route('user.habits.create', ['preset' => 0]) }}" variant="primary" icon="tambah" class="mt-5">Mulai kebiasaan 30 menit</x-button>

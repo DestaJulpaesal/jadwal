@@ -239,7 +239,8 @@ class TaskRecurrenceTest extends TestCase
             ->assertRedirect(route('user.tasks.index'))
             ->assertSessionHas('feedback.message', 'Pengulangan dihentikan dan tugas ini dihapus.');
 
-        $this->assertDatabaseMissing('tasks', ['id' => $root->id]);
+        $this->assertSoftDeleted('tasks', ['id' => $root->id]);
+        $this->assertDatabaseHas('tasks', ['id' => $root->id, 'recurrence' => 'none']);
         $this->assertDatabaseHas('tasks', ['id' => $occurrence->id, 'recurrence' => 'none']);
     }
 
@@ -273,13 +274,13 @@ class TaskRecurrenceTest extends TestCase
             ->delete(route('user.tasks.destroy', $root))
             ->assertRedirect(route('user.tasks.index'));
 
-        $this->assertNull($first->fresh()->recurrence_parent_id);
-        $this->assertSame($first->id, $second->fresh()->recurrence_parent_id);
+        $this->assertSame($root->id, $first->fresh()->recurrence_parent_id);
+        $this->assertSame($root->id, $second->fresh()->recurrence_parent_id);
 
         TaskStatus::create(['name' => 'Selesai', 'is_completed' => true]);
         $this->travelTo(Carbon::parse('2026-02-28 12:00:00', 'UTC'));
         $this->patch(route('user.tasks.complete', $first));
 
-        $this->assertSame(1, $user->tasks()->where('recurrence_parent_id', $first->id)->count());
+        $this->assertSame(2, $user->tasks()->where('recurrence_parent_id', $root->id)->count());
     }
 }

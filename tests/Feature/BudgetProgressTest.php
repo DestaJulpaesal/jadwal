@@ -187,7 +187,9 @@ class BudgetProgressTest extends TestCase
         ])->assertSessionHasErrors('amount');
 
         $this->delete(route('user.budgets.destroy', $budget))->assertRedirect();
-        $this->assertDatabaseMissing('budgets', ['id' => $budget->id]);
+        $this->assertSoftDeleted('budgets', ['id' => $budget->id]);
+        $this->post(route('user.budgets.restore', $budget->id))->assertRedirect();
+        $this->assertDatabaseHas('budgets', ['id' => $budget->id, 'deleted_at' => null]);
     }
 
     public function test_copy_previous_is_idempotent_and_does_not_overwrite_existing_budgets(): void

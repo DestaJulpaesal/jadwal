@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="c hero-card guest-auth-hero">
-        <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
+        <x-icon name="mascot" class="hero-mascot stk bobf" />
         <p class="k">Satu langkah lagi</p>
         <h1 class="mt-1">Periksa<br>emailmu.</h1>
         <span class="chip">Keamanan akun</span>

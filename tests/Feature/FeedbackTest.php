@@ -36,15 +36,18 @@ class FeedbackTest extends TestCase
 
     public function test_toast_has_the_correct_alert_semantics_icon_and_dismiss_action(): void
     {
-        $html = Blade::render('<x-toast type="error" :action="[\'label\' => \'Urungkan\', \'url\' => \'/undo\']">Perubahan belum tersimpan.</x-toast>');
+        $html = Blade::render('<x-toast type="error" :action="[\'label\' => \'Urungkan\', \'url\' => \'/undo\', \'method\' => \'PATCH\']">Perubahan belum tersimpan.</x-toast>');
 
         $this->assertStringContainsString('role="alert"', $html);
         $this->assertStringContainsString('aria-live="assertive"', $html);
-        $this->assertStringContainsString('#icon-galat', $html);
+        $this->assertStringContainsString('#ui-alert', $html);
         $this->assertStringContainsString('aria-label="Tutup pemberitahuan"', $html);
-        $this->assertStringContainsString('data-toast-duration="8000"', $html);
+        $this->assertStringContainsString('data-toast-duration="5000"', $html);
         $this->assertStringContainsString('data-toast-dismiss', $html);
-        $this->assertStringContainsString('href="/undo"', $html);
+        $this->assertStringContainsString('action="/undo"', $html);
+        $this->assertStringContainsString('name="_method" value="PATCH"', $html);
+        $this->assertStringContainsString('name="_token"', $html);
+        $this->assertStringContainsString('data-toast-progress', $html);
     }
 
     public function test_feedback_host_provides_a_region_for_queued_toasts(): void

@@ -20,6 +20,7 @@ class WalletBalance
             ->sum('amount');
         $transfersIn = (int) DB::table('transactions')
             ->where('user_id', $wallet->user_id)
+            ->whereNull('deleted_at')
             ->where('to_wallet_id', $wallet->id)
             ->where('type', TransactionType::Transfer->value)
             ->sum('amount');
@@ -42,6 +43,7 @@ class WalletBalance
                 ]
             )
             ->where('user_id', $user->id)
+            ->whereNull('deleted_at')
             ->groupBy('wallet_id', 'to_wallet_id')
             ->get();
         $wallets = $user->wallets()

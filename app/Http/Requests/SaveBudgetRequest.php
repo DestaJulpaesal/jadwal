@@ -32,7 +32,8 @@ class SaveBudgetRequest extends FormRequest
         $uniqueCategoryForMonth = Rule::unique('budgets')->where(fn ($query) => $query
             ->where('user_id', $this->user()->id)
             ->where('month', $month)
-            ->where('money_category_id', $categoryId));
+            ->where('money_category_id', $categoryId)
+            ->whereNull('deleted_at'));
 
         if ($budget instanceof Budget) {
             $uniqueCategoryForMonth->ignore($budget->id);
@@ -45,7 +46,8 @@ class SaveBudgetRequest extends FormRequest
                 Rule::exists('money_categories', 'id')
                     ->where('user_id', $this->user()->id)
                     ->where('type', MoneyCategoryType::Expense->value)
-                    ->whereNull('archived_at'),
+                    ->whereNull('archived_at')
+                    ->whereNull('deleted_at'),
                 $uniqueCategoryForMonth,
             ],
             'month' => ['required', 'date_format:Y-m'],

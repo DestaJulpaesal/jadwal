@@ -12,7 +12,7 @@
             <x-input-label for="update_password_current_password" value="Kata sandi saat ini" />
             <div class="mt-1 flex gap-2">
                 <x-text-input id="update_password_current_password" name="current_password" type="password" autocomplete="current-password" data-password-field class="min-w-0 flex-1" aria-invalid="{{ $errors->updatePassword->has('current_password') ? 'true' : 'false' }}" aria-describedby="current-password-error" />
-                <x-button type="button" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi" variant="secondary" class="px-3">
+                <x-button type="button" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi" variant="secondary" class="px-3">
                     <x-icon name="lihat-password" class="h-5 w-5" data-password-icon />
                     <span data-password-label>Tampilkan</span>
                 </x-button>
@@ -24,7 +24,7 @@
             <x-input-label for="update_password_password" value="Kata sandi baru" />
             <div class="mt-1 flex gap-2">
                 <x-text-input id="update_password_password" name="password" type="password" autocomplete="new-password" data-password-field class="min-w-0 flex-1" aria-invalid="{{ $errors->updatePassword->has('password') ? 'true' : 'false' }}" aria-describedby="new-password-help new-password-error" />
-                <x-button type="button" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi" variant="secondary" class="px-3">
+                <x-button type="button" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi" variant="secondary" class="px-3">
                     <x-icon name="lihat-password" class="h-5 w-5" data-password-icon />
                     <span data-password-label>Tampilkan</span>
                 </x-button>

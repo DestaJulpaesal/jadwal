@@ -14,6 +14,7 @@ class ActivityStreak
         $from = $todayDate->subDays(399);
         $through = $todayDate->addDay();
         $dates = $user->habitLogs()
+            ->whereHas('habit')
             ->where('status', HabitLogStatus::Done->value)
             ->whereBetween('log_date', [$from->toDateString(), $todayDate->toDateString()])
             ->distinct()

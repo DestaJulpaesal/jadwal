@@ -24,9 +24,11 @@ class MonthlyCategoryReport
         return DB::table('transactions')
             ->leftJoin('money_categories', function ($join) use ($user) {
                 $join->on('transactions.money_category_id', '=', 'money_categories.id')
-                    ->where('money_categories.user_id', '=', $user->id);
+                    ->where('money_categories.user_id', '=', $user->id)
+                    ->whereNull('money_categories.deleted_at');
             })
             ->where('transactions.user_id', $user->id)
+            ->whereNull('transactions.deleted_at')
             ->where('transactions.type', $type)
             ->whereBetween('transactions.occurred_on', [
                 $month->start->toDateString(),

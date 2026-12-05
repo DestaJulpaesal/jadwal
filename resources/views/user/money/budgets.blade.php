@@ -61,11 +61,13 @@
                             {{ __('ui.budget.edit') }}
                         </x-button>
                     @endif
-                    <x-confirm-action
-                        :action="route('user.budgets.destroy', $item['budget_id'])"
-                        :title="__('ui.budget.delete_title')"
-                        :message="__('ui.budget.delete_message')"
-                        :label="__('ui.budget.delete')" />
+                    <form method="POST" action="{{ route('user.budgets.destroy', $item['budget_id']) }}">
+                        @csrf
+                        @method('DELETE')
+                        <x-button type="submit" size="sm" variant="danger" loading-text="Menghapus...">
+                            {{ __('ui.budget.delete') }}
+                        </x-button>
+                    </form>
                 @elseif ($categoryIsActive)
                     <x-button type="button" size="sm" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', '{{ $sheetName }}')">
                         {{ __('ui.budget.set') }}

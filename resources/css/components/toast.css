@@ -1,0 +1,28 @@
+[data-toast] {
+    position: relative;
+    overflow: hidden;
+}
+
+.toast-progress {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    left: 0;
+    height: 3px;
+    background: currentColor;
+    opacity: .45;
+    transform-origin: left;
+    animation: toast-progress var(--toast-duration, 6s) linear forwards;
+    animation-play-state: var(--toast-progress-state, running);
+}
+
+@keyframes toast-progress {
+    to { transform: scaleX(0); }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .toast-progress {
+        animation: none;
+        transform: scaleX(1);
+    }
+}

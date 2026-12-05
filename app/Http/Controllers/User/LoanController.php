@@ -71,10 +71,30 @@ class LoanController extends Controller
         return Feedback::success(back(), __('ui.feedback.loan_archived'));
     }
 
-    public function restore(Request $request, Loan $loan)
+    public function restore(Request $request, int $loanId)
     {
+        $loan = $request->user()->loans()->withTrashed()->findOrFail($loanId);
         $this->authorize('update', $loan);
-        abort_if($loan->user_id !== $request->user()->id || ! $loan->archived_at, 404);
+        abort_if($loan->user_id !== $request->user()->id, 404);
+        if ($loan->trashed()) {
+            DatabaseTransaction::immediate(function () use ($request, $loan): void {
+                $locked = $request->user()->loans()->withTrashed()->lockForUpdate()->findOrFail($loan->id);
+                abort_unless($locked->trashed(), 404);
+                if ($locked->wallet_id !== null) {
+                    $request->user()->transactions()
+                        ->onlyTrashed()
+                        ->where('source_type', 'loan')
+                        ->where('source_id', $locked->id)
+                        ->orderByDesc('id')
+                        ->first()
+                        ?->restore();
+                }
+                $locked->restore();
+            });
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
+        abort_unless($loan->archived_at, 404);
         $loan->update(['archived_at' => null]);
 
         return Feedback::success(back(), __('ui.feedback.record_restored'));
@@ -86,15 +106,20 @@ class LoanController extends Controller
         abort_if($loan->user_id !== $request->user()->id || ! $loan->archived_at, 404);
         DatabaseTransaction::immediate(function () use ($request, $loan) {
             $locked = $request->user()->loans()->lockForUpdate()->findOrFail($loan->id);
-            abort_if($locked->repayments()->exists(), 422, __('ui.feedback.loan_has_repayments'));
+            abort_if($locked->repayments()->withTrashed()->exists(), 422, __('ui.feedback.loan_has_repayments'));
             $request->user()->transactions()
+                ->withTrashed()
                 ->where('source_type', 'loan')
                 ->where('source_id', $locked->id)
                 ->delete();
             $locked->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.record_deleted'));
+        return Feedback::success(back(), __('ui.feedback.record_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.loans.restore', $loan->id),
+            'method' => 'POST',
+        ]);
     }
 
     public function store(Request $request, UserClock $clock)
@@ -107,7 +132,7 @@ class LoanController extends Controller
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
             'loan_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
             'due_on' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:loan_date'],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
         DatabaseTransaction::immediate(function () use ($request, $data) {
@@ -156,7 +181,7 @@ class LoanController extends Controller
                 'direction' => ['required', Rule::in(array_column(LoanDirection::cases(), 'value'))],
                 'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
                 'loan_date' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
-                'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
+                'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
             ];
             $rules['due_on'] = ['nullable', 'date_format:Y-m-d', 'after_or_equal:loan_date'];
         } else {
@@ -192,8 +217,10 @@ class LoanController extends Controller
 
             $lockedLoan->update($data);
             $source = $request->user()->transactions()
+                ->withTrashed()
                 ->where('source_type', 'loan')
                 ->where('source_id', $lockedLoan->id)
+                ->orderByDesc('id')
                 ->first();
 
             if ($lockedLoan->wallet_id === null) {
@@ -211,6 +238,9 @@ class LoanController extends Controller
             ];
 
             if ($source) {
+                if ($source->trashed()) {
+                    $source->restore();
+                }
                 $source->update($sourceData);
             } else {
                 $request->user()->transactions()->create($sourceData + [
@@ -231,7 +261,7 @@ class LoanController extends Controller
         $data = $request->validate([
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
             'paid_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
             'note' => ['nullable', 'string', 'max:255'],
         ]);
         DatabaseTransaction::immediate(function () use ($request, $loan, $data, $balances) {
@@ -276,6 +306,42 @@ class LoanController extends Controller
             $repayment->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.loan_payment_cancelled'));
+        return Feedback::success(back(), __('ui.feedback.loan_payment_cancelled'), [
+            'label' => 'Urungkan',
+            'url' => route('user.loans.repayments.restore', [$loan->id, $repayment->id]),
+            'method' => 'POST',
+        ]);
+    }
+
+    public function restoreRepayment(Request $request, int $loanId, int $repaymentId)
+    {
+        $loan = $request->user()->loans()->findOrFail($loanId);
+        $this->authorize('update', $loan);
+        abort_if($loan->archived_at, 404);
+        $repayment = $request->user()->loanRepayments()
+            ->withTrashed()
+            ->where('loan_id', $loan->id)
+            ->findOrFail($repaymentId);
+        abort_unless($repayment->trashed(), 404);
+
+        DatabaseTransaction::immediate(function () use ($request, $repayment): void {
+            $lockedRepayment = $request->user()->loanRepayments()
+                ->withTrashed()
+                ->lockForUpdate()
+                ->findOrFail($repayment->id);
+            abort_unless($lockedRepayment->trashed(), 404);
+            if ($lockedRepayment->transaction_id) {
+                $transaction = $request->user()->transactions()
+                    ->withTrashed()
+                    ->lockForUpdate()
+                    ->find($lockedRepayment->transaction_id);
+                if ($transaction?->trashed()) {
+                    $transaction->restore();
+                }
+            }
+            $lockedRepayment->restore();
+        });
+
+        return Feedback::success(back(), __('ui.feedback.loan_payment_restored'));
     }
 }

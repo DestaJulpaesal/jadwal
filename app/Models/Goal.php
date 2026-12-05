@@ -10,11 +10,13 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Goal extends Model
 {
     use CastsBusinessDates;
     use HasFactory;
+    use SoftDeletes;
 
     protected array $businessDateColumns = ['due_on'];
 
@@ -49,13 +51,13 @@ class Goal extends Model
     /** @return BelongsTo<Habit, $this> */
     public function habit(): BelongsTo
     {
-        return $this->belongsTo(Habit::class);
+        return $this->belongsTo(Habit::class)->withTrashed();
     }
 
     /** @return BelongsTo<Wallet, $this> */
     public function wallet(): BelongsTo
     {
-        return $this->belongsTo(Wallet::class);
+        return $this->belongsTo(Wallet::class)->withTrashed();
     }
 
     /** @return HasMany<GoalUpdate, $this> */

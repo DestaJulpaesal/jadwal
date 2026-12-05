@@ -31,4 +31,9 @@ class TaskPolicy
     {
         return ! $user->isAdmin() && (int) $task->user_id === (int) $user->id;
     }
+
+    public function restore(User $user, Task $task): bool
+    {
+        return ! $user->isAdmin() && (int) $task->user_id === (int) $user->id;
+    }
 }

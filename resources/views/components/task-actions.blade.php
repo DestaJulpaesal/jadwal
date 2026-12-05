@@ -16,7 +16,7 @@
         </form>
     @else
         <span class="inline-flex min-h-11 items-center gap-2 text-sm font-medium text-success">
-            <x-concept-icon name="spark" class="h-5 w-5" />
+            <x-icon name="spark" class="h-5 w-5" />
             Selesai
         </span>
     @endif
@@ -28,14 +28,10 @@
             ];
             if ($showDelete) {
                 $actions[] = [
-                    'type' => 'confirm',
+                    'type' => 'form',
                     'label' => $task->recurrence !== 'none' ? __('ui.task.recurrence.delete_single') : 'Hapus',
                     'action' => route('user.tasks.destroy', $task),
                     'method' => 'DELETE',
-                    'title' => 'Hapus tugas ini?',
-                    'message' => $task->recurrence !== 'none'
-                        ? __('ui.task.recurrence.delete_single_message')
-                        : 'Tugas ini akan dihapus permanen dan tidak dapat dipulihkan.',
                     'icon' => 'hapus',
                 ];
                 if ($task->recurrence !== 'none') {
@@ -62,13 +58,13 @@
             <div class="space-y-3">
                 <x-button href="{{ route('user.tasks.edit', $task) }}" variant="secondary" icon="ubah" class="w-full">Ubah</x-button>
             @if ($showDelete)
-                <x-confirm-action
-                    :action="route('user.tasks.destroy', $task)"
-                    method="DELETE"
-                    title="Hapus tugas ini?"
-                    :message="$task->recurrence !== 'none' ? __('ui.task.recurrence.delete_single_message') : 'Tugas ini akan dihapus permanen dan tidak dapat dipulihkan.'"
-                    :label="$task->recurrence !== 'none' ? __('ui.task.recurrence.delete_single') : 'Hapus'"
-                />
+                <form method="POST" action="{{ route('user.tasks.destroy', $task) }}">
+                    @csrf
+                    @method('DELETE')
+                    <x-button type="submit" variant="danger" class="w-full" loading-text="Menghapus...">
+                        {{ $task->recurrence !== 'none' ? __('ui.task.recurrence.delete_single') : 'Hapus' }}
+                    </x-button>
+                </form>
                 @if ($task->recurrence !== 'none')
                     <x-confirm-action
                         :action="route('user.tasks.destroy-series', $task)"

@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="c hero-card guest-auth-hero">
-        <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
+        <x-icon name="mascot" class="hero-mascot stk bobf" />
         <p class="k">Pemeriksaan keamanan</p>
         <h1 class="mt-1">Konfirmasi<br>kata sandi.</h1>
         <span class="chip">Satu langkah untuk melanjutkan</span>
@@ -13,11 +13,11 @@
         <p class="required-note">Kolom bertanda <span class="required-mark" aria-hidden="true">*</span> perlu diisi.</p>
         <label class="k login-label" for="password">Kata sandi <span class="required-mark" aria-hidden="true">*</span></label>
         <div class="fld">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#lk" /></svg></span>
+            <span class="ic" aria-hidden="true"><x-icon name="lk" class="" /></span>
             <input id="password" name="password" type="password" required autofocus autocomplete="current-password" data-password-field
                 aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" aria-describedby="password-help password-error">
-            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi">
-                <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="{{ asset('icons/sprite.svg#icon-lihat-password') }}" /></svg>
+            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi">
+                <x-icon name="lihat-password" class="h-6 w-6" data-password-icon />
                 <span class="sr-only" data-password-label>Tampilkan</span>
             </x-button>
         </div>

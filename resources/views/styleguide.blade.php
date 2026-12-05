@@ -3,6 +3,7 @@
 @section('title', 'Panduan tampilan')
 @section('body-class', 'min-h-screen bg-canvas text-ink')
 @section('body')
+    <x-icon-sprite />
     <main id="main-content" tabindex="-1" class="mx-auto max-w-6xl px-4 py-8 sm:px-6">
         <x-page-header eyebrow="Hanya tersedia di lingkungan lokal" title="Panduan tampilan" description="Contoh komponen dan pola visual untuk halaman baru.">
             <x-button href="{{ route('home') }}" variant="secondary"><x-icon name="kembali" class="h-5 w-5" />Kembali ke beranda</x-button>
@@ -10,9 +11,9 @@
         <div class="grid gap-5 lg:grid-cols-2">
             <section class="surface-card space-y-4 p-5 lg:col-span-2">
                 <h2 class="text-lg font-semibold">Ikon Jadwal Harian</h2>
-                <p class="text-sm text-muted">Ikon outline yang sederhana dan konsisten; warnanya mengikuti konteks teks.</p>
+                <p class="text-sm text-muted">Ikon Konsep B dan ikon aksi memakai satu komponen serta satu gaya pastel.</p>
                 <div class="grid grid-cols-3 gap-3 sm:grid-cols-5 lg:grid-cols-7">
-                    @foreach (['beranda', 'tugas', 'kalender', 'profil', 'menu', 'kembali', 'sebelumnya', 'berikutnya', 'tambah', 'ubah', 'hapus', 'belum-selesai', 'selesai', 'cari', 'filter', 'menu-aksi', 'tutup', 'lihat-password', 'sembunyikan-password', 'keluar', 'terlambat', 'bentrok', 'galat', 'info', 'kelola-akun', 'nonaktifkan', 'zona-waktu', 'kebiasaan', 'keuangan', 'target', 'tagihan', 'utang'] as $icon)
+                    @foreach (['beranda', 'tugas', 'kalender', 'profil', 'menu', 'kembali', 'sebelumnya', 'berikutnya', 'tambah', 'ubah', 'hapus', 'belum-selesai', 'selesai', 'cari', 'filter', 'menu-aksi', 'tutup', 'lihat-password', 'sembunyikan-password', 'keluar', 'terlambat', 'bentrok', 'galat', 'info', 'kelola-akun', 'nonaktifkan', 'zona-waktu', 'kebiasaan', 'keuangan', 'target', 'tagihan', 'utang', 'ui-repeat', 'ui-transfer'] as $icon)
                         <div class="flex min-h-16 items-center gap-2 rounded-lg border border-line px-3 py-2 text-sm">
                             <x-icon :name="$icon" class="h-6 w-6" />
                             <span>{{ str_replace('-', ' ', $icon) }}</span>

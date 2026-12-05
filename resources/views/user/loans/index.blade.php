@@ -67,11 +67,10 @@
                                     $loanActions[] = ['type' => 'form', 'label' => 'Pulihkan', 'action' => route('user.loans.restore', $loan), 'method' => 'PATCH', 'icon' => 'kembali'];
                                     if ($loan->repayments->isEmpty()) {
                                         $loanActions[] = [
-                                            'type' => 'confirm',
-                                            'label' => 'Hapus permanen',
+                                            'type' => 'form',
+                                            'label' => 'Hapus',
                                             'action' => route('user.loans.destroy', $loan),
-                                            'title' => 'Hapus catatan permanen?',
-                                            'message' => 'Catatan '.$loan->counterparty.' beserta transaksi awal terkait akan dihapus permanen.',
+                                            'method' => 'DELETE',
                                             'icon' => 'hapus',
                                         ];
                                     } else {
@@ -114,10 +113,13 @@
                     @foreach ($loan->repayments as $repayment)
                         <div class="mt-2 flex items-center justify-between border-t border-line pt-2 text-sm"><span>Pembayaran {{ $repayment->paid_on->translatedFormat('j M Y') }} · <span data-private>{{ rupiah($repayment->amount) }}</span></span>
                             @if ($status === 'active')
-                                <x-shared-confirm-button :action="route('user.loans.repayments.cancel', [$loan, $repayment])"
-                                    title="Batalkan pembayaran?"
-                                    :message="'Pembayaran '.rupiah($repayment->amount).' pada '.$repayment->paid_on->translatedFormat('j F Y').' akan dihapus dan sisa pinjaman dihitung ulang.'"
-                                    label="Batalkan pembayaran" icon="kembali" />
+                                <form method="POST" action="{{ route('user.loans.repayments.cancel', [$loan, $repayment]) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button type="submit" size="sm" variant="secondary" icon="kembali" loading-text="Mengurungkan...">
+                                        Batalkan pembayaran
+                                    </x-button>
+                                </form>
                             @endif
                         </div>
                     @endforeach

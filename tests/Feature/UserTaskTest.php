@@ -73,6 +73,36 @@ class UserTaskTest extends TestCase
             ->assertSee('Belum selesai hari ini')
             ->assertDontSee('Tugas yang terlewat');
         $this->assertSame(1, substr_count($response->getContent(), 'Tugas terlambat unik'));
+
+        $dashboard = $this->get(route('user.dashboard'));
+        $dashboard->assertOk()
+            ->assertSee('Tugas terlambat unik')
+            ->assertSee('Terlambat');
+        $this->assertSame(
+            1,
+            substr_count($dashboard->getContent(), '<h4 class="break-words font-semibold">Tugas terlambat unik</h4>')
+        );
+    }
+
+    public function test_dashboard_places_today_before_persisted_week_and_summary_panels(): void
+    {
+        $user = User::factory()->create();
+
+        $response = $this->actingAs($user)->get(route('user.dashboard'));
+        $response->assertOk()
+            ->assertSee('data-dashboard-persist-root="jadwal:dashboard:sections:'.$user->id.'"', false)
+            ->assertSee('data-dashboard-persist="week"', false)
+            ->assertSee('data-dashboard-persist="summary"', false);
+
+        $html = $response->getContent();
+        $todayPosition = strpos($html, 'id="today-heading"');
+        $weekPosition = strpos($html, 'data-dashboard-persist="week"');
+        $summaryPosition = strpos($html, 'data-dashboard-persist="summary"');
+        $this->assertNotFalse($todayPosition);
+        $this->assertNotFalse($weekPosition);
+        $this->assertNotFalse($summaryPosition);
+        $this->assertLessThan($weekPosition, $todayPosition);
+        $this->assertLessThan($summaryPosition, $weekPosition);
     }
 
     public function test_calendar_page_is_displayed_separately_from_the_dashboard(): void
@@ -292,7 +322,60 @@ class UserTaskTest extends TestCase
         $this->delete(route('user.tasks.destroy', $task))
             ->assertRedirect(route('user.tasks.index'));
 
-        $this->assertDatabaseMissing('tasks', ['id' => $task->id]);
+        $this->assertSoftDeleted('tasks', ['id' => $task->id]);
+        $this->assertSame(route('user.tasks.restore', $task), session('feedback.action.url'));
+    }
+
+    public function test_task_restore_is_owner_scoped_and_deleted_tasks_are_hidden_from_search(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $task = $user->tasks()->create(['title' => 'Tugas yang bisa dipulihkan']);
+        $foreignTask = $otherUser->tasks()->create(['title' => 'Tugas milik orang lain']);
+        $task->delete();
+
+        $this->actingAs($user)
+            ->get(route('user.tasks.index', ['search' => 'Tugas yang bisa dipulihkan']))
+            ->assertOk()
+            ->assertViewHas('tasks', fn ($tasks) => $tasks->isEmpty());
+
+        $this->post(route('user.tasks.restore', $foreignTask))
+            ->assertNotFound();
+
+        $this->post(route('user.tasks.restore', $task))
+            ->assertRedirect(route('user.tasks.index'))
+            ->assertSessionHas('feedback.message', 'Tugas berhasil dipulihkan.');
+
+        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'deleted_at' => null]);
+    }
+
+    public function test_quick_completion_undo_restores_the_previous_status(): void
+    {
+        $user = User::factory()->create();
+        $inProgress = TaskStatus::create(['name' => 'Sedang dikerjakan']);
+        $completed = TaskStatus::create(['name' => 'Selesai', 'is_completed' => true]);
+        $task = $user->tasks()->create([
+            'title' => 'Tugas cepat',
+            'task_status_id' => $inProgress->id,
+        ]);
+
+        $response = $this->actingAs($user)
+            ->withHeader('Accept', 'application/json')
+            ->patch(route('user.tasks.complete', $task))
+            ->assertOk()
+            ->assertJsonPath('undo.method', 'PATCH');
+
+        $this->assertDatabaseHas('tasks', ['id' => $task->id, 'task_status_id' => $completed->id]);
+
+        $this->patch($response->json('undo.url'))
+            ->assertRedirect(route('user.tasks.index'))
+            ->assertSessionHas('feedback.message', 'Penyelesaian tugas dibatalkan.');
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $task->id,
+            'task_status_id' => $inProgress->id,
+            'completed_at' => null,
+        ]);
     }
 
     public function test_storing_a_completed_task_records_the_current_utc_time(): void

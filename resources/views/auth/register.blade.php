@@ -1,7 +1,7 @@
 <x-guest-layout>
     <section class="c register-hero">
-        <svg class="register-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
-        <svg class="register-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
+        <x-icon name="mascot" class="register-mascot stk bobf" />
+        <x-icon name="spark" class="register-spark stk" />
         <p class="k">Jadwal Harian</p>
         <h1>Mulai dari<br>satu langkah!</h1>
         <span class="chip register-chip">Hari lebih tertata</span>
@@ -14,7 +14,7 @@
         <div>
             <label class="k register-label" for="name">Nama lengkap <span class="required-mark" aria-hidden="true">*</span></label>
             <div class="fld">
-                <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#us" /></svg></span>
+                <span class="ic" aria-hidden="true"><x-icon name="us" class="" /></span>
                 <input id="name" name="name" type="text" autocomplete="name" autocapitalize="words" enterkeyhint="next" value="{{ old('name') }}" placeholder="Nama yang ingin kami panggil" aria-invalid="{{ $errors->has('name') ? 'true' : 'false' }}" aria-describedby="name-help name-error" maxlength="255" required>
             </div>
             <p id="name-help" class="field-help">Nama ini akan ditampilkan di akunmu.</p>
@@ -23,7 +23,7 @@
         <div>
             <label class="k register-label" for="email">Alamat email <span class="required-mark" aria-hidden="true">*</span></label>
             <div class="fld">
-                <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ml" /></svg></span>
+                <span class="ic" aria-hidden="true"><x-icon name="ml" class="" /></span>
                 <input id="email" name="email" type="email" inputmode="email" autocapitalize="none" enterkeyhint="next" autocomplete="email" value="{{ old('email') }}" placeholder="nama@email.com" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" aria-describedby="email-help email-error" maxlength="255" required>
             </div>
             <p id="email-help" class="field-help">Gunakan alamat email aktif untuk masuk dan pemulihan akun.</p>
@@ -32,10 +32,10 @@
         <div>
             <label class="k register-label" for="password">Kata sandi <span class="required-mark" aria-hidden="true">*</span></label>
             <div class="fld">
-                <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#lk" /></svg></span>
+                <span class="ic" aria-hidden="true"><x-icon name="lk" class="" /></span>
                 <input id="password" name="password" type="password" autocomplete="new-password" enterkeyhint="next" data-password-field placeholder="Buat kata sandi yang kuat" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" aria-describedby="password-checklist password-error" required>
-                <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi">
-                    <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="{{ asset('icons/sprite.svg#icon-lihat-password') }}" /></svg>
+                <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi">
+                    <x-icon name="lihat-password" class="h-6 w-6" data-password-icon />
                     <span class="sr-only" data-password-label>Tampilkan</span>
                 </x-button>
             </div>
@@ -46,19 +46,19 @@
                 <p class="mt-1 text-xs text-muted" data-password-strength-label>Kata sandi belum diisi.</p>
             </div>
             <ul id="password-checklist" class="mt-2 space-y-1 text-xs text-muted" data-password-checklist aria-label="Syarat kata sandi">
-                <li data-password-rule="length">○ Minimal 8 karakter</li>
-                <li data-password-rule="mixed">○ Ada huruf besar dan kecil</li>
-                <li data-password-rule="number">○ Ada angka</li>
+                <li class="flex items-center gap-2" data-password-rule="length"><x-icon name="ui-circle" class="h-4 w-4" data-password-rule-icon />Minimal 8 karakter</li>
+                <li class="flex items-center gap-2" data-password-rule="mixed"><x-icon name="ui-circle" class="h-4 w-4" data-password-rule-icon />Ada huruf besar dan kecil</li>
+                <li class="flex items-center gap-2" data-password-rule="number"><x-icon name="ui-circle" class="h-4 w-4" data-password-rule-icon />Ada angka</li>
             </ul>
             <x-input-error id="password-error" :messages="$errors->get('password')" />
         </div>
         <div>
             <label class="k register-label" for="password_confirmation">Ulangi kata sandi <span class="required-mark" aria-hidden="true">*</span></label>
             <div class="fld">
-                <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#lk" /></svg></span>
+                <span class="ic" aria-hidden="true"><x-icon name="lk" class="" /></span>
                 <input id="password_confirmation" name="password_confirmation" type="password" autocomplete="new-password" enterkeyhint="done" placeholder="Ketik ulang kata sandi" aria-invalid="{{ $errors->has('password_confirmation') ? 'true' : 'false' }}" aria-describedby="password-confirmation-help password-confirmation-error" required>
-                <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi">
-                    <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="{{ asset('icons/sprite.svg#icon-lihat-password') }}" /></svg>
+                <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi">
+                    <x-icon name="lihat-password" class="h-6 w-6" data-password-icon />
                     <span class="sr-only" data-password-label>Tampilkan</span>
                 </x-button>
             </div>

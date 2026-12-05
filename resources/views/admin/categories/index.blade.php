@@ -35,9 +35,11 @@
                         </form>
                         @php($usageCount = $category->tasks_count + $category->habits_count + $category->goals_count)
                         <span class="text-xs text-muted">{{ __('ui.category.usage_count', ['count' => $usageCount]) }}</span>
-                        <x-confirm-action :action="route('admin.categories.destroy', $category)" :title="__('ui.confirmations.category_delete_title')"
-                            :message="__('ui.confirmations.category_delete_message', ['name' => $category->name, 'count' => $usageCount])"
-                            label="Hapus kategori" />
+                        <form method="POST" action="{{ route('admin.categories.destroy', $category) }}">
+                            @csrf
+                            @method('DELETE')
+                            <x-button type="submit" variant="danger" icon="hapus">Hapus kategori</x-button>
+                        </form>
                     </div>
                 @empty
                     <p class="p-5 text-sm text-muted">Belum ada kategori.</p>

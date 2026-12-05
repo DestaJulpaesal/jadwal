@@ -1,6 +1,6 @@
 <x-guest-layout>
     <section class="c hero-card guest-auth-hero">
-        <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
+        <x-icon name="mascot" class="hero-mascot stk bobf" />
         <p class="k">Bantuan akun</p>
         <h1 class="mt-1">Atur ulang<br>kata sandi.</h1>
         <span class="chip">Tautan aman dikirim lewat email</span>
@@ -13,7 +13,7 @@
         <p class="required-note">Kolom bertanda <span class="required-mark" aria-hidden="true">*</span> perlu diisi.</p>
         <label class="k login-label" for="email">Alamat email <span class="required-mark" aria-hidden="true">*</span></label>
         <div class="fld">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ml" /></svg></span>
+            <span class="ic" aria-hidden="true"><x-icon name="ml" class="" /></span>
             <input id="email" name="email" type="email" inputmode="email" autocapitalize="none" enterkeyhint="done"
                 value="{{ old('email') }}" placeholder="nama@email.com" required autofocus autocomplete="email" maxlength="255"
                 aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" aria-describedby="email-help email-error">

@@ -33,11 +33,11 @@
             </div>
             <div class="mt-5 flex flex-wrap gap-3">
                 <x-button href="{{ route('user.tasks.index') }}" variant="secondary">
-                    <x-concept-icon name="tk" class="h-5 w-5" />
+                    <x-icon name="tk" class="h-5 w-5" />
                     Lihat tugas
                 </x-button>
                 <x-button href="{{ route('user.habits.index') }}" variant="secondary">
-                    <x-concept-icon name="fl" class="h-5 w-5" />
+                    <x-icon name="fl" class="h-5 w-5" />
                     Lihat kebiasaan
                 </x-button>
             </div>

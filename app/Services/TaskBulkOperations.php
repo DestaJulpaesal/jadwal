@@ -25,7 +25,8 @@ class TaskBulkOperations
         }
 
         $recurrenceStopReasons = [];
-        DatabaseTransaction::immediate(function () use ($user, $taskIds, $action, $status, &$recurrenceStopReasons): void {
+        $deletedTaskIds = [];
+        DatabaseTransaction::immediate(function () use ($user, $taskIds, $action, $status, &$recurrenceStopReasons, &$deletedTaskIds): void {
             $tasks = $user->tasks()->whereIn('id', $taskIds)->orderBy('id')->lockForUpdate()->get();
             if ($tasks->count() !== count(array_unique($taskIds))) {
                 abort(404);
@@ -33,7 +34,8 @@ class TaskBulkOperations
 
             foreach ($tasks as $task) {
                 if ($action === 'delete') {
-                    $this->deleteTaskOnly($task, $user, $taskIds);
+                    $this->deleteTaskOnly($task);
+                    $deletedTaskIds[] = $task->id;
 
                     continue;
                 }
@@ -65,7 +67,11 @@ class TaskBulkOperations
             }
         });
 
-        return ['status_missing' => false, 'recurrence_stop_reasons' => $recurrenceStopReasons];
+        return [
+            'status_missing' => false,
+            'recurrence_stop_reasons' => $recurrenceStopReasons,
+            'deleted_task_ids' => $deletedTaskIds,
+        ];
     }
 
     public function destroySeries(User $user, Task $task): void
@@ -87,25 +93,8 @@ class TaskBulkOperations
         });
     }
 
-    public function deleteTaskOnly(Task $task, User $user, array $beingDeleted = []): void
+    public function deleteTaskOnly(Task $task): void
     {
-        if ($task->recurrence_parent_id === null) {
-            $nextRoot = $user->tasks()
-                ->where('recurrence_parent_id', $task->id)
-                ->whereNotIn('id', $beingDeleted)
-                ->orderBy('occurrence_date')
-                ->orderBy('id')
-                ->first();
-
-            if ($nextRoot) {
-                $user->tasks()
-                    ->where('recurrence_parent_id', $task->id)
-                    ->where('id', '!=', $nextRoot->id)
-                    ->update(['recurrence_parent_id' => $nextRoot->id]);
-                $nextRoot->update(['recurrence_parent_id' => null]);
-            }
-        }
-
-        $user->tasks()->whereKey($task->id)->delete();
+        $task->delete();
     }
 }

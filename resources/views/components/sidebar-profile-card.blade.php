@@ -7,6 +7,6 @@
             <span class="sidebar-profile-name">{{ $user->name }}</span>
             <span class="sidebar-profile-email">{{ $user->email }}</span>
         </span>
-        <x-concept-icon name="pr" class="h-6 w-6 shrink-0" />
+        <x-icon name="pr" class="h-6 w-6 shrink-0" />
     </a>
 </div>

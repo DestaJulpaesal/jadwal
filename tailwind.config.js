@@ -31,8 +31,10 @@ export default {
                 canvas: 'var(--color-canvas)',
                 surface: 'var(--color-surface)',
                 ink: 'var(--color-ink)',
+                'ink-soft': 'var(--color-muted)',
                 muted: 'var(--color-muted)',
                 line: 'var(--color-line)',
+                control: 'var(--color-control-border)',
                 primary: {
                     50: 'var(--color-primary-50)',
                     100: 'var(--color-primary-100)',

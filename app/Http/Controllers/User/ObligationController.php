@@ -100,10 +100,17 @@ class ObligationController extends Controller
         return Feedback::success(back(), __('ui.feedback.obligation_archived'));
     }
 
-    public function restore(Request $request, Obligation $obligation)
+    public function restore(Request $request, int $obligationId)
     {
+        $obligation = $request->user()->obligations()->withTrashed()->findOrFail($obligationId);
         $this->authorize('update', $obligation);
-        abort_if($obligation->user_id !== $request->user()->id || ! $obligation->archived_at, 404);
+        abort_if($obligation->user_id !== $request->user()->id, 404);
+        if ($obligation->trashed()) {
+            $obligation->restore();
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
+        abort_unless($obligation->archived_at, 404);
         $obligation->update(['archived_at' => null]);
 
         return Feedback::success(back(), __('ui.feedback.record_restored'));
@@ -115,11 +122,15 @@ class ObligationController extends Controller
         abort_if($obligation->user_id !== $request->user()->id || ! $obligation->archived_at, 404);
         DatabaseTransaction::immediate(function () use ($request, $obligation) {
             $locked = $request->user()->obligations()->lockForUpdate()->findOrFail($obligation->id);
-            abort_if($locked->payments()->exists(), 422, __('ui.feedback.obligation_has_payments'));
+            abort_if($locked->payments()->withTrashed()->exists(), 422, __('ui.feedback.obligation_has_payments'));
             $locked->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.record_deleted'));
+        return Feedback::success(back(), __('ui.feedback.record_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.obligations.restore', $obligation->id),
+            'method' => 'POST',
+        ]);
     }
 
     public function edit(Request $request, Obligation $obligation)
@@ -147,8 +158,8 @@ class ObligationController extends Controller
             'installments_total' => ['nullable', 'integer', 'between:1,120'],
             'remind_days_before' => ['required', 'integer', 'between:0,30'],
             'note' => ['nullable', 'string', 'max:255'],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
-            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->where('type', MoneyCategoryType::Expense->value)->whereNull('archived_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
+            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->where('type', MoneyCategoryType::Expense->value)->whereNull('archived_at')->whereNull('deleted_at')],
         ]);
         if ($data['kind'] === ObligationKind::Installment->value) {
             $request->validate(['installments_total' => ['required', 'integer', 'between:1,120']]);
@@ -169,8 +180,8 @@ class ObligationController extends Controller
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
             'remind_days_before' => ['required', 'integer', 'between:0,30'],
             'note' => ['nullable', 'string', 'max:255'],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
-            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->where('type', MoneyCategoryType::Expense->value)->whereNull('archived_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
+            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->where('type', MoneyCategoryType::Expense->value)->whereNull('archived_at')->whereNull('deleted_at')],
         ];
 
         if (! $hasPayments) {
@@ -208,7 +219,7 @@ class ObligationController extends Controller
             'due_on' => ['required', 'date_format:Y-m-d'],
             'paid_on' => ['required', 'date_format:Y-m-d', 'after_or_equal:2000-01-01', 'before_or_equal:'.$clock->date($request->user())],
             'amount_paid' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
         ]);
         $expectedDate = $scheduler->dueDate(
             $obligation->due_day,
@@ -221,8 +232,12 @@ class ObligationController extends Controller
 
         DatabaseTransaction::immediate(function () use ($data, $obligation, $request, $obligationSchedule, $clock) {
             $lockedObligation = $request->user()->obligations()->lockForUpdate()->findOrFail($obligation->id);
-            $duplicate = $lockedObligation->payments()->where('due_on', $data['due_on'])->lockForUpdate()->exists();
-            abort_if($duplicate, 422, __('ui.feedback.obligation_already_paid'));
+            $payment = $lockedObligation->payments()
+                ->withTrashed()
+                ->where('due_on', $data['due_on'])
+                ->lockForUpdate()
+                ->first();
+            abort_if($payment && ! $payment->trashed(), 422, __('ui.feedback.obligation_already_paid'));
             $today = $clock->date($request->user());
             $oldestUnpaid = $obligationSchedule->duePeriods(
                 $lockedObligation,
@@ -241,15 +256,23 @@ class ObligationController extends Controller
                     __('ui.feedback.installments_complete')
                 );
             }
-            $payment = $request->user()->obligationPayments()->create([
-                'obligation_id' => $lockedObligation->id,
-                'due_on' => $data['due_on'],
-                'paid_on' => $data['paid_on'],
-                'amount_paid' => $data['amount_paid'],
-            ]);
+            if ($payment) {
+                $payment->restore();
+                $payment->update([
+                    'paid_on' => $data['paid_on'],
+                    'amount_paid' => $data['amount_paid'],
+                ]);
+            } else {
+                $payment = $request->user()->obligationPayments()->create([
+                    'obligation_id' => $lockedObligation->id,
+                    'due_on' => $data['due_on'],
+                    'paid_on' => $data['paid_on'],
+                    'amount_paid' => $data['amount_paid'],
+                ]);
+            }
             $transaction = null;
             if (! empty($data['wallet_id'])) {
-                $transaction = $request->user()->transactions()->create([
+                $transactionData = [
                     'wallet_id' => $data['wallet_id'],
                     'type' => TransactionType::Expense,
                     'amount' => $data['amount_paid'],
@@ -258,8 +281,21 @@ class ObligationController extends Controller
                     'note' => $lockedObligation->title,
                     'source_type' => 'obligation_payment',
                     'source_id' => $payment->id,
-                ]);
+                ];
+                $transaction = $payment->transaction_id
+                    ? $request->user()->transactions()->withTrashed()->find($payment->transaction_id)
+                    : null;
+                if ($transaction) {
+                    if ($transaction->trashed()) {
+                        $transaction->restore();
+                    }
+                    $transaction->update($transactionData);
+                } else {
+                    $transaction = $request->user()->transactions()->create($transactionData);
+                }
                 $payment->update(['transaction_id' => $transaction->id]);
+            } elseif ($payment->transaction_id) {
+                $request->user()->transactions()->whereKey($payment->transaction_id)->delete();
             }
         });
 
@@ -280,6 +316,42 @@ class ObligationController extends Controller
             $payment->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.obligation_payment_cancelled'));
+        return Feedback::success(back(), __('ui.feedback.obligation_payment_cancelled'), [
+            'label' => 'Urungkan',
+            'url' => route('user.obligations.payments.restore', [$obligation->id, $payment->id]),
+            'method' => 'POST',
+        ]);
+    }
+
+    public function restorePayment(Request $request, int $obligationId, int $paymentId)
+    {
+        $obligation = $request->user()->obligations()->findOrFail($obligationId);
+        $this->authorize('update', $obligation);
+        abort_if($obligation->archived_at, 404);
+        $payment = $request->user()->obligationPayments()
+            ->withTrashed()
+            ->where('obligation_id', $obligation->id)
+            ->findOrFail($paymentId);
+        abort_unless($payment->trashed(), 404);
+
+        DatabaseTransaction::immediate(function () use ($request, $payment): void {
+            $lockedPayment = $request->user()->obligationPayments()
+                ->withTrashed()
+                ->lockForUpdate()
+                ->findOrFail($payment->id);
+            abort_unless($lockedPayment->trashed(), 404);
+            if ($lockedPayment->transaction_id) {
+                $transaction = $request->user()->transactions()
+                    ->withTrashed()
+                    ->lockForUpdate()
+                    ->find($lockedPayment->transaction_id);
+                if ($transaction?->trashed()) {
+                    $transaction->restore();
+                }
+            }
+            $lockedPayment->restore();
+        });
+
+        return Feedback::success(back(), __('ui.feedback.obligation_payment_restored'));
     }
 }

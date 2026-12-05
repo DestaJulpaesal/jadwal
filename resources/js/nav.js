@@ -1,4 +1,18 @@
+import { initializeCelebrations } from './celebrate.js';
+import { initializeIconPreview } from './item-icon-preview.js';
+import { initializeMascot } from './mascot.js';
+
 export function initializeNavigation() {
+    initializeCelebrations();
+    initializeMascot();
+    initializeIconPreview();
+    initializeDashboardSectionPersistence();
+
+    window.addEventListener('pageshow', () => {
+        document.documentElement.removeAttribute('data-navigation-pending');
+        delete document.documentElement.dataset.navigationSkeleton;
+    });
+
     document.querySelectorAll('[data-subnav]').forEach((nav) => {
         const track = nav.querySelector('.user-subnav-track');
         const activeLink = nav.querySelector('[data-subnav-active]');
@@ -14,6 +28,77 @@ export function initializeNavigation() {
         track.scrollTo({ left, behavior });
     });
 
+}
+
+function initializeDashboardSectionPersistence() {
+    const root = document.querySelector('[data-dashboard-persist-root]');
+    if (!(root instanceof HTMLElement)) {
+        return;
+    }
+
+    root.querySelectorAll('details[data-dashboard-persist]').forEach((section) => {
+        if (!(section instanceof HTMLDetailsElement)) {
+            return;
+        }
+
+        const sectionName = section.dataset.dashboardPersist;
+        const userKey = root.dataset.dashboardPersistRoot;
+        if (!sectionName || !userKey) {
+            return;
+        }
+
+        const storageKey = `${userKey}:${sectionName}`;
+        try {
+            const savedState = window.localStorage.getItem(storageKey);
+            if (savedState === 'open' || savedState === 'closed') {
+                section.open = savedState === 'open';
+            }
+        } catch (error) {
+            console.error('Unable to restore dashboard section state.', error);
+        }
+
+        section.addEventListener('toggle', () => {
+            try {
+                window.localStorage.setItem(storageKey, section.open ? 'open' : 'closed');
+            } catch (error) {
+                console.error('Unable to save dashboard section state.', error);
+            }
+        });
+    });
+}
+
+const navigationSkeletonType = (url) => {
+    const path = url.pathname.toLowerCase();
+
+    if (/\/tasks?(\/|$)/.test(path)) {
+        return 'tasks';
+    }
+    if (/\/habits?(\/|$)/.test(path)) {
+        return 'habits';
+    }
+    if (/\/(money|transactions|budgets|loans|obligations|reports)(\/|$)/.test(path)) {
+        return 'money';
+    }
+    if (/\/search(\/|$)/.test(path)) {
+        return 'search';
+    }
+    if (/\/(dashboard|home)(\/|$)/.test(path)) {
+        return 'dashboard';
+    }
+
+    return 'generic';
+};
+
+export function showNavigationPending(url) {
+    if (!document.body.classList.contains('user-app')) {
+        return;
+    }
+
+    window.setTimeout(() => {
+        const root = document.documentElement;
+        root.dataset.navigationSkeleton = navigationSkeletonType(url);
+        root.setAttribute('data-navigation-pending', '');
+    }, 80);
 }
 
 export function handleNavigationClick(event) {
@@ -40,5 +125,5 @@ export function handleNavigationClick(event) {
         return;
     }
 
-    window.setTimeout(() => document.documentElement.setAttribute('data-navigation-pending', ''), 300);
+    showNavigationPending(url);
 }

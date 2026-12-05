@@ -225,12 +225,13 @@
     width: fit-content;
     display: flex;
     align-items: center;
-    gap: 7px;
+    gap: 8px;
     margin: 0 0 17px;
-    padding: 6px 12px;
-    border: 2px solid var(--home-ink);
+    padding: 7px 13px;
+    border: 1px solid rgb(255 255 255 / 75%);
     border-radius: 99px;
-    background: #fff;
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 5px 14px rgb(34 28 69 / 12%);
     font-family: var(--font-sans), sans-serif;
     font-size: 13px;
     font-weight: 800;
@@ -280,10 +281,78 @@
     height: 20px;
 }
 
-.home-mascot {
+.home-mascot-wrap {
     position: absolute;
-    right: 18px;
-    bottom: 12px;
+    z-index: 1;
+    right: 12px;
+    bottom: 6px;
+    display: grid;
+    width: 112px;
+    height: 112px;
+    place-items: end center;
+    pointer-events: none;
+}
+
+.home-mascot-halo {
+    position: absolute;
+    inset: 12px 0 0;
+    border: 1px solid rgb(255 255 255 / 18%);
+    border-radius: 50%;
+    background: radial-gradient(ellipse at 50% 58%, rgb(255 255 255 / 22%), rgb(255 255 255 / 7%) 58%, transparent 76%);
+    animation: home-mascot-halo-breathe 3.8s ease-in-out infinite;
+    transform-origin: center bottom;
+}
+
+.home-mascot-halo::before,
+.home-mascot-halo::after {
+    position: absolute;
+    color: #ffe28a;
+    content: "✦";
+    animation: home-mascot-twinkle 2.4s ease-in-out infinite;
+}
+
+.home-mascot-halo::before {
+    top: 10px;
+    left: 13px;
+    font-size: 13px;
+}
+
+.home-mascot-halo::after {
+    top: 28px;
+    right: 7px;
+    font-size: 10px;
+    animation-delay: 1.1s;
+}
+
+.home-mascot-note {
+    position: absolute;
+    z-index: 1;
+    top: 3px;
+    left: -15px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+    padding: 5px 9px;
+    border: 1px solid rgb(255 255 255 / 78%);
+    border-radius: 999px;
+    background: rgb(255 255 255 / 96%);
+    box-shadow: 0 5px 14px rgb(34 28 69 / 14%);
+    color: #35297f;
+    font-size: 11px;
+    font-weight: 900;
+    line-height: 1.2;
+    transform: rotate(-4deg);
+    white-space: nowrap;
+    animation: home-mascot-note-float 2.8s ease-in-out infinite;
+}
+
+.home-mascot-note span {
+    color: #8a7ee6;
+}
+
+.home-mascot {
+    position: relative;
+    z-index: 1;
     width: 100px;
     height: 92px;
     filter: drop-shadow(2px 3px 0 rgb(27 27 27 / 20%));
@@ -291,28 +360,52 @@
     animation: home-mascot-bob var(--dur-decoration-long) ease-in-out infinite;
 }
 
+.home-mascot-eyelids {
+    opacity: 0;
+    animation: home-mascot-blink 5s linear -2.2s infinite;
+}
+
 .agenda-card {
     position: relative;
-    padding: 24px;
+    overflow: hidden;
+    padding: 25px;
     border: 1px solid var(--color-line);
-    border-radius: var(--radius-card);
-    background: var(--color-surface);
-    box-shadow: var(--shadow-card);
+    border-radius: 28px;
+    background: linear-gradient(145deg, var(--color-surface) 0%, var(--color-primary-50) 100%);
+    box-shadow: 0 18px 46px rgb(53 41 127 / 12%);
     animation: home-card-enter var(--dur-fast) var(--dur-page-stagger) var(--ease-enter) both;
 }
 
+.agenda-card::before {
+    position: absolute;
+    top: -70px;
+    right: -54px;
+    width: 190px;
+    height: 190px;
+    border-radius: 50%;
+    background: radial-gradient(circle, rgb(181 168 246 / 18%), transparent 70%);
+    content: "";
+    pointer-events: none;
+}
+
 .agenda-card:hover {
-    transform: translateY(-3px);
-    box-shadow: var(--shadow-card);
+    transform: translateY(-2px);
+    box-shadow: 0 22px 52px rgb(53 41 127 / 16%);
 }
 
 .agenda-heading {
+    position: relative;
+    z-index: 1;
     display: flex;
-    align-items: center;
+    align-items: flex-start;
     justify-content: space-between;
     gap: 12px;
-    padding-bottom: 15px;
-    border-bottom: 2px solid #e8e4da;
+    padding-bottom: 17px;
+    border-bottom: 1px solid var(--color-line);
+}
+
+.agenda-title {
+    min-width: 0;
 }
 
 .home-script {
@@ -322,26 +415,64 @@
     font-weight: 700;
 }
 
+.agenda-eyebrow {
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 0 0 5px;
+    color: var(--color-primary-700);
+    font-size: 11px;
+    font-weight: 900;
+    letter-spacing: .12em;
+    line-height: 1.3;
+    text-transform: uppercase;
+}
+
+.agenda-eyebrow span {
+    width: 7px;
+    height: 7px;
+    flex: none;
+    border-radius: 50%;
+    background: var(--color-success);
+    box-shadow: 0 0 0 4px var(--color-success-soft);
+}
+
 .agenda-heading h2 {
     margin: 0;
     font-family: var(--font-sans), sans-serif;
-    font-size: 23px;
+    font-size: clamp(20px, 2vw, 24px);
     font-weight: 800;
+    line-height: 1.2;
 }
 
 .today-badge {
+    position: relative;
+    display: inline-flex;
     flex: none;
-    padding: 6px 10px;
-    border: 2px solid var(--home-ink);
+    align-items: center;
+    gap: 6px;
+    margin-top: 5px;
+    padding: 7px 10px;
+    border: 1px solid var(--color-primary-200);
     border-radius: 99px;
-    background: var(--home-yellow);
-    font-family: var(--font-sans), sans-serif;
+    background: var(--color-primary-50);
+    color: var(--color-primary-800);
     font-size: 12px;
-    font-weight: 800;
+    font-weight: 900;
+    white-space: nowrap;
+}
+
+.today-badge svg {
+    width: 17px;
+    height: 17px;
 }
 
 .agenda-list {
-    margin: 0;
+    position: relative;
+    z-index: 1;
+    display: grid;
+    gap: 10px;
+    margin: 16px 0 0;
     padding: 0;
     list-style: none;
 }
@@ -349,27 +480,33 @@
 .agenda-list li {
     display: grid;
     grid-template-columns: 48px 42px minmax(0, 1fr);
-    align-items: start;
-    gap: 10px;
-    padding: 17px 0;
-    transition: padding-inline var(--dur-fast) var(--ease-standard), background-color var(--dur-fast) var(--ease-standard);
+    align-items: center;
+    gap: 12px;
+    min-height: 78px;
+    padding: 12px 14px;
+    border: 1px solid var(--color-line);
+    border-radius: 18px;
+    background: var(--color-surface);
+    box-shadow: var(--shadow-xs);
+    transition: transform var(--dur-fast) var(--ease-standard), border-color var(--dur-fast) var(--ease-standard), box-shadow var(--dur-fast) var(--ease-standard);
 }
 
 .agenda-list li:hover {
-    padding-inline: 5px;
-    background: var(--color-surface);
+    transform: translateY(-2px);
+    border-color: var(--color-primary-200);
+    box-shadow: var(--shadow-card);
 }
 
-.agenda-list li + li {
-    border-top: 1.5px dashed #d9d4c7;
-}
-
-.agenda-list time {
-    padding-top: 6px;
-    color: #315d4d;
-    font-family: var(--font-sans), sans-serif;
-    font-size: 15px;
-    font-weight: 800;
+.agenda-time {
+    justify-self: start;
+    padding: 5px 7px;
+    border-radius: 9px;
+    background: var(--color-primary-50);
+    color: var(--color-primary-800);
+    font-size: 13px;
+    font-weight: 900;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -.02em;
 }
 
 .agenda-icon,
@@ -381,14 +518,14 @@
 }
 
 .agenda-icon {
-    width: 38px;
-    height: 38px;
-    border-radius: 12px;
+    width: 42px;
+    height: 42px;
+    border-radius: 14px;
     transition: transform var(--dur-base) var(--ease-standard);
 }
 
 .agenda-list li:hover .agenda-icon {
-    transform: rotate(-7deg) scale(1.08);
+    transform: rotate(-4deg) scale(1.04);
 }
 
 .agenda-icon svg {
@@ -404,39 +541,39 @@
 .feature-blue { background: var(--home-blue); }
 .feature-yellow { background: var(--home-yellow); }
 
+.agenda-item-copy {
+    min-width: 0;
+}
+
 .agenda-list h3 {
-    margin: 4px 0 2px;
+    margin: 0;
     font-family: var(--font-sans), sans-serif;
     font-size: 16px;
     font-weight: 800;
-    line-height: 1.25;
+    line-height: 1.3;
 }
 
 .agenda-list p {
-    margin: 0;
-    color: #625e55;
+    margin: 3px 0 0;
+    color: var(--color-muted);
     font-size: 13px;
+    line-height: 1.4;
 }
 
-.agenda-sticker {
-    position: absolute;
-    right: -17px;
-    bottom: -19px;
-    display: grid;
-    width: 56px;
-    height: 56px;
-    place-items: center;
-    border: 2px solid var(--home-ink);
-    border-radius: 17px;
-    background: var(--home-pink);
-    box-shadow: 3px 3px 0 var(--home-ink);
-    rotate: 8deg;
-    animation: home-sticker-bob var(--dur-decoration-long) ease-in-out infinite;
+.agenda-footnote {
+    position: relative;
+    z-index: 1;
+    display: flex;
+    align-items: center;
+    gap: 7px;
+    margin: 14px 0 0;
+    color: var(--color-muted);
+    font-size: 12px;
+    font-weight: 700;
 }
 
-.agenda-sticker svg {
-    width: 44px;
-    height: 44px;
+.agenda-footnote span {
+    color: var(--color-primary-600);
 }
 
 .home-features {
@@ -1001,9 +1138,27 @@
     50% { transform: translateY(-5px) rotate(1deg); }
 }
 
-@keyframes home-sticker-bob {
-    0%, 100% { transform: translateY(0) rotate(0); }
-    50% { transform: translateY(-5px) rotate(-4deg); }
+@keyframes home-mascot-halo-breathe {
+    0%, 100% { opacity: .7; transform: scale(.94); }
+    50% { opacity: 1; transform: scale(1.04); }
+}
+
+@keyframes home-mascot-twinkle {
+    0%, 100% { opacity: .45; transform: scale(.75) rotate(-8deg); }
+    50% { opacity: 1; transform: scale(1.1) rotate(12deg); }
+}
+
+@keyframes home-mascot-note-float {
+    0%, 100% { transform: translateY(0) rotate(-4deg); }
+    50% { transform: translateY(-4px) rotate(0); }
+}
+
+@keyframes home-mascot-blink {
+    0%, 88%, 100% { opacity: 0; }
+    89%, 91% { opacity: 1; }
+    92% { opacity: 0; }
+    93% { opacity: 1; }
+    95% { opacity: 0; }
 }
 
 @media (max-width: 800px) {
@@ -1137,9 +1292,22 @@
         font-size: 11px;
     }
 
+    .home-mascot-wrap {
+        right: 3px;
+        bottom: 2px;
+        width: 88px;
+        height: 82px;
+    }
+
+    .home-mascot-halo {
+        inset: 9px 0 0;
+    }
+
+    .home-mascot-note {
+        display: none;
+    }
+
     .home-mascot {
-        right: 8px;
-        bottom: 9px;
         width: 75px;
         height: 70px;
     }
@@ -1155,8 +1323,9 @@
 
     .agenda-list li {
         grid-template-columns: 43px 36px minmax(0, 1fr);
-        gap: 7px;
-        padding: 14px 0;
+        gap: 8px;
+        min-height: 72px;
+        padding: 10px;
     }
 
     .agenda-list h3 {
@@ -1170,6 +1339,7 @@
     .agenda-icon {
         width: 34px;
         height: 34px;
+        border-radius: 12px;
     }
 
     .agenda-icon svg {
@@ -1293,7 +1463,11 @@
 
     .home-spark,
     .home-mascot,
-    .agenda-sticker {
+    .home-mascot-eyelids,
+    .home-mascot-halo,
+    .home-mascot-halo::before,
+    .home-mascot-halo::after,
+    .home-mascot-note {
         animation: none !important;
     }
 }
@@ -1301,7 +1475,11 @@
 @media (update: slow) {
     .home-spark,
     .home-mascot,
-    .agenda-sticker {
+    .home-mascot-eyelids,
+    .home-mascot-halo,
+    .home-mascot-halo::before,
+    .home-mascot-halo::after,
+    .home-mascot-note {
         animation: none;
     }
 }

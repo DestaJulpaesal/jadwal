@@ -41,7 +41,7 @@
         @if ($section === 'wallets')
         <section class="surface-card p-5">
             <div class="concept-card-header">
-                <div class="concept-heading mb-0"><x-concept-icon name="wl" /><div><h2 class="text-lg font-semibold">Dompet</h2><p class="text-sm">Saldo saat ini di setiap tempat penyimpanan uang.</p></div></div>
+                <div class="concept-heading mb-0"><x-icon name="wl" /><div><h2 class="text-lg font-semibold">Dompet</h2><p class="text-sm">Saldo saat ini di setiap tempat penyimpanan uang.</p></div></div>
             </div>
             <form method="GET" action="{{ route('user.money.index') }}" class="mt-4 surface-card p-4" data-auto-submit>
                 <input type="hidden" name="section" value="wallets">
@@ -66,10 +66,11 @@
                                     <x-button size="sm" variant="secondary" icon="kembali">Pulihkan</x-button>
                                 </form>
                                 @if ($wallet->transactions_count + $wallet->destination_transactions_count === 0)
-                                    <x-confirm-action :action="route('user.money.wallets.destroy', $wallet)"
-                                        title="Hapus dompet permanen?"
-                                        :message="'Dompet '.$wallet->name.' dan saldo awalnya akan dihapus permanen. Tindakan ini tidak dapat dibatalkan.'"
-                                        label="Hapus permanen" />
+                                    <form method="POST" action="{{ route('user.money.wallets.destroy', $wallet) }}">
+                                        @csrf
+                                        @method('DELETE')
+                                        <x-button type="submit" size="sm" variant="danger" loading-text="Menghapus...">Hapus</x-button>
+                                    </form>
                                 @else
                                     <p class="w-full text-xs text-muted">Dompet memiliki transaksi dan tidak dapat dihapus. Riwayat dan saldo tetap tersimpan.</p>
                                 @endif
@@ -168,10 +169,11 @@
                                 <x-button size="sm" variant="secondary" icon="kembali">Pulihkan</x-button>
                             </form>
                             @if ($category->transactions_count + $category->obligations_count + $category->budgets_count === 0)
-                                <x-confirm-action :action="route('user.money.categories.destroy', $category)"
-                                    title="Hapus kategori permanen?"
-                                    :message="'Kategori '.$category->name.' akan dihapus permanen.'"
-                                    label="Hapus permanen" />
+                                <form method="POST" action="{{ route('user.money.categories.destroy', $category) }}">
+                                    @csrf
+                                    @method('DELETE')
+                                    <x-button type="submit" size="sm" variant="danger" loading-text="Menghapus...">Hapus</x-button>
+                                </form>
                             @else
                                 <p class="w-full text-xs text-muted">Kategori masih digunakan oleh transaksi, tagihan, atau anggaran dan tidak dapat dihapus. Arsipnya tidak mengubah riwayat.</p>
                             @endif
@@ -299,10 +301,10 @@
                                             $transactionTitle = $transaction->source_type === 'adjustment'
                                                 ? __('ui.money.adjustment_label')
                                                 : ($transaction->moneyCategory?->name ?? $transaction->type->label());
-                                            $iconPath = match ($transaction->type) {
-                                                \App\Enums\TransactionType::Expense => 'M5 12h14',
-                                                \App\Enums\TransactionType::Transfer => 'M4 8h14l-3-3m5 11H6l3 3',
-                                                default => 'M12 5v14m-7-7h14',
+                                            $icon = match ($transaction->type) {
+                                                \App\Enums\TransactionType::Expense => 'ui-minus',
+                                                \App\Enums\TransactionType::Transfer => 'ui-transfer',
+                                                default => 'ui-plus',
                                             };
                                             $iconColor = match ($transaction->type) {
                                                 \App\Enums\TransactionType::Expense => 'bg-danger-soft text-danger',
@@ -312,7 +314,7 @@
                                         @endphp
                                         <li class="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3 rounded-xl border border-line bg-white p-3 sm:p-4">
                                             <span class="flex h-11 w-11 items-center justify-center rounded-full {{ $iconColor }}" aria-hidden="true">
-                                                <svg class="h-5 w-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="{{ $iconPath }}" /></svg>
+                                                <x-icon :name="$icon" class="h-5 w-5" />
                                             </span>
                                             <div class="min-w-0">
                                                 <p class="break-words font-semibold">{{ $transactionTitle }}</p>
@@ -325,11 +327,13 @@
                                             </div>
                                             <div class="flex flex-col items-end gap-2">
                                                 <strong class="money-transaction-amount tabular-nums" data-private>
-                                                    <span class="sr-only">{{ $transaction->type->label() }}: </span>{{ match ($transaction->type) {
-                                                        \App\Enums\TransactionType::Expense => '−',
-                                                        \App\Enums\TransactionType::Income => '+',
-                                                        default => '⇄ ',
-                                                    } }}{{ rupiah($transaction->amount) }}
+                                                    <span class="sr-only">{{ $transaction->type->label() }}: </span>
+                                                    @if ($transaction->type === \App\Enums\TransactionType::Transfer)
+                                                        <x-icon name="ui-transfer" class="h-4 w-4" />
+                                                    @else
+                                                        {{ $transaction->type === \App\Enums\TransactionType::Expense ? '−' : '+' }}
+                                                    @endif
+                                                    {{ rupiah($transaction->amount) }}
                                                 </strong>
                                                 @php
                                                     $transactionActions = [];
@@ -338,11 +342,10 @@
                                                     }
                                                     if ($transaction->source_type === null || $transaction->source_type === 'adjustment') {
                                                         $transactionActions[] = [
-                                                            'type' => 'confirm',
+                                                            'type' => 'form',
                                                             'label' => 'Hapus',
                                                             'action' => route('user.money.transactions.destroy', $transaction),
-                                                            'title' => 'Hapus transaksi?',
-                                                            'message' => 'Transaksi '.$transaction->type->label().' sebesar '.rupiah($transaction->amount).' akan dihapus dan saldo dompet dihitung ulang.',
+                                                            'method' => 'DELETE',
                                                             'icon' => 'hapus',
                                                         ];
                                                     } elseif ($transaction->source_type === 'obligation_payment') {

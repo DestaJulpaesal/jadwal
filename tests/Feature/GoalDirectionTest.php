@@ -116,7 +116,10 @@ class GoalDirectionTest extends TestCase
         $this->delete(route('user.goals.updates.destroy', [$goal, $updates[2]]))->assertRedirect();
         $this->assertSame(74, app(GoalProgress::class)->current($goal->fresh()));
         $this->assertSame(60, app(GoalProgress::class)->percent($goal->fresh()));
-        $this->assertDatabaseMissing('goal_updates', ['id' => $updates[2]->id]);
+        $this->assertSoftDeleted('goal_updates', ['id' => $updates[2]->id]);
+        $this->post(session('feedback.action.url'))->assertRedirect();
+        $this->assertDatabaseHas('goal_updates', ['id' => $updates[2]->id, 'deleted_at' => null]);
+        $this->assertSame(75, app(GoalProgress::class)->current($goal->fresh()));
     }
 
     public function test_undoing_an_achieved_goal_reopens_it_and_direction_bounds_are_validated(): void

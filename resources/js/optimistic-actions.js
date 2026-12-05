@@ -1,4 +1,4 @@
-export async function handleOptimisticAction(event, showErrorToast) {
+export async function handleOptimisticAction(event, showErrorToast, showSuccessToast) {
     const form = event.target;
     const messages = document.body.dataset;
 
@@ -105,6 +105,9 @@ export async function handleOptimisticAction(event, showErrorToast) {
             habitStatus.classList.add(result.status === 'cancelled' ? 'habit-status-pending' : `habit-status-${result.status}`);
         }
         updateDashboardHabitProgress(action, result.status);
+        if (action === 'complete-task' || action === 'habit-checkin' || action === 'cancel-habit-checkin') {
+            showSuccessToast(result.message ?? messages.actionSavedLabel, result.undo ?? null);
+        }
     } catch {
         button.disabled = originalDisabled;
         button.removeAttribute('aria-busy');

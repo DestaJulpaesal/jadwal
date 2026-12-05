@@ -4,6 +4,7 @@ namespace App\Http\Requests;
 
 use App\Enums\HabitFrequency;
 use App\Models\Habit;
+use App\Support\ItemIcon;
 use Illuminate\Foundation\Http\FormRequest;
 use Illuminate\Validation\Rule;
 
@@ -23,6 +24,7 @@ class SaveHabitRequest extends FormRequest
         return [
             'title' => ['required', 'string', 'max:120'],
             'description' => ['nullable', 'string', 'max:500'],
+            'icon' => ['nullable', 'string', Rule::in(array_keys(ItemIcon::pickable()))],
             'frequency' => ['required', Rule::in(array_column(HabitFrequency::cases(), 'value'))],
             'weekdays' => ['nullable', 'array', 'max:7'],
             'weekdays.*' => ['integer', 'between:1,7', 'distinct'],
@@ -39,7 +41,9 @@ class SaveHabitRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('categories', 'id')->where(
-                    fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $this->user()->id)
+                    fn ($query) => $query->whereNull('deleted_at')->where(function ($query) {
+                        $query->whereNull('user_id')->orWhere('user_id', $this->user()->id);
+                    })
                 ),
             ],
         ];
@@ -55,6 +59,7 @@ class SaveHabitRequest extends FormRequest
         return [
             'title' => 'nama kebiasaan',
             'description' => 'catatan',
+            'icon' => 'ikon',
             'frequency' => 'frekuensi',
             'weekdays' => 'hari',
             'weekdays.*' => 'hari',

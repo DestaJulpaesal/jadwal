@@ -204,8 +204,8 @@ class UserNavigationTest extends TestCase
             $this->assertSame($expectedIcon, $icons->item(0)->getAttribute('href'));
         }
 
-        $createIcon = $xpath->query('//button[@aria-label="Tambah baru"]/span[@data-button-label]/span/svg/path');
-        $this->assertSame('M12 5v14M5 12h14', $createIcon->item(0)->getAttribute('d'));
+        $createIcon = $xpath->query('//button[@aria-label="Tambah baru"]//svg/use');
+        $this->assertSame('#ui-plus', $createIcon->item(0)->getAttribute('href'));
     }
 
     public function test_finance_list_pages_share_the_same_content_width(): void
@@ -289,10 +289,11 @@ class UserNavigationTest extends TestCase
             ->assertSee('Catat uang pertama')
             ->assertSee('Belum selesai');
 
-        $this->assertLessThan(
-            strpos($response->getContent(), 'aria-label="Ringkasan hari ini"'),
-            strpos($response->getContent(), 'Mulai dari mana?')
-        );
+        $heroPosition = strpos($response->getContent(), 'aria-label="Ringkasan hari ini"');
+        $summaryPosition = strpos($response->getContent(), 'data-dashboard-persist="summary"');
+        $onboardingPosition = strpos($response->getContent(), 'Mulai dari mana?');
+        $this->assertLessThan($onboardingPosition, $heroPosition);
+        $this->assertLessThan($onboardingPosition, $summaryPosition);
     }
 
     public function test_onboarding_can_be_restarted_from_settings(): void
@@ -323,7 +324,7 @@ class UserNavigationTest extends TestCase
             ->get(route('user.dashboard'))
             ->assertOk()
             ->assertSee('Tambah tugas pertama')
-            ->assertSee('#icon-selesai', false)
+            ->assertSee('href="#ui-check"', false)
             ->assertSee('Pilih kebiasaan');
     }
 

@@ -7,11 +7,13 @@ use App\Models\Concerns\CastsBusinessDates;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 class Transaction extends Model
 {
     use CastsBusinessDates;
     use HasFactory;
+    use SoftDeletes;
 
     protected array $businessDateColumns = ['occurred_on'];
 

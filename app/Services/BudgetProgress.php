@@ -18,7 +18,9 @@ class BudgetProgress
         $spent = DB::table('transactions')
             ->join('money_categories', 'money_categories.id', '=', 'transactions.money_category_id')
             ->where('transactions.user_id', $user->id)
+            ->whereNull('transactions.deleted_at')
             ->where('money_categories.user_id', $user->id)
+            ->whereNull('money_categories.deleted_at')
             ->where('money_categories.type', MoneyCategoryType::Expense->value)
             ->where('transactions.type', TransactionType::Expense->value)
             ->where(function ($query) {

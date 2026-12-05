@@ -80,6 +80,10 @@
     content: "";
 }
 
+.button--icon-only[aria-busy="true"] > svg {
+    display: none;
+}
+
 .button.is-success {
     background-color: var(--color-success);
     color: var(--color-success-foreground);

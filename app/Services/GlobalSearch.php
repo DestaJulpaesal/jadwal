@@ -16,7 +16,7 @@ class GlobalSearch
             ['title' => __('ui.search.tasks'), 'icon' => 'tk', 'records' => $user->tasks()
                 ->where(fn ($builder) => $builder->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern]))->latest()->limit(8)->get()
                 ->map(fn ($task) => ['title' => $task->title, 'description' => $task->description ?: __('ui.search.task_details'), 'url' => route('user.tasks.edit', $task)])],
-            ['title' => __('ui.search.habits'), 'icon' => 'fl', 'records' => $user->habits()
+            ['title' => __('ui.search.habits'), 'icon' => 'hb', 'records' => $user->habits()
                 ->where(fn ($builder) => $builder->whereRaw("title LIKE ? ESCAPE '!'", [$pattern])->orWhereRaw("description LIKE ? ESCAPE '!'", [$pattern]))->latest()->limit(8)->get()
                 ->map(fn ($habit) => ['title' => $habit->title, 'description' => trim(implode(' · ', array_filter([$habit->archived_at ? __('ui.entity_status.archived_label') : null, $habit->description ?: __('ui.search.habit_details')]))), 'url' => route('user.habits.index')])],
             ['title' => __('ui.search.transactions'), 'icon' => 'wl', 'records' => $user->transactions()

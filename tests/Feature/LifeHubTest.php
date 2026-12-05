@@ -24,6 +24,7 @@ use App\Services\GoalProgress;
 use App\Services\MonthlySummary;
 use App\Services\WalletBalance;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Mail;
 use Tests\TestCase;
@@ -63,7 +64,7 @@ class LifeHubTest extends TestCase
 
         $this->delete(route('user.habits.check-in.cancel', $habit), ['log_date' => '2026-11-01'])
             ->assertRedirect();
-        $this->assertDatabaseMissing('habit_logs', ['habit_id' => $habit->id, 'log_date' => '2026-11-01']);
+        $this->assertSoftDeleted('habit_logs', ['habit_id' => $habit->id, 'log_date' => '2026-11-01']);
 
         $owner->habits()->create([
             'title' => 'Membaca buku',
@@ -104,7 +105,7 @@ class LifeHubTest extends TestCase
             'status' => HabitLogStatus::Done->value,
         ]);
 
-        $this->actingAs($user)
+        $cancelResponse = $this->actingAs($user)
             ->withHeader('Accept', 'application/json')
             ->delete(route('user.habits.check-in.cancel', $habit), ['log_date' => '2026-11-01'])
             ->assertOk()
@@ -112,9 +113,15 @@ class LifeHubTest extends TestCase
                 'message' => 'Tanda selesai dibatalkan.',
                 'status' => 'cancelled',
             ]);
-        $this->assertDatabaseMissing('habit_logs', [
+        $this->assertSoftDeleted('habit_logs', [
             'habit_id' => $habit->id,
             'log_date' => '2026-11-01',
+        ]);
+        $this->post($cancelResponse->json('undo.url'))->assertRedirect();
+        $this->assertDatabaseHas('habit_logs', [
+            'habit_id' => $habit->id,
+            'log_date' => '2026-11-01',
+            'deleted_at' => null,
         ]);
     }
 
@@ -460,8 +467,13 @@ class LifeHubTest extends TestCase
         $this->assertSame(1_750_000, app(WalletBalance::class)->forWallet($wallet));
         $this->assertSame(250_000, app(MonthlySummary::class)->forMonth($user, '2026-11')['expense']);
 
+        $transactionId = $payment->transaction_id;
         $this->delete(route('user.obligations.payments.cancel', [$obligation, $payment]))->assertRedirect();
-        $this->assertDatabaseMissing('obligation_payments', ['id' => $payment->id]);
+        $this->assertSoftDeleted('obligation_payments', ['id' => $payment->id]);
+        $this->post(route('user.obligations.payments.restore', [$obligation, $payment]))->assertRedirect();
+        $this->assertDatabaseHas('obligation_payments', ['id' => $payment->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('transactions', ['id' => $transactionId, 'deleted_at' => null]);
+        $this->assertSame(250_000, app(MonthlySummary::class)->forMonth($user, '2026-11')['expense']);
     }
 
     public function test_loan_and_repayment_dates_do_not_precede_the_supported_range(): void
@@ -776,6 +788,7 @@ class LifeHubTest extends TestCase
                 $user->moneyCategories()->firstOrCreate(['type' => $type, 'name' => $name]);
             }
         }
+        Cache::flush();
         $connection = DB::connection();
         $connection->enableQueryLog();
         $connection->flushQueryLog();
@@ -793,6 +806,7 @@ class LifeHubTest extends TestCase
                 'occurred_on' => sprintf('2026-11-%02d', $day),
             ]);
         }
+        Cache::flush();
         $connection->flushQueryLog();
         $this->get(route('user.money.index'))->assertOk();
         $populatedQueryCount = count($connection->getQueryLog());
@@ -861,6 +875,15 @@ class LifeHubTest extends TestCase
             'paid_on' => '2026-11-11',
         ])->assertUnprocessable();
         $this->assertDatabaseCount('loan_repayments', 1);
+        $repayment = $user->loanRepayments()->firstOrFail();
+        $transactionId = $repayment->transaction_id;
+        $this->delete(route('user.loans.repayments.cancel', [$loan, $repayment]))->assertRedirect();
+        $this->assertSoftDeleted('loan_repayments', ['id' => $repayment->id]);
+        $this->assertSoftDeleted('transactions', ['id' => $transactionId]);
+        $this->post(route('user.loans.repayments.restore', [$loan, $repayment]))->assertRedirect();
+        $this->assertDatabaseHas('loan_repayments', ['id' => $repayment->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('transactions', ['id' => $transactionId, 'deleted_at' => null]);
+        $this->assertSame(700_000, app(WalletBalance::class)->forWallet($wallet));
     }
 
     public function test_loan_edits_sync_the_opening_transaction_and_preserve_terms_after_repayment(): void

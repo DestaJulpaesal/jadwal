@@ -26,14 +26,19 @@ class DashboardAttention
      *     count: int
      * }
      */
-    public function forUser(User $user, CarbonInterface|string $today, bool $includeBudgetAttention = true): array
-    {
+    public function forUser(
+        User $user,
+        CarbonInterface|string $today,
+        bool $includeBudgetAttention = true,
+        bool $includeAgendaAttention = true
+    ): array {
         $today = Carbon::parse($today, $user->timezone)->toDateString();
         $cacheKey = implode(':', [
             self::class,
             $user->getKey(),
             $today,
             $includeBudgetAttention ? 'with-budget' : 'without-budget',
+            $includeAgendaAttention ? 'with-agenda' : 'without-agenda',
         ]);
         $request = request();
 
@@ -44,6 +49,7 @@ class DashboardAttention
 
         $nowUtc = Carbon::now('UTC');
         $overdueTasks = $user->tasks()
+            ->with(['category', 'status'])
             ->whereDoesntHave('status', fn ($query) => $query->where('is_completed', true))
             ->where(function ($query) use ($nowUtc) {
                 $query->where(function ($query) use ($nowUtc) {
@@ -58,8 +64,10 @@ class DashboardAttention
             ->sortBy(fn (Task $task) => ($task->due_date ?? $task->ends_at)->timestamp)
             ->values();
 
-        $attentionItems = $this->agenda->attentionFor($user, $today);
-        if ($includeBudgetAttention) {
+        $attentionItems = $includeAgendaAttention
+            ? $this->agenda->attentionFor($user, $today)
+            : collect();
+        if ($includeBudgetAttention && $includeAgendaAttention) {
             $monthRange = MonthRange::fromString(substr($today, 0, 7));
 
             foreach ($this->budgetProgress->forMonth($user, $monthRange) as $budgetItem) {

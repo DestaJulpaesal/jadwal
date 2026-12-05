@@ -1,4 +1,10 @@
 const buttonClass = (tone = 'secondary') => `button button--${tone} button--md w-full`;
+const iconSymbols = {
+    ubah: 'ui-edit',
+    kembali: 'ui-arrow-left',
+    hapus: 'ui-trash',
+    nonaktifkan: 'ui-power',
+};
 
 const hiddenField = (name, value) => {
     const input = document.createElement('input');
@@ -24,7 +30,7 @@ const addIcon = (button, trigger, name) => {
     const use = document.createElementNS('http://www.w3.org/2000/svg', 'use');
     svg.setAttribute('class', 'h-5 w-5 shrink-0');
     svg.setAttribute('aria-hidden', 'true');
-    use.setAttribute('href', `${prefix}${name}`);
+    use.setAttribute('href', `${prefix}${iconSymbols[name] ?? name}`);
     svg.append(use);
     button.append(svg, document.createTextNode(' '));
 };
@@ -117,6 +123,7 @@ const initializeActionPanel = () => {
                 const submit = document.createElement('button');
                 submit.type = 'submit';
                 submit.className = buttonClass(action.tone);
+                submit.dataset.loadingText = action.loadingText ?? 'Memproses...';
                 setActionButton(submit, trigger, action);
                 form.append(submit);
                 panel.append(form);

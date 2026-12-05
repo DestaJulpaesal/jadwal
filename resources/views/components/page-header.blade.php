@@ -13,5 +13,5 @@
     @if (trim($slot))
         <div class="flex flex-wrap gap-2">{{ $slot }}</div>
     @endif
-    <span class="page-header-doodle" aria-hidden="true"><x-concept-icon name="spark" class="h-6 w-6" /></span>
+    <span class="page-header-doodle" aria-hidden="true"><x-icon name="spark" class="h-6 w-6" /></span>
 </header>

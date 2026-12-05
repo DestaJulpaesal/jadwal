@@ -45,7 +45,7 @@
     $slotMarkup = (string) $slot;
     $label = mb_strtolower(trim(strip_tags($slotMarkup)));
 
-    if (! $icon && ! $iconOnly && ! str_contains($slotMarkup, '<svg')) {
+    if (! $icon && ! $iconOnly && ! str_contains($slotMarkup, '<svg') && ! str_contains($slotMarkup, '<x-icon')) {
         $icon = match (true) {
             str_contains($label, 'hapus') => 'hapus',
             str_contains($label, 'tambah'), str_contains($label, 'buat akun'), str_contains($label, 'daftar'), str_contains($label, 'catat') => 'tambah',

@@ -3,7 +3,8 @@
 @section('title', 'Panel admin')
 @section('body-class', 'min-h-screen bg-canvas text-ink antialiased')
 @section('body')
-    <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning px-4 py-2 text-center text-sm font-semibold text-ink">
+    <x-icon-sprite />
+    <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning">
         {{ __('ui.feedback.offline') }}
     </div>
     <div x-data="adminSidebar" class="min-h-screen md:flex">
@@ -46,7 +47,7 @@
                             Pengaturan
                         </a>
                         <a href="{{ route('profile.edit') }}" @class(['nav-link w-full', 'nav-link-active' => request()->routeIs('profile.*')]) @if (request()->routeIs('profile.*')) aria-current="page" @endif>
-                            <x-concept-icon name="pr" class="h-5 w-5" />
+                            <x-icon name="pr" class="h-5 w-5" />
                             Profil
                         </a>
                     </div>

@@ -47,11 +47,13 @@ class SaveGoalRequest extends FormRequest
                 'nullable',
                 'integer',
                 Rule::exists('categories', 'id')->where(
-                    fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $this->user()->id)
+                    fn ($query) => $query->whereNull('deleted_at')->where(function ($query) {
+                        $query->whereNull('user_id')->orWhere('user_id', $this->user()->id);
+                    })
                 ),
             ],
-            'habit_id' => ['nullable', 'integer', Rule::exists('habits', 'id')->where('user_id', $this->user()->id)->whereNull('archived_at')],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $this->user()->id)->whereNull('archived_at')],
+            'habit_id' => ['nullable', 'integer', Rule::exists('habits', 'id')->where('user_id', $this->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $this->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
         ];
     }
 

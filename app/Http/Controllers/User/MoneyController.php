@@ -57,10 +57,17 @@ class MoneyController extends Controller
         return Feedback::success(back(), __('ui.feedback.wallet_archived'));
     }
 
-    public function restoreWallet(Request $request, Wallet $wallet)
+    public function restoreWallet(Request $request, int $walletId)
     {
+        $wallet = $request->user()->wallets()->withTrashed()->findOrFail($walletId);
         $this->authorize('update', $wallet);
-        abort_if($wallet->user_id !== $request->user()->id || ! $wallet->archived_at, 404);
+        abort_if($wallet->user_id !== $request->user()->id, 404);
+        if ($wallet->trashed()) {
+            $wallet->restore();
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
+        abort_unless($wallet->archived_at, 404);
         $wallet->update(['archived_at' => null]);
 
         return Feedback::success(back(), __('ui.feedback.record_restored'));
@@ -72,17 +79,22 @@ class MoneyController extends Controller
         abort_if($wallet->user_id !== $request->user()->id || ! $wallet->archived_at, 404);
         DatabaseTransaction::immediate(function () use ($request, $wallet) {
             $locked = $request->user()->wallets()->lockForUpdate()->findOrFail($wallet->id);
-            $hasTransactions = Transaction::query()
+            $hasTransactions = Transaction::withTrashed()
                 ->where('user_id', $request->user()->id)
                 ->where(fn ($query) => $query->where('wallet_id', $locked->id)->orWhere('to_wallet_id', $locked->id))
                 ->exists();
-            $hasObligations = $request->user()->obligations()->where('wallet_id', $locked->id)->exists();
-            $hasLoans = $request->user()->loans()->where('wallet_id', $locked->id)->exists();
-            abort_if($hasTransactions || $hasObligations || $hasLoans, 422, __('ui.feedback.wallet_in_use'));
+            $hasObligations = $request->user()->obligations()->withTrashed()->where('wallet_id', $locked->id)->exists();
+            $hasLoans = $request->user()->loans()->withTrashed()->where('wallet_id', $locked->id)->exists();
+            $hasGoals = $request->user()->goals()->withTrashed()->where('wallet_id', $locked->id)->exists();
+            abort_if($hasTransactions || $hasObligations || $hasLoans || $hasGoals, 422, __('ui.feedback.wallet_in_use'));
             $locked->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.wallet_deleted'));
+        return Feedback::success(back(), __('ui.feedback.wallet_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.money.wallets.restore', $wallet->id),
+            'method' => 'POST',
+        ]);
     }
 
     public function updateWallet(Request $request, Wallet $wallet)
@@ -164,12 +176,19 @@ class MoneyController extends Controller
         $normalizedName = mb_strtolower($data['name'], 'UTF-8');
         $restored = DatabaseTransaction::immediate(function () use ($request, $data, $normalizedName): bool {
             $category = $request->user()->moneyCategories()
+                ->withTrashed()
                 ->where('type', $data['type'])
                 ->where('name_normalized', $normalizedName)
                 ->lockForUpdate()
                 ->first();
 
             if ($category) {
+                if ($category->trashed()) {
+                    $category->restore();
+                    $category->update(['archived_at' => null]);
+
+                    return true;
+                }
                 if (! $category->archived_at) {
                     throw ValidationException::withMessages([
                         'name' => __('validation.unique', ['attribute' => 'nama kategori']),
@@ -219,10 +238,17 @@ class MoneyController extends Controller
         return Feedback::success(back(), __('ui.feedback.money_category_archived'));
     }
 
-    public function restoreCategory(Request $request, MoneyCategory $moneyCategory)
+    public function restoreCategory(Request $request, int $categoryId)
     {
+        $moneyCategory = $request->user()->moneyCategories()->withTrashed()->findOrFail($categoryId);
         $this->authorize('update', $moneyCategory);
-        abort_if($moneyCategory->user_id !== $request->user()->id || ! $moneyCategory->archived_at, 404);
+        abort_if($moneyCategory->user_id !== $request->user()->id, 404);
+        if ($moneyCategory->trashed()) {
+            $moneyCategory->restore();
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
+        abort_unless($moneyCategory->archived_at, 404);
         $moneyCategory->update(['archived_at' => null]);
 
         return Feedback::success(back(), __('ui.feedback.record_restored'));
@@ -235,14 +261,20 @@ class MoneyController extends Controller
         DatabaseTransaction::immediate(function () use ($request, $moneyCategory) {
             $locked = $request->user()->moneyCategories()->lockForUpdate()->findOrFail($moneyCategory->id);
             abort_if(
-                $locked->transactions()->exists() || $locked->obligations()->exists() || $locked->budgets()->exists(),
+                $locked->transactions()->withTrashed()->exists()
+                    || $locked->obligations()->withTrashed()->exists()
+                    || $locked->budgets()->withTrashed()->exists(),
                 422,
                 __('ui.feedback.money_category_in_use')
             );
             $locked->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.record_deleted'));
+        return Feedback::success(back(), __('ui.feedback.record_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.money.categories.restore', $moneyCategory->id),
+            'method' => 'POST',
+        ]);
     }
 
     public function storeTransaction(Request $request)
@@ -312,7 +344,30 @@ class MoneyController extends Controller
             $locked->delete();
         });
 
-        return Feedback::success(back(), __('ui.feedback.transaction_deleted'));
+        return Feedback::success(back(), __('ui.feedback.transaction_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.money.transactions.restore', $transaction->id),
+            'method' => 'POST',
+        ]);
+    }
+
+    public function restoreTransaction(Request $request, int $transactionId)
+    {
+        $transaction = $request->user()->transactions()->withTrashed()->findOrFail($transactionId);
+        $this->authorize('update', $transaction);
+        abort_unless($transaction->trashed(), 404);
+        abort_if(! in_array($transaction->source_type, [null, 'adjustment'], true), 404);
+
+        DatabaseTransaction::immediate(function () use ($request, $transaction): void {
+            $locked = $request->user()->transactions()
+                ->withTrashed()
+                ->lockForUpdate()
+                ->findOrFail($transaction->id);
+            abort_unless($locked->trashed(), 404);
+            $locked->restore();
+        });
+
+        return Feedback::success(back(), __('ui.feedback.transaction_restored'));
     }
 
     private function transactionDateLimit(Request $request): string
@@ -326,9 +381,9 @@ class MoneyController extends Controller
         $data = $request->validate([
             'type' => ['required', Rule::in(array_column(TransactionType::cases(), 'value'))],
             'amount' => ['required', 'integer', 'between:1,'.Rupiah::MAX_AMOUNT],
-            'wallet_id' => ['required', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
-            'to_wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
-            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')],
+            'wallet_id' => ['required', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
+            'to_wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
+            'money_category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $request->user()->id)->whereNull('archived_at')->whereNull('deleted_at')],
             'occurred_on' => [
                 'required',
                 'date_format:Y-m-d',

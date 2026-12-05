@@ -41,8 +41,10 @@ class EntityLifecycleTest extends TestCase
         $this->actingAs($user)->delete(route('user.money.transactions.destroy', $manual))->assertRedirect();
         $this->delete(route('user.money.transactions.destroy', $source))->assertNotFound();
 
-        $this->assertDatabaseMissing('transactions', ['id' => $manual->id]);
+        $this->assertSoftDeleted('transactions', ['id' => $manual->id]);
         $this->assertDatabaseHas('transactions', ['id' => $source->id]);
+        $this->post(route('user.money.transactions.restore', $manual->id))->assertRedirect();
+        $this->assertDatabaseHas('transactions', ['id' => $manual->id, 'deleted_at' => null]);
     }
 
     public function test_obligations_can_be_archived_restored_and_deleted_only_without_payments(): void
@@ -71,6 +73,9 @@ class EntityLifecycleTest extends TestCase
         $this->assertTrue($agenda->attentionFor($user, '2026-11-16')->contains(fn ($item) => $item['title'] === 'Internet'));
         $this->patch(route('user.obligations.archive', $obligation))->assertRedirect();
         $this->delete(route('user.obligations.destroy', $obligation))->assertRedirect();
+        $this->assertSoftDeleted('obligations', ['id' => $obligation->id]);
+        $this->post(route('user.obligations.restore', $obligation->id))->assertRedirect();
+        $this->assertDatabaseHas('obligations', ['id' => $obligation->id, 'deleted_at' => null]);
 
         $paid = $user->obligations()->create([
             'kind' => ObligationKind::Bill,
@@ -94,14 +99,16 @@ class EntityLifecycleTest extends TestCase
     public function test_loan_archive_restore_and_delete_preserve_source_transaction_rules(): void
     {
         $user = User::factory()->create();
+        $wallet = $user->wallets()->create(['name' => 'Tunai', 'type' => WalletType::Cash]);
         $loan = $user->loans()->create([
             'direction' => LoanDirection::Lent,
             'counterparty' => 'Budi',
             'amount' => 100_000,
             'loan_date' => '2026-11-01',
+            'wallet_id' => $wallet->id,
         ]);
         $source = $user->transactions()->create([
-            'wallet_id' => $user->wallets()->create(['name' => 'Tunai', 'type' => WalletType::Cash])->id,
+            'wallet_id' => $wallet->id,
             'type' => TransactionType::Expense,
             'amount' => 100_000,
             'occurred_on' => '2026-11-01',
@@ -117,8 +124,11 @@ class EntityLifecycleTest extends TestCase
         $this->patch(route('user.loans.archive', $loan))->assertRedirect();
         $this->delete(route('user.loans.destroy', $loan))->assertRedirect();
 
-        $this->assertDatabaseMissing('transactions', ['id' => $source->id]);
-        $this->assertDatabaseMissing('loans', ['id' => $loan->id]);
+        $this->assertSoftDeleted('transactions', ['id' => $source->id]);
+        $this->assertSoftDeleted('loans', ['id' => $loan->id]);
+        $this->post(route('user.loans.restore', $loan->id))->assertRedirect();
+        $this->assertDatabaseHas('transactions', ['id' => $source->id, 'deleted_at' => null]);
+        $this->assertDatabaseHas('loans', ['id' => $loan->id, 'deleted_at' => null]);
 
         $paid = $user->loans()->create([
             'direction' => LoanDirection::Borrowed,
@@ -173,7 +183,9 @@ class EntityLifecycleTest extends TestCase
         ]);
         $this->patch(route('user.money.wallets.archive', $unusedWallet))->assertRedirect();
         $this->delete(route('user.money.wallets.destroy', $unusedWallet))->assertRedirect();
-        $this->assertDatabaseMissing('wallets', ['id' => $unusedWallet->id]);
+        $this->assertSoftDeleted('wallets', ['id' => $unusedWallet->id]);
+        $this->post(route('user.money.wallets.restore', $unusedWallet->id))->assertRedirect();
+        $this->assertDatabaseHas('wallets', ['id' => $unusedWallet->id, 'deleted_at' => null]);
 
         $this->patch(route('user.money.categories.archive', $category))->assertRedirect();
         $this->get(route('user.money.index', ['section' => 'wallets']))
@@ -192,7 +204,9 @@ class EntityLifecycleTest extends TestCase
         ]);
         $this->patch(route('user.money.categories.archive', $unusedCategory))->assertRedirect();
         $this->delete(route('user.money.categories.destroy', $unusedCategory))->assertRedirect();
-        $this->assertDatabaseMissing('money_categories', ['id' => $unusedCategory->id]);
+        $this->assertSoftDeleted('money_categories', ['id' => $unusedCategory->id]);
+        $this->post(route('user.money.categories.restore', $unusedCategory->id))->assertRedirect();
+        $this->assertDatabaseHas('money_categories', ['id' => $unusedCategory->id, 'deleted_at' => null]);
         $this->assertDatabaseHas('transactions', ['id' => $transaction->id, 'money_category_id' => $category->id]);
     }
 
@@ -275,7 +289,10 @@ class EntityLifecycleTest extends TestCase
         $this->patch(route('user.habits.restore', $habit))->assertRedirect();
         $this->patch(route('user.habits.archive', $habit))->assertRedirect();
         $this->delete(route('user.habits.destroy', $habit))->assertRedirect();
-        $this->assertDatabaseMissing('habit_logs', ['id' => $log->id]);
+        $this->assertSoftDeleted('habits', ['id' => $habit->id]);
+        $this->assertDatabaseHas('habit_logs', ['id' => $log->id, 'deleted_at' => null]);
+        $this->post(route('user.habits.restore', $habit->id))->assertRedirect();
+        $this->assertDatabaseHas('habits', ['id' => $habit->id, 'deleted_at' => null]);
 
         $this->patch(route('user.goals.archive', $goal))->assertRedirect();
         $this->get(route('user.goals.index', ['status' => 'archived']))
@@ -283,8 +300,10 @@ class EntityLifecycleTest extends TestCase
         $this->patch(route('user.goals.restore', $goal))->assertRedirect();
         $this->patch(route('user.goals.archive', $goal))->assertRedirect();
         $this->delete(route('user.goals.destroy', $goal))->assertRedirect();
-        $this->assertDatabaseMissing('goals', ['id' => $goal->id]);
-        $this->assertDatabaseMissing('goal_updates', ['id' => $update->id]);
+        $this->assertSoftDeleted('goals', ['id' => $goal->id]);
+        $this->assertDatabaseHas('goal_updates', ['id' => $update->id, 'deleted_at' => null]);
+        $this->post(route('user.goals.restore', $goal->id))->assertRedirect();
+        $this->assertDatabaseHas('goals', ['id' => $goal->id, 'deleted_at' => null]);
 
         $otherUser = User::factory()->create();
         $otherHabit = $otherUser->habits()->create([

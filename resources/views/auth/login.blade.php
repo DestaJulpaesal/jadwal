@@ -1,9 +1,9 @@
 <x-guest-layout>
     <section class="c hero-card">
-        <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
-        <svg class="hero-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
-        <svg class="hero-calendar stk bobf" viewBox="0 0 48 48" aria-hidden="true"><use href="#cl" /></svg>
-        <svg class="hero-wallet stk bobf" viewBox="0 0 48 48" aria-hidden="true"><use href="#wl" /></svg>
+        <x-icon name="mascot" class="hero-mascot stk bobf" />
+        <x-icon name="spark" class="hero-spark stk" />
+        <x-icon name="cl" class="hero-calendar stk bobf" />
+        <x-icon name="wl" class="hero-wallet stk bobf" />
         <p class="k">Jadwal Harian</p>
         <h1 style="margin-top: 4px">Masuk dulu,<br>Pahlawan!</h1>
         <span class="chip hero-chip">Rencanamu tertata</span>
@@ -38,7 +38,7 @@
         <p class="required-note">Kolom bertanda <span class="required-mark" aria-hidden="true">*</span> perlu diisi.</p>
         <label class="k login-label" for="email">Email <span class="required-mark" aria-hidden="true">*</span></label>
         <div class="fld">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#ml" /></svg></span>
+            <span class="ic" aria-hidden="true"><x-icon name="ml" class="" /></span>
             <input id="email" name="email" type="email" inputmode="email" autocapitalize="none" enterkeyhint="next" autocomplete="username" value="{{ old('email') }}" placeholder="nama@email.com" aria-describedby="login-email-error" aria-invalid="{{ $errors->has('email') ? 'true' : 'false' }}" maxlength="255" required>
         </div>
         <x-input-error id="login-email-error" :messages="$errors->get('email')" />
@@ -50,10 +50,10 @@
             @endif
         </div>
         <div class="fld">
-            <span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#lk" /></svg></span>
+            <span class="ic" aria-hidden="true"><x-icon name="lk" class="" /></span>
             <input id="password" name="password" type="password" enterkeyhint="done" autocomplete="current-password" data-password-field data-caps-lock placeholder="Masukkan kata sandi" aria-describedby="login-caps-lock" aria-invalid="{{ $errors->has('password') ? 'true' : 'false' }}" @if ($errors->has('credentials')) autofocus @endif required>
-            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="{{ asset('icons/sprite.svg#icon-lihat-password') }}" data-password-hide-icon="{{ asset('icons/sprite.svg#icon-sembunyikan-password') }}" aria-label="Tampilkan kata sandi">
-                <svg viewBox="0 0 24 24" data-password-icon aria-hidden="true"><use href="{{ asset('icons/sprite.svg#icon-lihat-password') }}" /></svg>
+            <x-button type="button" class="ic password-toggle" data-password-toggle data-password-show-icon="#ey" data-password-hide-icon="#ui-eye-off" aria-label="Tampilkan kata sandi">
+                <x-icon name="lihat-password" class="h-6 w-6" data-password-icon />
                 <span class="sr-only" data-password-label>Tampilkan</span>
             </x-button>
         </div>

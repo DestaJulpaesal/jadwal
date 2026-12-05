@@ -5,6 +5,7 @@ namespace App\Providers;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Connection;
 use Illuminate\Database\Events\ConnectionEstablished;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\Event;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\URL;
@@ -12,6 +13,7 @@ use Illuminate\Support\Facades\Vite;
 use Illuminate\Support\Facades\View;
 use Illuminate\Support\ServiceProvider;
 use Illuminate\Validation\Rules\Password as PasswordRule;
+use App\Http\Middleware\BumpLayoutSummaryVersion;
 use App\Models\User;
 use App\Services\ActivityStreak;
 use App\Services\DashboardAttention;
@@ -50,16 +52,29 @@ class AppServiceProvider extends ServiceProvider
             $dashboardSections = $user->dashboard_sections ?? [
                 'attention', 'habits', 'today_tasks', 'upcoming', 'finance', 'goals',
             ];
-            $attention = app(DashboardAttention::class)->forUser(
-                $user,
-                $today,
-                in_array('finance', $dashboardSections, true)
-            );
-
-            $view->with([
-                'streakSummary' => app(ActivityStreak::class)->summary($user, $today),
-                'attentionCount' => $attention['count'],
+            $includeBudget = in_array('finance', $dashboardSections, true);
+            $version = (string) Cache::get(BumpLayoutSummaryVersion::versionKey($user->getKey()), '0');
+            $cacheKey = implode(':', [
+                'layout-summary', $user->getKey(), $version, $today, $includeBudget ? 'b' : 'nb',
             ]);
+
+            // Dashboard dan halaman streak sudah menghitung datanya sendiri, jadi selalu segar.
+            $summary = request()->routeIs('user.dashboard', 'user.streak') ? null : Cache::get($cacheKey);
+
+            if (! is_array($summary)) {
+                $attention = app(DashboardAttention::class)->forUser($user, $today, $includeBudget);
+                $streak = app(ActivityStreak::class)->summary($user, $today);
+                $summary = [
+                    'attentionCount' => (int) $attention['count'],
+                    'streakSummary' => [
+                        'currentStreak' => (int) $streak['currentStreak'],
+                        'activeToday' => (bool) $streak['activeToday'],
+                    ],
+                ];
+                Cache::put($cacheKey, $summary, 30);
+            }
+
+            $view->with($summary);
         });
 
         $viteHotFile = config('app.vite_hot_file');

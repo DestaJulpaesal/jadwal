@@ -8,6 +8,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 
 /**
  * @property-read HabitLog|null $today_log Computed by dashboard and habit-list queries.
@@ -16,12 +17,13 @@ class Habit extends Model
 {
     use CastsBusinessDates;
     use HasFactory;
+    use SoftDeletes;
 
     protected array $businessDateColumns = ['starts_on', 'ends_on'];
 
     protected $fillable = [
         'category_id', 'title', 'description', 'frequency', 'weekdays', 'weekly_target',
-        'goal_value', 'goal_unit', 'preferred_time', 'schedule_times', 'starts_on', 'ends_on', 'archived_at',
+        'goal_value', 'goal_unit', 'preferred_time', 'schedule_times', 'starts_on', 'ends_on', 'archived_at', 'icon',
     ];
 
     protected $casts = [

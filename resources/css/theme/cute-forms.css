@@ -326,7 +326,7 @@ body.user-app textarea {
 
 body.user-app textarea.form-control { padding-block: 13px; line-height: 1.5; }
 
-body.user-app .form-control::placeholder { color: color-mix(in srgb, var(--color-muted) 62%, transparent); font-weight: 600; }
+body.user-app .form-control::placeholder { color: var(--color-muted); font-weight: 600; }
 
 body.user-app .form-control:focus {
     transform: translateY(-1px);
@@ -336,7 +336,7 @@ body.user-app .form-control:focus {
 /* terisi dengan benar: hijau lembut + centang */
 body.user-app input.form-control:required:user-valid:not(:focus):not([type="date"]):not([type="datetime-local"]):not([type="time"]):not([type="number"]) {
     padding-right: 44px;
-    border-color: color-mix(in srgb, var(--cute-mint) 55%, var(--color-primary-100));
+    border-color: var(--color-success);
     background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='11' fill='%231fb06b'/%3E%3Cpath d='M7 12.5l3.2 3.2L17 9' fill='none' stroke='%23fff' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E");
     background-repeat: no-repeat;
     background-position: right 14px center;
@@ -427,7 +427,7 @@ body.user-app [data-duration-minutes]:active { transform: scale(.93); }
 /* input nominal Rupiah */
 body.user-app [x-data^="rupiahInput"] > div:first-child {
     min-height: 52px;
-    border: 2px solid var(--color-primary-100);
+    border: 2px solid var(--color-control-border);
     border-radius: 18px;
     background: var(--color-surface);
     box-shadow: none;
@@ -435,7 +435,7 @@ body.user-app [x-data^="rupiahInput"] > div:first-child {
     overflow: hidden;
 }
 
-body.user-app [x-data^="rupiahInput"] > div:first-child:hover { border-color: var(--color-primary-300); }
+body.user-app [x-data^="rupiahInput"] > div:first-child:hover { border-color: var(--color-primary-700); }
 
 body.user-app [x-data^="rupiahInput"] > div:first-child:focus-within {
     border-color: var(--color-primary-500);
@@ -476,7 +476,7 @@ body.user-app .day-pill,
 body.user-app .choice-card { position: relative; }
 
 body.user-app .chip {
-    border: 2px solid var(--color-primary-100);
+    border: 2px solid var(--color-control-border);
     border-radius: 999px;
     background: var(--color-surface);
     color: var(--color-primary-800);
@@ -484,7 +484,7 @@ body.user-app .chip {
 }
 
 body.user-app .chip:hover {
-    border-color: var(--color-primary-300);
+    border-color: var(--color-primary-700);
     background: var(--cute-violet-soft);
     transform: translateY(-2px);
 }
@@ -545,7 +545,7 @@ body.user-app .chip:has(input[value="installment"]:checked) { --chip-a: #ffb066;
 
 /* ------------------------------------------------------------------ pill hari */
 body.user-app .day-pill-face {
-    border: 2px solid var(--color-primary-100);
+    border: 2px solid var(--color-control-border);
     background: var(--color-surface);
     color: var(--color-primary-800);
     transition: transform var(--dur-base) var(--ease-bounce), background var(--dur-fast), border-color var(--dur-fast), box-shadow var(--dur-base), color var(--dur-fast);
@@ -559,7 +559,7 @@ body.user-app .day-pill:hover .day-pill-face {
 
 body.user-app .day-pill input:checked + .day-pill-face {
     border-color: transparent;
-    background: linear-gradient(135deg, #8a7ee6, #5b48c8);
+    background: var(--cute-grad-action);
     box-shadow: 0 8px 16px rgb(91 72 200 / 34%);
     color: #fff;
     transform: scale(1.06);
@@ -569,13 +569,13 @@ body.user-app .day-pill input:focus-visible + .day-pill-face { outline: 3px soli
 
 /* ------------------------------------------------------------------ kartu pilihan */
 body.user-app .choice-card {
-    border: 2px solid var(--color-primary-100);
+    border: 2px solid var(--color-control-border);
     border-radius: 22px;
     background: var(--color-surface);
     transition: transform var(--dur-base) var(--ease-bounce), border-color var(--dur-fast), background var(--dur-fast), box-shadow var(--dur-base);
 }
 
-body.user-app .choice-card:hover { border-color: var(--color-primary-300); transform: translateY(-2px); }
+body.user-app .choice-card:hover { border-color: var(--color-primary-700); transform: translateY(-2px); }
 
 body.user-app .choice-card:has(:checked) {
     border-color: var(--color-primary-500);

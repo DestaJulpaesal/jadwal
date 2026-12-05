@@ -3,9 +3,9 @@
 <div {{ $attributes->class(['cute-empty px-5 py-10 text-center sm:px-8']) }}>
     <div class="cute-empty-art" aria-hidden="true">
         <span class="cute-empty-blob"></span>
-        <x-concept-icon :name="$mascot" class="cute-empty-mascot" />
-        <x-concept-icon name="spark" class="cute-empty-spark cute-empty-spark--a" />
-        <x-concept-icon name="star" class="cute-empty-spark cute-empty-spark--b" />
+        <x-icon :name="$mascot" class="cute-empty-mascot" />
+        <x-icon name="spark" class="cute-empty-spark cute-empty-spark--a" />
+        <x-icon name="star" class="cute-empty-spark cute-empty-spark--b" />
         @if (isset($icon))
             <span class="cute-empty-badge">{{ $icon }}</span>
         @endif

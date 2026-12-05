@@ -1,7 +1,7 @@
 import { handleOptimisticAction } from './optimistic-actions';
-import { handleNavigationClick } from './nav';
+import { handleNavigationClick, showNavigationPending } from './nav';
 import { handlePasswordToggle } from './password';
-import { showErrorToast } from './toast';
+import { showErrorToast, showSuccessToast } from './toast';
 
 const formSnapshot = (form) => JSON.stringify(Array.from(new FormData(form))
     .filter(([name, value]) => !/password/i.test(name) && (typeof value === 'string' || value instanceof File))
@@ -20,7 +20,7 @@ const setButtonLabel = (button, value) => {
     if (label) {
         label.textContent = value;
     } else {
-        button.textContent = value;
+        button.setAttribute('aria-label', value);
     }
 };
 
@@ -30,9 +30,16 @@ const resetFormSubmission = (form) => {
     if (button) {
         setButtonLabel(button, button.dataset.originalLabel ?? button.textContent.trim());
         button.disabled = button.dataset.wasDisabled === 'true';
+        if (button.dataset.hadAriaLabel === 'true') {
+            button.setAttribute('aria-label', button.dataset.originalAriaLabel);
+        } else {
+            button.removeAttribute('aria-label');
+        }
         button.removeAttribute('aria-busy');
         delete button.dataset.originalLabel;
         delete button.dataset.wasDisabled;
+        delete button.dataset.originalAriaLabel;
+        delete button.dataset.hadAriaLabel;
         form._submittingButton = null;
     }
 
@@ -246,7 +253,11 @@ const initializeForms = () => {
             };
             list.querySelectorAll('[data-password-rule]').forEach((item) => {
                 const passed = checks[item.dataset.passwordRule];
-                item.textContent = `${passed ? '✓' : '○'} ${item.textContent.slice(2)}`;
+                const icon = item.querySelector('[data-password-rule-icon] use');
+                if (!icon) {
+                    throw new Error('Password rule icon is missing.');
+                }
+                icon.setAttribute('href', passed ? '#ui-check' : '#ui-circle');
                 item.classList.toggle('text-success', passed);
             });
         };
@@ -550,7 +561,7 @@ const initializeForms = () => {
         if (form.dataset.optimisticAction) {
             event.preventDefault();
             event.stopImmediatePropagation();
-            void handleOptimisticAction(event, showErrorToast);
+            void handleOptimisticAction(event, showErrorToast, showSuccessToast);
 
             return;
         }
@@ -593,12 +604,16 @@ const initializeForms = () => {
         const label = button.querySelector('[data-button-label]');
         button.dataset.originalLabel = label?.textContent.trim() || button.textContent.trim();
         button.dataset.wasDisabled = String(button.disabled);
+        button.dataset.hadAriaLabel = String(button.hasAttribute('aria-label'));
+        button.dataset.originalAriaLabel = button.getAttribute('aria-label') ?? '';
         button.disabled = true;
         button.setAttribute('aria-busy', 'true');
         form._submittingButton = button;
 
-        if (button.dataset.loadingText) {
-            setButtonLabel(button, button.dataset.loadingText);
+        setButtonLabel(button, button.dataset.loadingText || 'Memproses…');
+
+        if (form.method.toUpperCase() === 'GET') {
+            showNavigationPending(new URL(form.action || window.location.href, window.location.href));
         }
 
         form._submissionTimer = window.setTimeout(() => {

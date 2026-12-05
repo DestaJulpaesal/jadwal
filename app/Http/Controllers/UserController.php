@@ -22,7 +22,6 @@ class UserController extends Controller
     public function index(
         Request $request,
         UserClock $clock,
-        AgendaService $agenda,
         DashboardAttention $dashboardAttention,
         MonthlySummary $summary,
         WalletBalance $balances,
@@ -34,103 +33,132 @@ class UserController extends Controller
         $weekStartsAt = $user->week_starts_on === 'sunday' ? Carbon::SUNDAY : Carbon::MONDAY;
         $tomorrowStartLocal = $todayStartLocal->copy()->addDay();
         $nextWeekStartLocal = $tomorrowStartLocal->copy()->addDays(7);
-        $totalTasks = $user->tasks()->count();
-        $todayTasks = $this->tasksInRange(
-            $user,
-            $todayStartLocal->copy()->utc(),
-            $tomorrowStartLocal->copy()->utc()
-        );
+        $dashboardSections = $user->dashboard_sections ?? ['attention', 'habits', 'today_tasks', 'upcoming', 'finance', 'goals'];
+        $attentionTab = $request->query('tab') === 'attention';
+        $showAttention = in_array('attention', $dashboardSections, true) || $attentionTab;
+        $showHabits = in_array('habits', $dashboardSections, true);
+        $showTodayTasks = in_array('today_tasks', $dashboardSections, true);
+        $showUpcoming = in_array('upcoming', $dashboardSections, true);
+        $showFinance = in_array('finance', $dashboardSections, true);
+        $showGoals = in_array('goals', $dashboardSections, true);
+        $todayTasks = $showTodayTasks
+            ? $this->tasksInRange(
+                $user,
+                $todayStartLocal->copy()->utc(),
+                $tomorrowStartLocal->copy()->utc()
+            )
+            : collect();
         $incompleteTodayTasks = $todayTasks
             ->filter(fn ($task) => ! $task->status?->is_completed)
             ->count();
-        $upcomingTasks = $this->tasksInRange(
-            $user,
-            $tomorrowStartLocal->copy()->utc(),
-            $nextWeekStartLocal->copy()->utc(),
-            true
-        );
-        $todayHabits = $user->habits()->whereNull('archived_at')
-            ->where('starts_on', '<=', $today)
-            ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
-            ->with(['logs' => fn ($query) => $query->whereBetween(
-                'log_date',
-                [$todayStartLocal->copy()->startOfWeek($weekStartsAt)->toDateString(), $today]
-            )])
-            ->orderBy('title')
-            ->get()
-            ->filter(function (Habit $habit) use ($todayStartLocal) {
-                return match ($habit->frequency) {
-                    \App\Enums\HabitFrequency::Daily => true,
-                    \App\Enums\HabitFrequency::Weekdays => in_array($todayStartLocal->dayOfWeekIso, array_map('intval', $habit->weekdays ?? []), true),
-                    \App\Enums\HabitFrequency::WeeklyCount => $habit->logs->filter(
-                        fn ($log) => $log->status === \App\Enums\HabitLogStatus::Done
-                    )->count() < $habit->weekly_target,
-                };
-            })
-            ->values()
-            ->each(function (Habit $habit) use ($today) {
-                $habit->setAttribute('today_log', $habit->logs->first(
-                    fn ($log) => $log->log_date->toDateString() === $today
-                ));
-            });
+        $upcomingTasks = $showUpcoming
+            ? $this->tasksInRange(
+                $user,
+                $tomorrowStartLocal->copy()->utc(),
+                $nextWeekStartLocal->copy()->utc(),
+                true
+            )
+            : collect();
+        $todayHabits = $showHabits
+            ? $user->habits()->whereNull('archived_at')
+                ->where('starts_on', '<=', $today)
+                ->where(fn ($query) => $query->whereNull('ends_on')->orWhere('ends_on', '>=', $today))
+                ->with(['logs' => fn ($query) => $query->whereBetween(
+                    'log_date',
+                    [$todayStartLocal->copy()->startOfWeek($weekStartsAt)->toDateString(), $today]
+                )])
+                ->orderBy('title')
+                ->get()
+                ->filter(function (Habit $habit) use ($todayStartLocal) {
+                    return match ($habit->frequency) {
+                        \App\Enums\HabitFrequency::Daily => true,
+                        \App\Enums\HabitFrequency::Weekdays => in_array($todayStartLocal->dayOfWeekIso, array_map('intval', $habit->weekdays ?? []), true),
+                        \App\Enums\HabitFrequency::WeeklyCount => $habit->logs->filter(
+                            fn ($log) => $log->status === \App\Enums\HabitLogStatus::Done
+                        )->count() < $habit->weekly_target,
+                    };
+                })
+                ->values()
+                ->each(function (Habit $habit) use ($today) {
+                    $habit->setAttribute('today_log', $habit->logs->first(
+                        fn ($log) => $log->log_date->toDateString() === $today
+                    ));
+                })
+                ->sortBy(fn (Habit $habit) => $habit->today_log?->status === \App\Enums\HabitLogStatus::Done ? 1 : 0)
+                ->values()
+            : collect();
         $doneHabits = $todayHabits->filter(fn ($habit) => $habit->today_log?->status === \App\Enums\HabitLogStatus::Done)->count();
-        $dashboardSections = $user->dashboard_sections ?? ['attention', 'habits', 'today_tasks', 'upcoming', 'finance', 'goals'];
-        $attention = $dashboardAttention->forUser(
-            $user,
-            $today,
-            in_array('finance', $dashboardSections, true)
-        );
+        $attention = ($showTodayTasks || $showAttention)
+            ? $dashboardAttention->forUser(
+                $user,
+                $today,
+                $showFinance && $showAttention,
+                $showAttention
+            )
+            : ['overdueTasks' => collect(), 'attentionItems' => collect(), 'count' => 0];
         $overdueTasks = $attention['overdueTasks'];
         $attentionItems = $attention['attentionItems'];
-        $agendaByDay = $agenda->forRange($user, $today, Carbon::parse($today, $user->timezone)->addDays(7)->toDateString());
-        $monthlySummary = $summary->forMonth($user, substr($today, 0, 7));
-        $wallets = $balances->forUser($user);
-        $totalBalance = (int) $wallets->sum('calculated_balance');
-        $activeGoals = $user->goals()
-            ->where('status', \App\Enums\GoalStatus::Active)
-            ->with(['updates', 'habit', 'wallet'])
-            ->orderBy('due_on')
-            ->orderBy('id')
-            ->limit(3)
-            ->get();
+        if ($showTodayTasks) {
+            $overdueTaskIds = $overdueTasks->modelKeys();
+            $todayFocusTasks = $overdueTasks->merge($todayTasks)
+                ->unique('id')
+                ->each(fn ($task) => $task->setAttribute('dashboard_is_overdue', in_array($task->getKey(), $overdueTaskIds, true)))
+                ->values();
+        } else {
+            $todayFocusTasks = collect();
+        }
+        $monthlySummary = $showFinance ? $summary->forMonth($user, substr($today, 0, 7)) : null;
+        $totalBalance = $showFinance
+            ? (int) $balances->forUser($user)->sum('calculated_balance')
+            : 0;
+        $activeGoals = $showGoals
+            ? $user->goals()
+                ->where('status', \App\Enums\GoalStatus::Active)
+                ->with(['updates', 'habit', 'wallet'])
+                ->orderBy('due_on')
+                ->orderBy('id')
+                ->limit(3)
+                ->get()
+            : collect();
         $activeGoals->each(function (Goal $goal) use ($goalProgress) {
             $current = $goalProgress->current($goal);
             $goal->setAttribute('current_value', $current);
             $goal->setAttribute('progress_percent', $goalProgress->percent($goal, $current));
         });
-        $onboardingSteps = [
-            [
-                'label' => 'Tambah tugas pertama',
-                'url' => route('user.tasks.create'),
-                'completed' => $totalTasks > 0,
-            ],
-            [
-                'label' => 'Pilih kebiasaan',
-                'url' => route('user.habits.index'),
-                'completed' => $user->habits()->exists(),
-            ],
-            [
-                'label' => 'Catat uang pertama',
-                'url' => route('user.money.index', ['section' => 'transactions', 'create' => 'transaction']),
-                'completed' => $user->transactions()->exists(),
-            ],
-        ];
-        $showOnboarding = ! $user->onboarding_dismissed_at
-            && collect($onboardingSteps)->contains(fn (array $step) => ! $step['completed']);
+        $onboardingSteps = [];
+        $showOnboarding = false;
+        if (! $user->onboarding_dismissed_at) {
+            $onboardingSteps = [
+                [
+                    'label' => 'Tambah tugas pertama',
+                    'url' => route('user.tasks.create'),
+                    'completed' => $user->tasks()->exists(),
+                ],
+                [
+                    'label' => 'Pilih kebiasaan',
+                    'url' => route('user.habits.index'),
+                    'completed' => $user->habits()->exists(),
+                ],
+                [
+                    'label' => 'Catat uang pertama',
+                    'url' => route('user.money.index', ['section' => 'transactions', 'create' => 'transaction']),
+                    'completed' => $user->transactions()->exists(),
+                ],
+            ];
+            $showOnboarding = collect($onboardingSteps)->contains(fn (array $step) => ! $step['completed']);
+        }
 
         return view('user.dashboard', compact(
             'todayTasks',
+            'todayFocusTasks',
             'upcomingTasks',
             'overdueTasks',
-            'totalTasks',
             'incompleteTodayTasks',
             'today',
             'todayHabits',
             'doneHabits',
             'attentionItems',
-            'agendaByDay',
             'monthlySummary',
-            'wallets',
             'totalBalance',
             'activeGoals',
             'showOnboarding',

@@ -12,7 +12,7 @@ class ButtonComponentTest extends TestCase
         $html = Blade::render('<x-button variant="primary" icon="tambah">Tambah tugas</x-button>');
 
         $this->assertStringContainsString('button--primary', $html);
-        $this->assertStringContainsString('icon-tambah', $html);
+        $this->assertStringContainsString('<use href="#ui-plus"></use>', $html);
         $this->assertStringContainsString('Tambah tugas', $html);
     }
 
@@ -20,7 +20,7 @@ class ButtonComponentTest extends TestCase
     {
         $html = Blade::render('<x-button variant="primary">Tambah tugas</x-button>');
 
-        $this->assertStringContainsString('icon-tambah', $html);
+        $this->assertStringContainsString('<use href="#ui-plus"></use>', $html);
     }
 
     public function test_icon_only_button_requires_accessible_name_and_title(): void

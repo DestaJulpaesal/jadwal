@@ -12,10 +12,8 @@
     <meta property="og:site_name" content="Jadwal Harian">
     <meta property="og:title" content="@hasSection('document-title')@yield('document-title')@else @yield('title', 'Beranda') · Jadwal Harian @endif">
     <meta property="og:description" content="@yield('meta-description', 'Jadwal Harian: atur tugas, kebiasaan, agenda, dan catatan uangmu dalam satu tempat.')">
-    <link rel="manifest" href="{{ asset('manifest.webmanifest') }}">
+    @include('layouts.partials.pwa-head')
     <link rel="icon" type="image/svg+xml" href="{{ asset('favicon.svg') }}?v=3">
-    <link rel="apple-touch-icon" href="{{ asset('icons/apple-touch-icon.png') }}">
-    <meta name="apple-mobile-web-app-capable" content="yes">
     <meta name="apple-mobile-web-app-status-bar-style" content="default">
     <script @isset($cspNonce) nonce="{{ $cspNonce }}" @endisset>
         (() => {

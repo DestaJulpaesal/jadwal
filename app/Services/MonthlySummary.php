@@ -16,6 +16,7 @@ class MonthlySummary
         $end = \Illuminate\Support\Carbon::parse($month)->endOfMonth()->toDateString();
         $totals = DB::table('transactions')
             ->where('user_id', $user->id)
+            ->whereNull('deleted_at')
             ->whereBetween('occurred_on', [$start, $end])
             ->where(function ($query) {
                 $query->whereNull('source_type')
@@ -45,6 +46,7 @@ class MonthlySummary
             $range = MonthRange::fromString($month->format('Y-m'));
             $totals = DB::table('transactions')
                 ->where('user_id', $user->id)
+                ->whereNull('deleted_at')
                 ->whereBetween('occurred_on', [
                     $range->start->toDateString(),
                     $range->end->toDateString(),

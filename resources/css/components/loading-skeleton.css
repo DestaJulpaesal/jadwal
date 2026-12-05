@@ -1,0 +1,73 @@
+.skeleton-card {
+    overflow: hidden;
+}
+
+.skeleton-list-item {
+    display: flex;
+    min-height: 3.5rem;
+    align-items: center;
+    gap: 0.75rem;
+}
+
+.navigation-skeleton {
+    display: none;
+    position: absolute;
+    z-index: 20;
+    inset: 0;
+    overflow: hidden;
+    padding: 1.5rem;
+    background: var(--color-canvas);
+}
+
+.navigation-skeleton-content {
+    display: none;
+    width: min(100%, 72rem);
+    margin-inline: auto;
+}
+
+.navigation-skeleton .skeleton-card--hero {
+    min-height: 14rem;
+}
+
+.user-app .user-main {
+    position: relative;
+}
+
+html[data-navigation-pending] .user-app .navigation-skeleton {
+    display: block;
+}
+
+html[data-navigation-pending] .user-app .user-main > :not([data-navigation-skeleton-screen]) {
+    visibility: hidden;
+}
+
+html[data-navigation-pending][data-navigation-skeleton="dashboard"] .user-app [data-skeleton-for="dashboard"],
+html[data-navigation-pending][data-navigation-skeleton="tasks"] .user-app [data-skeleton-for="tasks"],
+html[data-navigation-pending][data-navigation-skeleton="habits"] .user-app [data-skeleton-for="habits"],
+html[data-navigation-pending][data-navigation-skeleton="money"] .user-app [data-skeleton-for="money"],
+html[data-navigation-pending][data-navigation-skeleton="search"] .user-app [data-skeleton-for="search"],
+html[data-navigation-pending][data-navigation-skeleton="generic"] .user-app [data-skeleton-for="generic"] {
+    display: block;
+}
+
+@media (max-width: 639px) {
+    .navigation-skeleton {
+        padding: 1rem;
+    }
+
+    .navigation-skeleton .skeleton-card--hero {
+        min-height: 12rem;
+    }
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .skeleton-pulse,
+    .skeleton-pulse.animate-pulse {
+        animation: none !important;
+    }
+
+    .button[aria-busy="true"]::after {
+        animation: none;
+        border-right-color: currentColor;
+    }
+}

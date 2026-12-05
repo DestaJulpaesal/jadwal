@@ -6,14 +6,14 @@
     @vite(['resources/css/pages/login.css'])
 @endsection
 @section('body')
-    <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning px-4 py-2 text-center text-sm font-semibold text-ink">
+    <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning">
         {{ __('ui.feedback.offline') }}
     </div>
-    <x-concept-b-sprite />
+    <x-icon-sprite />
     <div class="concept-login-shell">
         <section class="desktop-panel" aria-label="Jadwal Harian">
-            <svg class="hero-mascot stk bobf" viewBox="0 0 110 100" aria-hidden="true"><use href="#mascot" /></svg>
-            <svg class="hero-spark stk" viewBox="0 0 24 24" aria-hidden="true"><use href="#spark" /></svg>
+            <x-icon name="mascot" class="hero-mascot stk bobf" />
+            <x-icon name="spark" class="hero-spark stk" />
             <p class="k">Jadwal Harian</p>
             @if (request()->routeIs('register'))
                 <p class="desktop-title">Hari baru,<br>rencana baru!</p>
@@ -26,10 +26,10 @@
                 <p class="desktop-copy">Atur ulang akses dengan aman agar kamu bisa kembali ke rencana harianmu.</p>
             @endif
             <div class="quick" aria-label="Fitur yang tersedia">
-                <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#tk" /></svg></span>Tugas</div>
-                <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#fl" /></svg></span>Kebiasaan</div>
-                <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#wl" /></svg></span>Uang</div>
-                <div class="q"><span class="ic" aria-hidden="true"><svg viewBox="0 0 48 48"><use href="#cl" /></svg></span>Jadwal</div>
+                <div class="q"><span class="ic" aria-hidden="true"><x-icon name="tk" class="" /></span>Tugas</div>
+                <div class="q"><span class="ic" aria-hidden="true"><x-icon name="fl" class="" /></span>Kebiasaan</div>
+                <div class="q"><span class="ic" aria-hidden="true"><x-icon name="wl" class="" /></span>Uang</div>
+                <div class="q"><span class="ic" aria-hidden="true"><x-icon name="cl" class="" /></span>Jadwal</div>
             </div>
             <p class="desktop-note">{{ request()->routeIs('register') ? 'Mulai dari hari ini. Besok, kamu akan berterima kasih.' : 'Mulai dari satu hal kecil. Sisanya bisa menyusul.' }}</p>
         </section>
@@ -37,7 +37,7 @@
             <div class="in {{ request()->routeIs('login') ? 'login-page' : '' }}">
                 <x-feedback-host />
                 <a class="auth-home-link" href="{{ route('home') }}">
-                    <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3.5 10 8.5-7 8.5 7M5.5 9v11h13V9M9.5 20v-6h5v6" /></svg>
+                    <x-icon name="beranda" class="" />
                     Kembali ke beranda
                 </a>
                 {{ $slot }}

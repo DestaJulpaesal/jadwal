@@ -13,6 +13,7 @@ use App\Support\Feedback;
 use App\Support\Rupiah;
 use App\Support\UserClock;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\URL;
 use Illuminate\Validation\Rule;
 
 class GoalController extends Controller
@@ -171,7 +172,47 @@ class GoalController extends Controller
             }
         });
 
-        return Feedback::success(back(), __('ui.feedback.goal_progress_undone'));
+        $undoAction = [
+            'label' => 'Urungkan',
+            'url' => URL::temporarySignedRoute(
+                'user.goals.updates.restore',
+                now()->addDay(),
+                [
+                    'goal' => $goal->id,
+                    'goalUpdate' => $goalUpdate->id,
+                    'goal_status' => $goal->status->value,
+                ]
+            ),
+            'method' => 'POST',
+        ];
+
+        return Feedback::success(back(), __('ui.feedback.goal_progress_undone'), $undoAction);
+    }
+
+    public function restoreUpdate(Request $request, int $goalId, int $goalUpdateId)
+    {
+        $goal = $request->user()->goals()->findOrFail($goalId);
+        $this->authorize('update', $goal);
+        $goalUpdate = $request->user()->goalUpdates()
+            ->withTrashed()
+            ->where('goal_id', $goal->id)
+            ->findOrFail($goalUpdateId);
+        abort_unless($goalUpdate->trashed(), 404);
+        $goalStatus = GoalStatus::tryFrom((string) $request->query('goal_status'));
+        abort_unless(in_array($goalStatus, [GoalStatus::Active, GoalStatus::Achieved], true), 404);
+
+        Db::immediate(function () use ($request, $goal, $goalUpdate, $goalStatus): void {
+            $lockedGoal = $request->user()->goals()->lockForUpdate()->findOrFail($goal->id);
+            $lockedUpdate = $request->user()->goalUpdates()
+                ->withTrashed()
+                ->lockForUpdate()
+                ->findOrFail($goalUpdate->id);
+            abort_unless($lockedUpdate->goal_id === $lockedGoal->id && $lockedUpdate->trashed(), 404);
+            $lockedUpdate->restore();
+            $lockedGoal->update(['status' => $goalStatus]);
+        });
+
+        return Feedback::success(back(), __('ui.feedback.goal_progress_restored'));
     }
 
     public function markAchieved(Goal $goal, \App\Services\GoalProgress $progress)
@@ -193,9 +234,15 @@ class GoalController extends Controller
         return Feedback::success(back(), __('ui.feedback.goal_archived'));
     }
 
-    public function restore(Goal $goal)
+    public function restore(Request $request, int $goalId)
     {
+        $goal = $request->user()->goals()->withTrashed()->findOrFail($goalId);
         $this->authorize('update', $goal);
+        if ($goal->trashed()) {
+            $goal->restore();
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
         abort_unless($goal->status === GoalStatus::Archived, 404);
         $goal->update(['status' => GoalStatus::Active]);
 
@@ -208,6 +255,10 @@ class GoalController extends Controller
         abort_unless($goal->status === GoalStatus::Archived, 404);
         Db::immediate(fn () => $goal->delete());
 
-        return Feedback::success(back(), __('ui.feedback.record_deleted'));
+        return Feedback::success(back(), __('ui.feedback.record_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.goals.restore', $goal->id),
+            'method' => 'POST',
+        ]);
     }
 }

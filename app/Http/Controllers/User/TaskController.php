@@ -19,6 +19,7 @@ use App\Support\Feedback;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
+use Illuminate\Support\Facades\URL;
 
 class TaskController extends Controller
 {
@@ -42,7 +43,9 @@ class TaskController extends Controller
                 'nullable',
                 'integer',
                 Rule::exists('categories', 'id')->where(
-                    fn ($query) => $query->whereNull('user_id')->orWhere('user_id', $request->user()->id)
+                    fn ($query) => $query->whereNull('deleted_at')->where(function ($query) use ($request) {
+                        $query->whereNull('user_id')->orWhere('user_id', $request->user()->id);
+                    })
                 ),
             ],
             'priority' => ['nullable', Rule::enum(TaskPriority::class)],
@@ -191,9 +194,10 @@ class TaskController extends Controller
             $task = $request->user()->tasks()->lockForUpdate()->findOrFail($task->id);
 
             if ($task->status()->where('is_completed', true)->exists()) {
-                return ['already_completed' => true];
+                return ['already_completed' => true, 'previous_status_id' => null];
             }
 
+            $previousStatusId = $task->task_status_id;
             $task->update([
                 'task_status_id' => $completedStatus->id,
                 'completed_at' => $this->taskCompletion->forStatusTransition(false, true, null),
@@ -203,6 +207,7 @@ class TaskController extends Controller
 
             return [
                 'already_completed' => false,
+                'previous_status_id' => $previousStatusId,
                 'recurrence_stop_reason' => $nextTask === null
                     ? $this->taskRecurrence->stopReason($completedTask, $request->user())
                     : null,
@@ -218,24 +223,127 @@ class TaskController extends Controller
         }
 
         $message = $this->recurrenceStopMessage($result['recurrence_stop_reason'], $task);
+        $undoUrl = URL::temporarySignedRoute(
+            'user.tasks.undo-complete',
+            now()->addMinutes(10),
+            ['task' => $task->id, 'status_id' => $result['previous_status_id']]
+        );
+        $undoAction = ['label' => 'Urungkan', 'url' => $undoUrl, 'method' => 'PATCH'];
 
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => $message ?? __('ui.feedback.task_completed'),
                 'status' => $completedStatus->name,
+                'undo' => $undoAction,
             ]);
         }
 
-        return Feedback::success(back(), $message ?? __('ui.feedback.task_completed'));
+        return Feedback::success(back(), $message ?? __('ui.feedback.task_completed'), $undoAction);
     }
 
     public function destroy(Task $task)
     {
         $this->authorize('delete', $task);
 
-        $this->taskBulkOperations->deleteTaskOnly($task, auth()->user());
+        $this->taskBulkOperations->deleteTaskOnly($task);
 
-        return Feedback::success(redirect()->route('user.tasks.index'), __('ui.feedback.task_deleted'));
+        return Feedback::success(
+            redirect()->route('user.tasks.index'),
+            __('ui.feedback.task_deleted'),
+            $this->taskRestoreAction($task->id)
+        );
+    }
+
+    public function restore(Request $request, int $taskId)
+    {
+        $task = $request->user()->tasks()->withTrashed()->findOrFail($taskId);
+        $this->authorize('restore', $task);
+        abort_unless($task->trashed(), 404);
+
+        DatabaseTransaction::immediate(
+            fn () => $request->user()->tasks()
+                ->withTrashed()
+                ->whereKey($task->id)
+                ->lockForUpdate()
+                ->firstOrFail()
+                ->restore()
+        );
+
+        return Feedback::success(
+            redirect()->route('user.tasks.index'),
+            __('ui.feedback.task_restored')
+        );
+    }
+
+    public function restoreMany(Request $request)
+    {
+        $taskIds = $request->validate([
+            'task_ids' => ['required', 'array', 'min:1', 'max:50'],
+            'task_ids.*' => ['required', 'integer', 'distinct'],
+        ])['task_ids'];
+
+        DatabaseTransaction::immediate(function () use ($request, $taskIds): void {
+            $tasks = $request->user()->tasks()
+                ->withTrashed()
+                ->whereIn('id', $taskIds)
+                ->orderBy('id')
+                ->lockForUpdate()
+                ->get();
+
+            abort_unless($tasks->count() === count($taskIds), 404);
+
+            foreach ($tasks as $task) {
+                $this->authorize('restore', $task);
+                abort_unless($task->trashed(), 404);
+                $task->restore();
+            }
+        });
+
+        return Feedback::success(
+            redirect()->route('user.tasks.index'),
+            __('ui.feedback.task_restored')
+        );
+    }
+
+    public function undoComplete(Request $request, Task $task)
+    {
+        $this->authorize('update', $task);
+        $statusId = $request->query('status_id');
+
+        if ($statusId !== null && ! ctype_digit((string) $statusId)) {
+            abort(404);
+        }
+
+        $restored = DatabaseTransaction::immediate(function () use ($request, $task, $statusId): bool {
+            $task = $request->user()->tasks()->lockForUpdate()->findOrFail($task->id);
+            if (! $task->status()->where('is_completed', true)->exists()) {
+                return false;
+            }
+
+            $status = $statusId === null
+                ? null
+                : TaskStatus::query()->whereKey($statusId)->where('is_completed', false)->first();
+            $status ??= TaskStatus::query()->where('is_completed', false)->orderBy('id')->first();
+
+            $task->update([
+                'task_status_id' => $status?->id,
+                'completed_at' => null,
+            ]);
+
+            return true;
+        });
+
+        if (! $restored) {
+            return Feedback::info(
+                redirect()->route('user.tasks.index'),
+                __('ui.feedback.task_not_completed')
+            );
+        }
+
+        return Feedback::success(
+            redirect()->route('user.tasks.index'),
+            __('ui.feedback.task_completion_undone')
+        );
     }
 
     public function destroySeries(Task $task)
@@ -272,6 +380,20 @@ class TaskController extends Controller
         $message = $action === 'delete'
             ? __('ui.feedback.task_bulk_deleted')
             : __('ui.feedback.task_bulk_updated');
+        $undoAction = null;
+        if ($action === 'delete' && $result['deleted_task_ids'] !== []) {
+            $undoAction = count($result['deleted_task_ids']) === 1
+                ? $this->taskRestoreAction($result['deleted_task_ids'][0])
+                : [
+                    'label' => 'Urungkan',
+                    'url' => route('user.tasks.restore-many'),
+                    'method' => 'POST',
+                    'fields' => array_map(
+                        static fn (int $taskId): array => ['name' => 'task_ids[]', 'value' => $taskId],
+                        $result['deleted_task_ids']
+                    ),
+                ];
+        }
         if ($result['recurrence_stop_reasons'] !== []) {
             $message .= ' '.__('ui.feedback.task_bulk_recurrence_stopped', [
                 'count' => count($result['recurrence_stop_reasons']),
@@ -280,7 +402,8 @@ class TaskController extends Controller
 
         return Feedback::success(
             redirect()->route('user.tasks.index'),
-            $message
+            $message,
+            $undoAction
         );
     }
 
@@ -317,6 +440,15 @@ class TaskController extends Controller
             'invalid_schedule' => __('ui.feedback.task_recurrence_unavailable'),
             default => null,
         };
+    }
+
+    private function taskRestoreAction(int $taskId): array
+    {
+        return [
+            'label' => 'Urungkan',
+            'url' => route('user.tasks.restore', $taskId),
+            'method' => 'POST',
+        ];
     }
 
     private function availableCategories(User $user)

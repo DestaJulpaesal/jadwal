@@ -32,8 +32,8 @@ class MoneyPageData
             'month' => ['nullable', 'date_format:Y-m'],
             'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets'])],
             'status' => ['nullable', Rule::in(['active', 'archived'])],
-            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $user->id)],
-            'category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $user->id)],
+            'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $user->id)->whereNull('deleted_at')],
+            'category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $user->id)->whereNull('deleted_at')],
             'type' => ['nullable', Rule::in(array_column(TransactionType::cases(), 'value'))],
             'search' => ['nullable', 'string', 'max:100'],
         ]);

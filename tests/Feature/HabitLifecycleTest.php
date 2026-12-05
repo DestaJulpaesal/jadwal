@@ -60,6 +60,44 @@ class HabitLifecycleTest extends TestCase
         }
     }
 
+    public function test_habit_icon_can_be_selected_updated_and_is_validated(): void
+    {
+        $user = User::factory()->create();
+        $habitData = [
+            'title' => 'Minum air',
+            'frequency' => HabitFrequency::Daily->value,
+            'starts_on' => now()->toDateString(),
+            'icon' => 'ic-music',
+        ];
+
+        $this->actingAs($user)
+            ->post(route('user.habits.store'), $habitData)
+            ->assertRedirect(route('user.habits.index'));
+
+        $habit = $user->habits()->firstOrFail();
+        $this->assertSame('ic-music', $habit->icon);
+
+        $this->put(route('user.habits.update', $habit), array_merge($habitData, [
+            'icon' => 'ic-book',
+        ]))->assertRedirect(route('user.habits.index'));
+
+        $this->assertDatabaseHas('habits', [
+            'id' => $habit->id,
+            'icon' => 'ic-book',
+        ]);
+
+        $this->from(route('user.habits.edit', $habit))
+            ->put(route('user.habits.update', $habit), array_merge($habitData, [
+                'icon' => 'not-an-icon',
+            ]))
+            ->assertSessionHasErrors('icon');
+
+        $this->assertDatabaseHas('habits', [
+            'id' => $habit->id,
+            'icon' => 'ic-book',
+        ]);
+    }
+
     public function test_check_in_updates_existing_log_without_creating_duplicate(): void
     {
         $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-01 03:00:00', 'UTC'));
@@ -73,17 +111,52 @@ class HabitLifecycleTest extends TestCase
         $this->actingAs($user)->postJson(route('user.habits.check-in', $habit), [
             'status' => 'done',
             'log_date' => '2026-11-01',
-        ])->assertOk();
+        ])->assertOk()->assertJsonPath('undo.method', 'DELETE');
         $this->actingAs($user)->postJson(route('user.habits.check-in', $habit), [
             'status' => 'skipped',
             'log_date' => '2026-11-01',
-        ])->assertOk();
+        ])->assertOk()->assertJsonMissingPath('undo');
 
         $this->assertDatabaseCount('habit_logs', 1);
         $this->assertDatabaseHas('habit_logs', [
             'habit_id' => $habit->id,
             'log_date' => '2026-11-01',
             'status' => 'skipped',
+        ]);
+    }
+
+    public function test_new_check_in_can_be_undone_without_removing_a_preexisting_log(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-01 03:00:00', 'UTC'));
+        $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+        $habit = $user->habits()->create([
+            'title' => 'Kebiasaan baru',
+            'frequency' => HabitFrequency::Daily,
+            'starts_on' => '2026-10-01',
+        ]);
+
+        $response = $this->actingAs($user)->postJson(route('user.habits.check-in', $habit), [
+            'status' => 'done',
+            'log_date' => '2026-11-01',
+        ])->assertOk();
+        $logId = $user->habitLogs()->where('habit_id', $habit->id)->whereDate('log_date', '2026-11-01')->firstOrFail()->id;
+
+        $this->deleteJson($response->json('undo.url'), [
+            'log_date' => $response->json('undo.fields.0.value'),
+        ])
+            ->assertOk()
+            ->assertJsonPath('status', 'cancelled');
+
+        $this->assertSoftDeleted('habit_logs', ['habit_id' => $habit->id, 'log_date' => '2026-11-01']);
+        $this->postJson(route('user.habits.check-in', $habit), [
+            'status' => 'done',
+            'log_date' => '2026-11-01',
+        ])->assertOk();
+        $this->assertDatabaseHas('habit_logs', [
+            'id' => $logId,
+            'habit_id' => $habit->id,
+            'log_date' => '2026-11-01',
+            'deleted_at' => null,
         ]);
     }
 

@@ -161,7 +161,7 @@ class WalletAdjustmentTest extends TestCase
             ->assertRedirect()
             ->assertSessionHas('feedback.message', __('ui.feedback.transaction_deleted'));
 
-        $this->assertDatabaseMissing('transactions', ['id' => $adjustment->id]);
+        $this->assertSoftDeleted('transactions', ['id' => $adjustment->id]);
         $this->assertSame(100_000, app(WalletBalance::class)->forWallet($wallet));
     }
 

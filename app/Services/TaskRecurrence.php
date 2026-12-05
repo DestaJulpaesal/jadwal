@@ -17,7 +17,7 @@ class TaskRecurrence
 
         $timezone = $user->timezone;
         $seriesId = $task->recurrence_parent_id ?? $task->id;
-        $seriesRoot = $user->tasks()->find($seriesId);
+        $seriesRoot = $user->tasks()->withTrashed()->find($seriesId);
 
         if (! $seriesRoot) {
             $seriesId = $task->id;
@@ -53,7 +53,7 @@ class TaskRecurrence
             )->utc()
             : null;
 
-        return $user->tasks()->firstOrCreate(
+        $nextTask = $user->tasks()->withTrashed()->firstOrCreate(
             [
                 'recurrence_parent_id' => $seriesId,
                 'occurrence_date' => $nextDate->toDateString(),
@@ -72,6 +72,8 @@ class TaskRecurrence
                 'recurrence_anchor_day' => $task->recurrence_anchor_day,
             ]
         );
+
+        return $nextTask->trashed() ? null : $nextTask;
     }
 
     public function stopReason(Task $task, User $user): ?string
@@ -86,7 +88,7 @@ class TaskRecurrence
         }
 
         $seriesId = $task->recurrence_parent_id ?? $task->id;
-        $seriesRoot = $user->tasks()->find($seriesId) ?? $task;
+        $seriesRoot = $user->tasks()->withTrashed()->find($seriesId) ?? $task;
         $anchorDay = max(1, min(31, $seriesRoot->recurrence_anchor_day ?? $this->scheduleDate($seriesRoot, $user->timezone)->day));
         $nextDate = $this->nextOccurrenceDate($task, $user, $anchorDay);
 

@@ -37,7 +37,7 @@ export const initializeTaskBulkActions = () => {
         }
 
         const actionButton = document.querySelector('[data-bulk-action-submit]');
-        const deleteButton = document.querySelector('[data-bulk-delete-submit] button');
+        const deleteButton = document.querySelector('[data-bulk-delete-submit]');
         if (actionButton) {
             actionButton.disabled = selectedIds.length === 0;
         }

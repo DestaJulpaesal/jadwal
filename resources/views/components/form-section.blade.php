@@ -5,7 +5,7 @@
     <div class="form-card-head" aria-hidden="true">
         <span class="form-card-badge">
             @if ($icon)
-                <x-concept-icon :name="$icon" class="h-6 w-6" />
+                <x-icon :name="$icon" class="h-6 w-6" />
             @else
                 <span class="form-card-step"></span>
             @endif

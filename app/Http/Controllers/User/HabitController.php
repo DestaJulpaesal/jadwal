@@ -146,24 +146,42 @@ class HabitController extends Controller
             abort_unless(in_array(\Illuminate\Support\Carbon::parse($date)->dayOfWeekIso, array_map('intval', $habit->weekdays ?? []), true), 422, __('ui.feedback.habit_not_scheduled'));
         }
 
-        DatabaseTransaction::immediate(function () use ($request, $habit, $date, $data): void {
-            $request->user()->habitLogs()->updateOrCreate(
-                ['habit_id' => $habit->id, 'log_date' => $date],
-                [
-                    'status' => $data['status'],
-                    'value' => $data['value'] ?? ($data['status'] === HabitLogStatus::Done->value ? $habit->goal_value : null),
-                    'duration_minutes' => $data['status'] === HabitLogStatus::Done->value ? ($data['duration_minutes'] ?? null) : null,
-                    'performed_at' => $data['status'] === HabitLogStatus::Done->value ? ($data['performed_at'] ?? null) : null,
-                    'note' => $data['note'] ?? null,
-                ]
-            );
+        $created = DatabaseTransaction::immediate(function () use ($request, $habit, $date, $data): bool {
+            $log = $request->user()->habitLogs()->withTrashed()->firstOrNew([
+                'habit_id' => $habit->id,
+                'log_date' => $date,
+            ]);
+            $created = ! $log->exists || $log->trashed();
+            if ($log->trashed()) {
+                $log->restore();
+            }
+            $log->fill([
+                'status' => $data['status'],
+                'value' => $data['value'] ?? ($data['status'] === HabitLogStatus::Done->value ? $habit->goal_value : null),
+                'duration_minutes' => $data['status'] === HabitLogStatus::Done->value ? ($data['duration_minutes'] ?? null) : null,
+                'performed_at' => $data['status'] === HabitLogStatus::Done->value ? ($data['performed_at'] ?? null) : null,
+                'note' => $data['note'] ?? null,
+            ]);
+            $log->save();
+
+            return $created;
         });
 
         if ($request->expectsJson()) {
-            return response()->json([
+            $response = [
                 'message' => __('ui.feedback.habit_logged'),
                 'status' => $data['status'],
-            ]);
+            ];
+            if ($created) {
+                $response['undo'] = [
+                    'label' => 'Urungkan',
+                    'url' => route('user.habits.check-in.cancel', $habit),
+                    'method' => 'DELETE',
+                    'fields' => [['name' => 'log_date', 'value' => $date]],
+                ];
+            }
+
+            return response()->json($response);
         }
 
         return Feedback::success(back(), __('ui.feedback.habit_logged'));
@@ -182,16 +200,65 @@ class HabitController extends Controller
         );
         abort_if($date > $today, 422, __('ui.feedback.habit_date_future'));
         abort_if($date < $habit->starts_on->toDateString(), 422, __('ui.feedback.habit_date_before_start'));
-        $request->user()->habitLogs()->where('habit_id', $habit->id)->where('log_date', $date)->delete();
+        $log = $request->user()->habitLogs()
+            ->where('habit_id', $habit->id)
+            ->where('log_date', $date)
+            ->firstOrFail();
+        $log->delete();
+        $undoAction = [
+            'label' => 'Urungkan',
+            'url' => route('user.habits.logs.restore', [$habit->id, $log->id]),
+            'method' => 'POST',
+        ];
 
         if ($request->expectsJson()) {
             return response()->json([
                 'message' => __('ui.feedback.habit_log_cancelled'),
                 'status' => 'cancelled',
+                'undo' => $undoAction,
             ]);
         }
 
-        return Feedback::success(back(), __('ui.feedback.habit_log_cancelled'));
+        return Feedback::success(back(), __('ui.feedback.habit_log_cancelled'), $undoAction);
+    }
+
+    public function restoreCheckIn(Request $request, int $habitId, int $logId, UserClock $clock)
+    {
+        $habit = $request->user()->habits()->findOrFail($habitId);
+        $this->authorize('update', $habit);
+        $log = $request->user()->habitLogs()
+            ->withTrashed()
+            ->where('habit_id', $habit->id)
+            ->findOrFail($logId);
+        abort_unless($log->trashed(), 404);
+        abort_if(
+            $request->user()->habitLogs()
+                ->where('habit_id', $habit->id)
+                ->where('log_date', $log->log_date->toDateString())
+                ->exists(),
+            409,
+            __('ui.feedback.habit_log_already_restored')
+        );
+
+        $today = $clock->date($request->user());
+        abort_if($log->log_date->toDateString() > $today, 422, __('ui.feedback.habit_date_future'));
+        abort_if(
+            $log->log_date->toDateString() < \Illuminate\Support\Carbon::parse($today)->subDays(7)->toDateString()
+                || $log->log_date->toDateString() < $habit->starts_on->toDateString(),
+            422,
+            __('ui.feedback.habit_date_too_old')
+        );
+
+        DatabaseTransaction::immediate(function () use ($request, $log): void {
+            $lockedLog = $request->user()->habitLogs()
+                ->withTrashed()
+                ->lockForUpdate()
+                ->findOrFail($log->id);
+            abort_unless($lockedLog->trashed(), 404);
+            $lockedLog->restore();
+        });
+
+        return Feedback::success(back(), __('ui.feedback.habit_log_restored'));
     }
 
     public function archive(Habit $habit)
@@ -203,9 +270,15 @@ class HabitController extends Controller
         return Feedback::success(redirect()->route('user.habits.index'), __('ui.feedback.habit_archived'));
     }
 
-    public function restore(Habit $habit)
+    public function restore(Request $request, int $habitId)
     {
+        $habit = $request->user()->habits()->withTrashed()->findOrFail($habitId);
         $this->authorize('update', $habit);
+        if ($habit->trashed()) {
+            $habit->restore();
+
+            return Feedback::success(back(), __('ui.feedback.record_restored'));
+        }
         abort_unless($habit->archived_at !== null, 404);
         $habit->update(['archived_at' => null]);
 
@@ -218,7 +291,15 @@ class HabitController extends Controller
         abort_unless($habit->archived_at !== null, 404);
         DatabaseTransaction::immediate(fn () => $habit->delete());
 
-        return Feedback::success(redirect()->route('user.habits.index'), __('ui.feedback.record_deleted'));
+        return Feedback::success(
+            redirect()->route('user.habits.index'),
+            __('ui.feedback.record_deleted'),
+            [
+                'label' => 'Urungkan',
+                'url' => route('user.habits.restore', $habit->id),
+                'method' => 'POST',
+            ]
+        );
     }
 
     private function normalizeFrequencyData(array $data): array

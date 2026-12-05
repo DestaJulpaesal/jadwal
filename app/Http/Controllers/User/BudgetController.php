@@ -14,7 +14,19 @@ class BudgetController extends Controller
 {
     public function store(SaveBudgetRequest $request)
     {
-        $request->user()->budgets()->create($request->validated());
+        $data = $request->validated();
+        $budget = $request->user()->budgets()
+            ->withTrashed()
+            ->where('money_category_id', $data['money_category_id'])
+            ->where('month', $data['month'])
+            ->first();
+
+        if ($budget?->trashed()) {
+            $budget->update(['amount' => $data['amount']]);
+            $budget->restore();
+        } elseif (! $budget) {
+            $request->user()->budgets()->create($data);
+        }
 
         return Feedback::success(back(), __('ui.feedback.budget_saved'));
     }
@@ -34,7 +46,21 @@ class BudgetController extends Controller
         abort_if($budget->user_id !== $request->user()->id, 404);
         $budget->delete();
 
-        return Feedback::success(back(), __('ui.feedback.budget_deleted'));
+        return Feedback::success(back(), __('ui.feedback.budget_deleted'), [
+            'label' => 'Urungkan',
+            'url' => route('user.budgets.restore', $budget->id),
+            'method' => 'POST',
+        ]);
+    }
+
+    public function restore(Request $request, int $budgetId)
+    {
+        $budget = $request->user()->budgets()->withTrashed()->findOrFail($budgetId);
+        $this->authorize('update', $budget);
+        abort_unless($budget->trashed(), 404);
+        $budget->restore();
+
+        return Feedback::success(back(), __('ui.feedback.budget_restored'));
     }
 
     public function copyPrevious(Request $request)
