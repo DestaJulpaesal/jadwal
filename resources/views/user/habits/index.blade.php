@@ -102,7 +102,7 @@
                                     <x-button variant="secondary" class="habit-main-action">Batalkan catatan hari ini</x-button>
                                 </form>
                             @else
-                                <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex flex-wrap items-center gap-2" data-optimistic-action="habit-checkin">
+                                <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex flex-wrap items-center gap-2" data-optimistic-action="habit-checkin" data-offline-queue data-offline-queue-label="Centang: {{ $habit->title }}">
                                     @csrf
                                     <input type="hidden" name="log_date" value="{{ $today }}">
                                     <input type="hidden" name="status" value="done">
@@ -186,7 +186,7 @@
                                                 <x-button class="mt-1 min-h-11 font-medium text-primary-800 underline">Batalkan</x-button>
                                             </form>
                                         @else
-                                            <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" data-optimistic-action="habit-checkin">
+                                            <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" data-optimistic-action="habit-checkin" data-offline-queue data-offline-queue-label="Centang: {{ $habit->title }}">
                                                 @csrf
                                                 <input type="hidden" name="log_date" value="{{ $logDate }}">
                                                 <input type="hidden" name="status" value="done">

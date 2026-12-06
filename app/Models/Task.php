@@ -49,6 +49,7 @@ class Task extends Model
         'recurrence_anchor_day',
         'recurrence_parent_id',
         'occurrence_date',
+        'client_uuid',
     ];
 
     /** @return BelongsTo<User, $this> */

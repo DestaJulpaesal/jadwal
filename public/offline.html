@@ -2,34 +2,58 @@
 <html lang="id">
 <head>
     <meta charset="utf-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
     <meta name="theme-color" content="#f6f3ff">
     <title>Sedang offline · Jadwal Harian</title>
     <style>
-        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #1d2925; background: #f6f3ff; }
-        body { box-sizing: border-box; display: grid; min-height: 100vh; margin: 0; padding: 1.5rem; place-items: center; }
-        main { width: min(100%, 28rem); padding: 2rem; border: 1px solid #dce4df; border-radius: 1rem; background: #fff; }
-        h1 { margin-top: 0; font-size: 1.5rem; }
-        p { line-height: 1.6; color: #52615b; }
+        :root { color-scheme: light; font-family: system-ui, sans-serif; color: #201b3d; background: #f6f3ff; }
+        body { box-sizing: border-box; display: grid; min-height: 100vh; margin: 0; padding: 1rem; place-items: center; }
+        main { width: min(100%, 30rem); padding: 1.5rem; border: 1px solid #d8d1f4; border-radius: 1rem; background: #fff; }
+        h1, h2 { margin-top: 0; }
+        h1 { font-size: 1.5rem; }
+        h2 { font-size: 1.1rem; }
+        p { line-height: 1.6; color: #514d68; }
+        label { display: block; margin-top: 1rem; font-weight: 600; }
+        input { box-sizing: border-box; width: 100%; min-height: 2.75rem; margin-top: .35rem; padding: .5rem .75rem; border: 1px solid #8a83aa; border-radius: .5rem; color: inherit; font: inherit; }
         button { display: inline-flex; min-height: 2.75rem; align-items: center; padding: 0 1rem; border: 0; border-radius: .5rem; background: #5b48c8; color: #fff; font: inherit; font-weight: 600; cursor: pointer; }
-        button:focus-visible { outline: 3px solid #174e3a; outline-offset: 3px; }
+        button:focus-visible, input:focus-visible { outline: 3px solid #174e3a; outline-offset: 3px; }
+        button:disabled { opacity: .6; cursor: not-allowed; }
+        form button { margin-top: 1rem; }
+        li { margin-block: .5rem; overflow-wrap: anywhere; }
+        [hidden] { display: none !important; }
         @media (prefers-color-scheme: dark) {
             :root { color-scheme: dark; color: #f2efff; background: #15122b; }
             main { border-color: #3a3554; background: #211d3a; }
             p { color: #c3bddb; }
+            input { border-color: #81799f; background: #15122b; }
             button { background: #c7baff; color: #211d3a; }
-            button:focus-visible { outline-color: #c7baff; }
+            button:focus-visible, input:focus-visible { outline-color: #c7baff; }
         }
+        @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; } }
     </style>
+    <script src="/offline.js" defer></script>
 </head>
 <body>
     <main>
         <h1>Kamu sedang offline</h1>
-        <p>Data tersimpan di server aman. Sambungkan kembali ke internet, lalu coba buka halaman ini lagi.</p>
-        <button type="button" id="retry">Coba lagi</button>
+        <p>Catatan tugas baru bisa disimpan di perangkat ini dan dikirim saat koneksi kembali. Perubahan lain yang sudah kamu antrekan akan tetap tersimpan.</p>
+        <p id="offline-status" role="status" aria-live="polite">Memeriksa antrean offline...</p>
+        <form id="offline-task-form">
+            <label for="offline-task-title">Tugas baru</label>
+            <input id="offline-task-title" name="title" maxlength="255" required autocomplete="off" placeholder="Contoh: Belajar 20 menit">
+            <label for="offline-task-date">Tanggal jatuh tempo (opsional)</label>
+            <input id="offline-task-date" name="due_date" type="date">
+            <button type="submit">Simpan tugas di perangkat</button>
+        </form>
+        <section aria-labelledby="queued-heading">
+            <h2 id="queued-heading" class="mt-4">Belum tersinkron</h2>
+            <ul id="offline-queue-list"></ul>
+        </section>
+        <section aria-labelledby="habits-heading">
+            <h2 id="habits-heading">Kebiasaan hari ini</h2>
+            <ul id="offline-habit-list"></ul>
+        </section>
+        <button type="button" id="offline-retry">Coba buka aplikasi lagi</button>
     </main>
-    <script>
-        document.getElementById('retry').addEventListener('click', () => window.location.reload());
-    </script>
 </body>
 </html>

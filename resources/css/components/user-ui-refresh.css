@@ -367,6 +367,18 @@ body.user-app .global-search-button svg {
     height: 20px;
 }
 
+body.user-app button.global-search-input {
+    cursor: pointer;
+    font: inherit;
+}
+
+body.user-app .search-result-active,
+body.user-app .global-search-result:hover,
+body.user-app .global-search-result:focus-visible {
+    background: var(--color-primary-50);
+    outline: none;
+}
+
 body.user-app #mobileNavigationMenu {
     right: 0;
     bottom: 0;

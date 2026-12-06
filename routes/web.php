@@ -108,6 +108,11 @@ Route::middleware($dashboardMiddleware)->group(function () {
         Route::get('/streak', StreakController::class)->name('streak');
         Route::view('/application', 'user.application')->name('application');
         Route::get('/more', fn () => redirect()->route('profile.edit'))->name('more');
+        Route::get('/sync/token', fn (Illuminate\Http\Request $request) => response()->json([
+            'token' => csrf_token(),
+            'user_id' => $request->user()->id,
+        ])
+            ->header('Cache-Control', 'no-store, private'))->name('sync.token');
         Route::get('/search', SearchController::class)->name('search');
         Route::patch('tasks/{task}/complete', [UserTaskController::class, 'complete'])->middleware('throttle:60,1')->name('tasks.complete');
         Route::patch('tasks/{task}/undo-complete', [UserTaskController::class, 'undoComplete'])->middleware('signed')->name('tasks.undo-complete');

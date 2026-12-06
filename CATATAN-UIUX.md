@@ -84,7 +84,7 @@
 - View dashboard dipecah ke `resources/views/user/partials/dashboard/`. Onboarding dipindah ke Ringkasan, hero dipadatkan, empty state memakai ikon Konsep B, dan data finance/target/agenda hanya dimuat saat section terkait ditampilkan.
 - `agendaByDay` yang tidak digunakan dihapus dari proses dashboard; daftar tugas tetap memakai eager loading kategori/status. Urutan tanggal pada data `todayTasks` tidak berubah, sementara daftar fokus memakai `todayFocusTasks`.
 - Verifikasi Tahap 4: `php artisan test` lulus (376 tes, 2.577 assertions), build dan batas bundle lulus (JS 44,72 KB gzip / 50 KB; CSS 28,94 KB gzip / 36 KB), Pint dan `git diff --check` lulus.
-- Pemeriksaan visual dashboard login pada viewport 360×640 masih tertunda karena browser yang tersedia tidak memiliki sesi login; kriteria ukuran layar tersebut belum diklaim lulus.
+- Simulasi browser terautentikasi pada viewport 360×640 memverifikasi judul "Hari ini" terlihat (batas bawah sekitar 507 px dari tinggi 640 px); perangkat HP fisik belum diuji.
 
 ## Tahap 1 Daily Schedule: Ikon dan Kontras
 
@@ -150,3 +150,14 @@ Verifikasi tahap ini: 63 tes terkait lulus (415 assertions), `npm run build`, `n
   - Belum ada antarmukanya. Perlu kotak input, route, dan layar konfirmasi yang mengisi form tugas/kebiasaan/transaksi dari hasil parser.
 - PWA: `public/manifest.webmanifest` dan ikon maskot di `public/icons` (192, 512, maskable, apple-touch); metadata manifest dan ikon Apple sudah dipasang lewat `layouts.partials.pwa-head` di `layouts/base`.
 - Quick-add parser belum memiliki antarmuka, route, atau layar konfirmasi; baru helper parsing dan tes unit yang termasuk dalam patch.
+
+## Pencarian cepat dan antrean offline (2026-12-06)
+
+- Pencarian cepat dapat dibuka lewat `/`, `Ctrl+K`/`⌘+K`, atau tombol pencarian. Hasil memakai route pencarian yang sudah ada, debounce 250 ms, skeleton, panah atas/bawah, Enter, Escape, dan pemulihan fokus.
+- Antrean offline memakai IndexedDB per akun. Tugas, perubahan tugas, penyelesaian, check-in kebiasaan, serta tambah/ubah transaksi dapat diantrekan dari form yang sudah dibuka. Tugas dan kebiasaan sederhana juga bisa dicatat/ditandai dari halaman offline. UUID klien mencegah duplikasi pembuatan tugas/transaksi.
+- Sinkronisasi memakai token CSRF yang diminta ulang dan berjalan berurutan saat online; Background Sync dipakai bila browser mendukungnya. Kegagalan tetap tersimpan dan ditampilkan agar bisa dicoba lagi. Data antrean serta snapshot kebiasaan dibersihkan saat logout.
+- Detail penyimpanan, konflik, dan batasan offline: `docs/offline.md`.
+- Verifikasi otomatis ditambahkan di `tests/Feature/OfflineSyncTest.php` dan alur browser offline ditambahkan di `tests/e2e/user-flows.spec.mjs`. E2E kini mencakup halaman offline, pencatatan tugas/kebiasaan saat offline, sinkronisasi setelah online, dan undo hapus tugas.
+- Verifikasi akhir: `php artisan test` lulus (380 tes, 2.601 assertions); `npm run test:e2e` lulus (11 tes); `npm run check:bundle` lulus (JS 49,45/50 KB gzip, CSS 29,01/36 KB gzip); Pint dan `git diff --check` lulus.
+- Lighthouse 13.7 Accessibility: Dashboard, Tugas, Kebiasaan, dan form tambah tugas masing-masing mendapat skor 100; audit nama kontrol yang terlihat tidak cocok dengan accessible name juga bersih. CLI dijalankan sementara tanpa menambah dependency proyek.
+- Focus modal pencarian kini diarahkan ke input, dikembalikan ke pemicu saat ditutup, dan diuji dengan keyboard. Sisa verifikasi visual hanyalah pengujian pada perangkat HP fisik.

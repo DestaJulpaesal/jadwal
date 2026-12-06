@@ -8,7 +8,7 @@
         <div class="surface-card mt-3 p-5 sm:p-8">
             <x-form-hero eyebrow="Rencana baru" title="Tambah tugas" description="Tambahkan detail yang membantumu mengingat rencana ini." icon="tk" tone="violet" />
             <x-error-summary :errors="$errors->messages()" title="Tugas belum tersimpan. Periksa isian berikut:" />
-            <form method="POST" action="{{ route('user.tasks.store') }}" class="space-y-5" data-dirty-guard>
+            <form method="POST" action="{{ route('user.tasks.store') }}" class="space-y-5" data-dirty-guard data-offline-queue>
                 @csrf
                 @include('user.tasks.form')
                 <x-form-actions :cancel-url="route('user.tasks.index')" submit-label="Simpan tugas" submit-icon="tugas" loading-label="Menyimpan tugas…" />

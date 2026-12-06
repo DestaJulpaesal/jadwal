@@ -1,6 +1,7 @@
 <?php
 
 use App\Models\User;
+use App\Enums\HabitFrequency;
 use Illuminate\Contracts\Console\Kernel;
 use Illuminate\Support\Facades\Hash;
 
@@ -22,3 +23,9 @@ foreach (['E2E double-click task', 'E2E back-navigation task'] as $title) {
         'recurrence' => 'daily',
     ]);
 }
+
+$user->habits()->create([
+    'title' => 'E2E offline habit',
+    'frequency' => HabitFrequency::Daily,
+    'starts_on' => now()->toDateString(),
+]);

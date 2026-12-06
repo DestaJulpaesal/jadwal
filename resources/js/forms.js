@@ -1,4 +1,5 @@
 import { handleOptimisticAction } from './optimistic-actions';
+import { queueOfflineForm } from './offline-outbox';
 import { handleNavigationClick, showNavigationPending } from './nav';
 import { handlePasswordToggle } from './password';
 import { showErrorToast, showSuccessToast } from './toast';
@@ -551,7 +552,7 @@ const initializeForms = () => {
         handleNavigationClick(event);
     });
 
-    document.addEventListener('submit', (event) => {
+    document.addEventListener('submit', async (event) => {
         const form = event.target;
 
         if (!(form instanceof HTMLFormElement)) {
@@ -568,6 +569,20 @@ const initializeForms = () => {
 
         if (!navigator.onLine) {
             event.preventDefault();
+            if (form.hasAttribute('data-offline-queue')) {
+                try {
+                    await queueOfflineForm(form, event.submitter);
+                    if (form.matches('form[data-dirty-guard]')) {
+                        window.updateDirtyFormBaseline(form);
+                    }
+                    showSuccessToast('Disimpan di perangkat ini dan akan disinkronkan saat online.');
+                } catch (error) {
+                    console.error('Offline form could not be queued.', error);
+                    showErrorToast(error instanceof Error ? error.message : 'Perubahan tidak berhasil disimpan.');
+                }
+                return;
+            }
+
             const networkBanner = document.querySelector('[data-network-banner]');
             if (networkBanner) {
                 networkBanner.hidden = false;

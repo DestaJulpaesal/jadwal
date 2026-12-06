@@ -81,6 +81,20 @@ class GlobalSearchTest extends TestCase
             ->assertSee('Kata kunci pencarian maksimal 100 karakter.');
     }
 
+    public function test_authenticated_layout_exposes_an_accessible_keyboard_search_palette(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->get(route('user.dashboard'))
+            ->assertOk()
+            ->assertSee('data-search-palette', false)
+            ->assertSee('data-search-open', false)
+            ->assertSee('aria-keyshortcuts="Control+K Meta+K /"', false)
+            ->assertSee('id="quick-search-results" role="listbox"', false)
+            ->assertSee('Pintasan:');
+    }
+
     public function test_search_treats_like_wildcards_as_literal_characters(): void
     {
         $user = User::factory()->create();

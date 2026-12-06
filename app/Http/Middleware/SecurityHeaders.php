@@ -34,7 +34,10 @@ class SecurityHeaders
         }
 
         if ($request->user()) {
-            $response->headers->set('Cache-Control', 'private, no-cache');
+            $response->headers->set(
+                'Cache-Control',
+                $request->routeIs('user.sync.token') ? 'private, no-store' : 'private, no-cache'
+            );
         }
 
         if (app()->environment('production') && $request->isSecure()) {

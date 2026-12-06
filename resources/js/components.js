@@ -36,7 +36,10 @@ Alpine.data('modal', (initiallyShown = false) => ({
             document.body.classList.toggle('overflow-y-hidden', isShown);
 
             if (isShown && this.$el.hasAttribute('data-focusable')) {
-                window.setTimeout(() => this.focusables()[0]?.focus(), 100);
+                window.setTimeout(() => {
+                    const initialFocus = this.$el.querySelector('[data-modal-autofocus]');
+                    (initialFocus ?? this.focusables()[0])?.focus();
+                }, 100);
             }
         });
     },

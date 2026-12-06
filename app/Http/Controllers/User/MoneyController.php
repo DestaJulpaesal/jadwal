@@ -281,8 +281,26 @@ class MoneyController extends Controller
     {
         $this->authorize('create', Transaction::class);
         $data = $this->validatedTransactionData($request);
+        $clientUuid = $data['client_uuid'] ?? null;
+        unset($data['client_uuid']);
 
-        DatabaseTransaction::immediate(fn () => $request->user()->transactions()->create($data));
+        DatabaseTransaction::immediate(function () use ($request, $data, $clientUuid): void {
+            $attributes = [...$data, 'client_uuid' => $clientUuid];
+            if ($clientUuid !== null) {
+                $request->user()->transactions()->withTrashed()->createOrFirst(
+                    ['client_uuid' => $clientUuid],
+                    $attributes
+                );
+
+                return;
+            }
+
+            $request->user()->transactions()->create($attributes);
+        });
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('ui.feedback.transaction_created')]);
+        }
 
         return Feedback::success(back(), __('ui.feedback.transaction_created'));
     }
@@ -322,7 +340,12 @@ class MoneyController extends Controller
         }
 
         $data = $this->validatedTransactionData($request);
+        unset($data['client_uuid']);
         DatabaseTransaction::immediate(fn () => $transaction->update($data));
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => __('ui.feedback.transaction_updated')]);
+        }
 
         return Feedback::success(redirect()->route('user.money.index', [
             'section' => 'transactions',
@@ -391,6 +414,7 @@ class MoneyController extends Controller
                 'before_or_equal:'.$this->transactionDateLimit($request),
             ],
             'note' => ['nullable', 'string', 'max:255'],
+            'client_uuid' => ['nullable', 'uuid'],
         ]);
         if ($data['type'] === TransactionType::Transfer->value) {
             $request->validate(['to_wallet_id' => ['required', 'different:wallet_id']]);

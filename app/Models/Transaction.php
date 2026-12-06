@@ -20,6 +20,7 @@ class Transaction extends Model
     protected $fillable = [
         'wallet_id', 'to_wallet_id', 'type', 'amount', 'money_category_id',
         'occurred_on', 'note', 'source_type', 'source_id',
+        'client_uuid',
     ];
 
     protected $casts = [

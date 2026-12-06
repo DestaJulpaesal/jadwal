@@ -88,7 +88,7 @@ class TaskController extends Controller
         $result = DatabaseTransaction::immediate(function () use ($validated, $request, $completedAt): array {
             $category = $this->resolveCategory($validated, $request);
 
-            $task = $request->user()->tasks()->create([
+            $attributes = [
                 'category_id' => $category?->id,
                 'task_status_id' => $validated['task_status_id'] ?? null,
                 'priority' => $validated['priority'] ?? TaskPriority::Medium,
@@ -102,20 +102,36 @@ class TaskController extends Controller
                 'recurrence_days' => $validated['recurrence_days'],
                 'recurrence_until' => $validated['recurrence_until'],
                 'recurrence_anchor_day' => $validated['recurrence_anchor_day'],
-            ]);
+                'client_uuid' => $validated['client_uuid'] ?? null,
+            ];
+            $task = ! empty($validated['client_uuid'])
+                ? $request->user()->tasks()->withTrashed()->createOrFirst(
+                    ['client_uuid' => $validated['client_uuid']],
+                    $attributes
+                )
+                : $request->user()->tasks()->create($attributes);
 
             $recurrenceStopReason = null;
-            if ($completedAt !== null) {
+            if ($task->wasRecentlyCreated && $completedAt !== null) {
                 if ($this->taskRecurrence->createNext($task, $request->user()) === null) {
                     $recurrenceStopReason = $this->taskRecurrence->stopReason($task, $request->user());
                 }
             }
 
-            return ['task' => $task, 'recurrence_stop_reason' => $recurrenceStopReason];
+            return [
+                'task' => $task,
+                'recurrence_stop_reason' => $recurrenceStopReason,
+                'created' => $task->wasRecentlyCreated,
+            ];
         });
         $task = $result['task'];
-        $message = $this->recurrenceStopMessage($result['recurrence_stop_reason'], $task)
-            ?? __('ui.feedback.task_created');
+        $message = $result['created']
+            ? ($this->recurrenceStopMessage($result['recurrence_stop_reason'], $task) ?? __('ui.feedback.task_created'))
+            : __('ui.feedback.task_created');
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message]);
+        }
 
         return Feedback::success(
             redirect()->route('user.tasks.index')->with('schedule_conflicts', $this->scheduleConflicts($task)),
@@ -169,6 +185,10 @@ class TaskController extends Controller
         });
         $message = $this->recurrenceStopMessage($recurrenceStopReason, $task)
             ?? __('ui.feedback.task_updated');
+
+        if ($request->expectsJson()) {
+            return response()->json(['message' => $message]);
+        }
 
         return Feedback::success(
             redirect()->route('user.tasks.index')->with('schedule_conflicts', $this->scheduleConflicts($task->refresh())),

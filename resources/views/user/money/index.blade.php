@@ -476,7 +476,7 @@
                 @if (old('form_context') === 'transaction-create')
                     <x-error-summary :errors="$errors->messages()" title="Transaksi belum tersimpan. Periksa isian berikut:" />
                 @endif
-                <form method="POST" action="{{ route('user.money.transactions.store') }}" class="space-y-4" data-dirty-guard>
+                <form method="POST" action="{{ route('user.money.transactions.store') }}" class="space-y-4" data-dirty-guard data-offline-queue>
                     @csrf
                     <input type="hidden" name="form_context" value="transaction-create">
                     <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="old('type', 'expense')" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />

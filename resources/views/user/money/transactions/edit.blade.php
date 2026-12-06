@@ -9,7 +9,7 @@
             <x-form-hero eyebrow="Catatan keuangan" title="Ubah transaksi" description="Perubahan transaksi akan memperbarui saldo dompet dan laporan." icon="wl" tone="mint" mascot="mascot-frog" />
             @include('user.partials.finance-subnav')
             <x-error-summary :errors="$errors->messages()" title="Transaksi belum diperbarui. Periksa isian berikut:" />
-            <form method="POST" action="{{ route('user.money.transactions.update', $transaction) }}" class="space-y-5" data-dirty-guard>
+            <form method="POST" action="{{ route('user.money.transactions.update', $transaction) }}" class="space-y-5" data-dirty-guard data-offline-queue>
                 @csrf
                 @method('PATCH')
                 <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="$transaction->type->value" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />

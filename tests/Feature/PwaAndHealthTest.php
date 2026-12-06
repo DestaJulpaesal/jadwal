@@ -21,10 +21,11 @@ class PwaAndHealthTest extends TestCase
         $offlinePage = file_get_contents(public_path('offline.html'));
         $this->assertIsString($offlinePage);
         $this->assertStringContainsString('Kamu sedang offline', $offlinePage);
-        $this->assertStringContainsString('Data tersimpan di server aman.', $offlinePage);
-        $this->assertStringContainsString('window.location.reload()', $offlinePage);
+        $this->assertStringContainsString('offline-task-form', $offlinePage);
+        $this->assertStringContainsString('src="/offline.js"', $offlinePage);
         $this->assertStringContainsString('prefers-color-scheme: dark', $offlinePage);
         $this->assertStringNotContainsString('href="/"', $offlinePage);
+        $this->assertFileExists(public_path('offline.js'));
 
         $this->get('/')
             ->assertOk()
@@ -48,12 +49,22 @@ class PwaAndHealthTest extends TestCase
         $this->assertStringContainsString("request.method !== 'GET'", $serviceWorker);
         $this->assertStringContainsString("request.mode === 'navigate'", $serviceWorker);
         $this->assertStringContainsString('HASHED_ASSET.test(url.pathname)', $serviceWorker);
+        $this->assertStringContainsString("STATIC_FILES = ['/offline.html', '/offline.js']", $serviceWorker);
+        $this->assertStringContainsString("const OUTBOX_DATABASE_NAME = 'jadwal-offline-outbox'", $serviceWorker);
+        $this->assertStringContainsString("event.tag === 'jadwal-offline-outbox'", $serviceWorker);
         $this->assertStringNotContainsString('cache.put(request,', $serviceWorker);
         $this->assertStringNotContainsString('CLEAR_DYNAMIC_CACHES', (string) file_get_contents(resource_path('js/pwa.js')));
 
         $this->actingAs(User::factory()->create())
             ->get(route('user.more'))
             ->assertRedirect(route('profile.edit'));
+
+        $user = User::factory()->create();
+        $this->actingAs($user)
+            ->getJson(route('user.sync.token'))
+            ->assertOk()
+            ->assertJson(['user_id' => $user->id])
+            ->assertHeader('Cache-Control', 'no-store, private');
 
         $this->get(route('user.application'))
             ->assertOk()

@@ -189,7 +189,7 @@ class ObligationScheduleTest extends TestCase
         $this->assertSame(1, preg_match_all('/<section\b[^>]*\bdata-shared-action-sheet(?:="[^"]*")?/', $content));
         $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-shared-confirm-form(?:="[^"]*")?/', $content));
         $this->assertSame(1, preg_match_all('/<form\b[^>]*\bdata-obligation-payment-form(?:="[^"]*")?/', $content));
-        $this->assertSame(4, preg_match_all('/<div\b[^>]*\bdata-bottom-sheet-handle(?:="[^"]*")?/', $content));
+        $this->assertSame(5, preg_match_all('/<div\b[^>]*\bdata-bottom-sheet-handle(?:="[^"]*")?/', $content));
         $this->assertStringNotContainsString('obligation-actions-', $content);
         $this->assertStringNotContainsString('data-modal-name="obligation-pay-'.$obligation->id.'"', $content);
     }

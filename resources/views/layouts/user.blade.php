@@ -14,12 +14,15 @@
     data-habit-not-recorded-label="{{ __('ui.feedback.habit_not_recorded') }}"
     data-habit-done-label="{{ __('ui.feedback.habit_done_today') }}"
     data-habit-skipped-label="{{ __('ui.feedback.habit_skipped_today') }}"
+    data-user-id="{{ auth()->id() }}"
+    data-sync-token-url="{{ route('user.sync.token') }}"
 @endsection
 
 @section('body')
     <x-icon-sprite />
     <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning">
-        {{ __('ui.feedback.offline') }}
+        <span data-network-message>{{ __('ui.feedback.offline') }}</span>
+        <button type="button" class="ml-2 underline" data-outbox-retry hidden>Coba sinkron lagi</button>
     </div>
     <header class="user-header fixed inset-x-0 top-0 z-30">
         <div class="user-header-inner flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-4 px-4 sm:px-6">
@@ -30,9 +33,9 @@
                 <span class="user-brand-text block min-w-0 truncate">Jadwal Harian</span>
             </a>
             <div class="user-header-actions flex shrink-0 items-center gap-2 sm:gap-3">
-                @unless (request()->routeIs('user.dashboard', 'user.search'))
-                    <a href="{{ route('user.search') }}" class="header-action-link lg:hidden" aria-label="Cari" title="Cari"><x-icon name="sc" class="h-6 w-6" /></a>
-                @endunless
+                <button type="button" class="header-action-link lg:hidden" data-search-open aria-label="Cari" title="Cari" aria-keyshortcuts="Control+K Meta+K /">
+                    <x-icon name="sc" class="h-6 w-6" />
+                </button>
                 <a href="{{ route('user.dashboard', ['tab' => 'attention']).'#attention-heading' }}" class="notification-button" title="Perlu perhatian">
                     <span class="notification-icon-wrap">
                         <x-icon name="bl" class="h-8 w-8" />
@@ -45,6 +48,10 @@
                 </a>
                 @php
                     $streakCount = $streakSummary['currentStreak'];
+                    $profileNameParts = preg_split('/\s+/', trim(auth()->user()->name), -1, PREG_SPLIT_NO_EMPTY) ?: [];
+                    $profileInitials = collect(array_slice($profileNameParts, 0, 2))
+                        ->map(fn ($part) => mb_strtoupper(mb_substr($part, 0, 1)))
+                        ->implode('');
                     $streakLabel = match (true) {
                         $streakSummary['activeToday'] => __('ui.streak.header_active', ['count' => $streakCount]),
                         $streakCount > 0 => __('ui.streak.header_pending', ['count' => $streakCount]),
@@ -58,7 +65,7 @@
                         'streak-header-link--lit' => $streakSummary['activeToday'],
                         'streak-header-link--unlit' => ! $streakSummary['activeToday'],
                     ])
-                    aria-label="{{ $streakLabel }}"
+                    aria-label="{{ $streakCount > 99 ? '99+' : $streakCount }} · {{ $streakLabel }}"
                     title="{{ $streakLabel }}"
                     @if (request()->routeIs('user.streak')) aria-current="page" @endif
                 >
@@ -79,7 +86,7 @@
                         ])></span>
                     </span>
                 </a>
-                <a href="{{ route('profile.edit') }}" class="profile-header-link" aria-label="Buka profil" title="Profil" @if (request()->routeIs('profile.*', 'settings.*', 'user.application')) aria-current="page" @endif>
+                <a href="{{ route('profile.edit') }}" class="profile-header-link" aria-label="Buka profil, {{ $profileInitials }}" title="Profil" @if (request()->routeIs('profile.*', 'settings.*', 'user.application')) aria-current="page" @endif>
                     <span class="profile-header-frame">
                         <x-profile-avatar :user="auth()->user()" class="h-10 w-10" />
                         <span class="profile-header-dot" aria-hidden="true"></span>
@@ -107,16 +114,16 @@
     <main id="main-content" tabindex="-1" class="user-main min-h-[calc(100dvh-4rem)] px-4 py-6 pb-32 sm:px-6 sm:py-8 lg:ml-64 lg:px-8 lg:pb-10">
         <x-skeleton.navigation />
         <div @class(['mx-auto mb-6 max-w-6xl', 'hidden lg:block' => ! request()->routeIs('user.dashboard', 'user.search')])>
-            <form method="GET" action="{{ route('user.search') }}" role="search" class="global-search-wrap px-0">
-                <label for="global-search" class="sr-only">Cari di semua data</label>
+            <div role="search" class="global-search-wrap mx-0 w-full max-w-[420px] px-0">
                 <div class="global-search-control">
-                    <input id="global-search" name="q" type="search" value="{{ request('q') }}" maxlength="100" required autocomplete="off" placeholder="Cari tugas, kebiasaan, uang, target..." class="global-search-input">
-                    <x-button type="submit" variant="primary" icon-only class="global-search-button" data-loading-text="Mencari..." aria-label="Cari" title="Cari" icon="cari">
-                        <x-icon name="sc" class="h-5 w-5" />
-                    </x-button>
+                    <button id="global-search" type="button" class="global-search-input flex min-h-11 w-full items-center justify-between gap-3 text-left" data-search-open aria-keyshortcuts="Control+K Meta+K /">
+                        <span class="text-muted">Cari tugas, kebiasaan, uang, target...</span>
+                        <span class="inline-flex items-center gap-1 text-xs text-muted" aria-hidden="true"><kbd>/</kbd><kbd>Ctrl</kbd><kbd>K</kbd></span>
+                    </button>
                 </div>
-            </form>
+            </div>
         </div>
+        @include('user.partials.search-palette')
         <x-feedback-host />
         @yield('content')
     </main>

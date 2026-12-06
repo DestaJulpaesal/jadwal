@@ -54,7 +54,7 @@
                                 <x-button class="dashboard-action dashboard-action-secondary">Batalkan catatan</x-button>
                             </form>
                         @else
-                            <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex shrink-0 gap-2" data-optimistic-action="habit-checkin">
+                            <form method="POST" action="{{ route('user.habits.check-in', $habit) }}" class="flex shrink-0 gap-2" data-optimistic-action="habit-checkin" data-offline-queue data-offline-queue-label="Centang: {{ $habit->title }}">
                                 @csrf
                                 <input type="hidden" name="log_date" value="{{ $today }}">
                                 <input type="hidden" name="status" value="done">

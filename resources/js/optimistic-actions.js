@@ -1,9 +1,36 @@
+import { queueOfflineForm } from './offline-outbox';
+
 export async function handleOptimisticAction(event, showErrorToast, showSuccessToast) {
     const form = event.target;
     const messages = document.body.dataset;
 
     if (!navigator.onLine) {
-        showErrorToast(messages.offlineMessage);
+        if (!form.hasAttribute('data-offline-queue')) {
+            showErrorToast(messages.offlineMessage);
+            return;
+        }
+
+        try {
+            const queued = await queueOfflineForm(form, event.submitter);
+            const button = event.submitter instanceof HTMLButtonElement
+                ? event.submitter
+                : form.querySelector('button[type="submit"]');
+            if (button) {
+                button.disabled = true;
+                button.setAttribute('aria-disabled', 'true');
+                button.setAttribute('aria-live', 'polite');
+                const label = button.querySelector('[data-button-label]');
+                if (label) {
+                    label.textContent = 'Menunggu sinkronisasi';
+                } else {
+                    button.textContent = 'Menunggu sinkronisasi';
+                }
+            }
+            showSuccessToast(`“${queued.title}” disimpan di perangkat dan menunggu sinkronisasi.`);
+        } catch (error) {
+            console.error('Offline action could not be queued.', error);
+            showErrorToast(error instanceof Error ? error.message : 'Perubahan tidak berhasil disimpan.');
+        }
         return;
     }
 

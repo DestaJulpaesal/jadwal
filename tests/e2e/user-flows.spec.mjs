@@ -38,7 +38,34 @@ test('browser back returns to the previous authenticated page', async ({ page })
     await expect(page.getByRole('heading', { name: 'Kalender', level: 1 })).toBeVisible();
 });
 
-test('task rows share one action sheet and confirmation dialog', async ({ page }) => {
+test('dashboard keeps the today section visible at a 360 by 640 viewport', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/dashboard');
+    const todayHeading = page.getByRole('heading', { name: 'Hari ini', level: 2 });
+    await expect(todayHeading).toBeVisible();
+    const box = await todayHeading.boundingBox();
+    expect(box).not.toBeNull();
+    expect(box.y + box.height).toBeLessThanOrEqual(640);
+});
+
+test('global search focuses its input and restores focus when closed', async ({ page }) => {
+    await page.setViewportSize({ width: 360, height: 640 });
+    await page.goto('/dashboard');
+    const trigger = page.getByRole('button', { name: 'Cari', exact: true });
+    const palette = page.locator('[data-search-palette]');
+
+    await trigger.click();
+    await expect(page.locator('[data-search-input]')).toBeFocused();
+    await page.keyboard.press('Escape');
+    await expect(palette).toBeHidden();
+    await expect(trigger).toBeFocused();
+
+    await page.keyboard.press('/');
+    await expect(palette).toBeVisible();
+    await expect(page.locator('[data-search-input]')).toBeFocused();
+});
+
+test('task rows share one action sheet and deleted tasks can be undone', async ({ page }) => {
     await page.goto('/dashboard/tasks');
     const task = page.locator('li').filter({ hasText: 'E2E double-click task' }).first();
 
@@ -49,11 +76,10 @@ test('task rows share one action sheet and confirmation dialog', async ({ page }
     await expect(page.locator('[data-shared-action-sheet]')).toHaveCount(1);
 
     await sheet.getByRole('button', { name: 'Hapus hanya tugas ini' }).click();
-    await expect(page.getByRole('heading', { name: 'Hapus tugas ini?' })).toBeVisible();
-    await expect(page.locator('[data-shared-confirm-form]')).toHaveCount(1);
-    await page.getByRole('button', { name: 'Batal' }).click();
-    await page.getByRole('button', { name: 'Tutup' }).click();
-    await expect(sheet).toBeHidden();
+    const toast = page.locator('[data-toast]').filter({ hasText: 'Tugas berhasil dihapus.' });
+    await expect(toast).toBeVisible();
+    await toast.getByRole('button', { name: 'Urungkan' }).click();
+    await expect(page.locator('li').filter({ hasText: 'E2E double-click task' }).first()).toBeVisible();
 });
 
 test('theme preview changes immediately and form reset restores the saved theme', async ({ page }) => {
@@ -123,10 +149,32 @@ test('wallet presets fill the selected provider and wallet type', async ({ page 
 test('offline navigation shows the cached offline page', async ({ page, context }) => {
     await page.goto('/dashboard');
     await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.waitForFunction(() => document.body.dataset.offlineHabitsReady === 'true');
     await context.setOffline(true);
     await page.goto('/dashboard/tasks');
 
     await expect(page.getByRole('heading', { name: 'Kamu sedang offline' })).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Simpan tugas di perangkat' })).toBeVisible();
+});
+
+test('offline task and habit actions sync once after reconnecting', async ({ page, context }) => {
+    await page.goto('/dashboard');
+    await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    await page.waitForFunction(() => document.body.dataset.offlineHabitsReady === 'true');
+    await context.setOffline(true);
+    await page.goto('/dashboard/tasks');
+
+    await page.getByLabel('Tugas baru').fill('E2E task captured offline');
+    await page.getByRole('button', { name: 'Simpan tugas di perangkat' }).click();
+    await expect(page.getByRole('status')).toContainText('disimpan di perangkat');
+    await page.getByRole('button', { name: 'Tandai selesai: E2E offline habit' }).click();
+    await expect(page.getByRole('status')).toContainText('menunggu sinkronisasi');
+
+    await context.setOffline(false);
+    await expect(page).toHaveURL(/\/dashboard\/tasks$/);
+    await expect(page.getByRole('heading', { name: 'E2E task captured offline' })).toBeVisible();
+    await page.goto('/dashboard');
+    await expect(page.locator('[data-habit-completion-progress]')).toHaveAttribute('data-completed', '1');
 });
 
 test('receipt scanner works under enforced CSP without WebAssembly eval exceptions', async ({ page }) => {

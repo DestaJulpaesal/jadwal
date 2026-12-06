@@ -41,6 +41,7 @@ class SaveTaskRequest extends FormRequest
             'recurrence_days' => ['nullable', 'array', 'required_if:recurrence,weekly', 'min:1', 'max:7'],
             'recurrence_days.*' => ['required', 'integer', 'distinct', 'between:1,7'],
             'recurrence_until' => ['nullable', 'date'],
+            'client_uuid' => ['nullable', 'uuid'],
         ];
     }
 
