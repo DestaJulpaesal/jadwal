@@ -28,6 +28,8 @@ class QuickAddTest extends TestCase
             ['terima gaji 5jt', ['kind' => 'transaction', 'direction' => 'income', 'amount' => 5000000]],
             ['meeting klien senin jam 9 pagi', ['kind' => 'task', 'date' => '2026-12-07', 'time' => '09:00']],
             ['olahraga tiap senin', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => 'monday']],
+            ['olahraga tiap minggu', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => null]],
+            ['jalan tiap hari minggu', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => 'sunday']],
             ['telepon ibu hari ini jam 7 malam', ['date' => '2026-12-04', 'time' => '19:00']],
             ['bayar kos 1.200.000', ['kind' => 'transaction', 'amount' => 1200000]],
             ['servis motor tgl 2', ['date' => '2027-01-02']],

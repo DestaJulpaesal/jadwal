@@ -1,14 +1,14 @@
 <x-form-section title="Rincian tugas" description="Tuliskan rencana dengan singkat agar mudah ditemukan dan diselesaikan." icon="tk" tone="violet">
     <x-field id="title" label="Judul tugas" help="Tulis apa yang harus dikerjakan, singkat saja." :error="$errors->first('title')" required>
-        <input id="title" name="title" type="text" value="{{ old('title', $task->title ?? '') }}" required maxlength="255"
+        <input id="title" name="title" type="text" value="{{ old('title', $task->title ?? ($quickAdd['title'] ?? '')) }}" required maxlength="255"
             autocapitalize="sentences" enterkeyhint="next" data-validate-on-blur
             aria-invalid="{{ $errors->has('title') ? 'true' : 'false' }}"
             aria-describedby="title-help @if ($errors->has('title')) title-error @endif" class="form-control">
-        <p class="mt-1 text-right text-xs text-muted" data-character-count-for="title">{{ strlen(old('title', $task->title ?? '')) }}/255</p>
+        <p class="mt-1 text-right text-xs text-muted" data-character-count-for="title">{{ strlen(old('title', $task->title ?? ($quickAdd['title'] ?? ''))) }}/255</p>
     </x-field>
 
     <x-textarea id="description" name="description" label="Catatan" help="Tambahkan detail, tautan, atau langkah-langkah (opsional)."
-        :error="$errors->first('description')" :value="old('description', $task->description ?? '')" rows="3" maxlength="1000" optional
+        :error="$errors->first('description')" :value="old('description', $task->description ?? ($quickAdd['description'] ?? ''))" rows="3" maxlength="1000" optional
         autocomplete="off" enterkeyhint="next" />
 
     <div class="grid gap-4 sm:grid-cols-2">
@@ -43,7 +43,7 @@
 <x-form-section title="Waktu tugas" description="Waktu mengikuti zona waktu yang tersimpan di profil." icon="cl" tone="orange">
     <div class="grid gap-4 sm:grid-cols-2">
         <x-datetime-quick id="starts_at" name="starts_at" label="Waktu mulai" type="datetime-local"
-            :value="isset($task) && $task->starts_at ? $task->starts_at->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : (isset($defaultDate) && $defaultDate ? $defaultDate.'T09:00' : '')"
+            :value="old('starts_at', isset($task) && $task->starts_at ? $task->starts_at->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : ($quickAddStartsAt ?? (isset($defaultDate) && $defaultDate ? $defaultDate.'T09:00' : '')))"
             help="Pilih tanggal dan jam mulai; waktu ini juga dipakai untuk pintasan durasi."
             :error="$errors->first('starts_at')" optional
             :time-shortcuts="['08:00' => 'Pagi 08.00', '12:00' => 'Siang 12.00', '16:00' => 'Sore 16.00', '20:00' => 'Malam 20.00']"
@@ -55,7 +55,7 @@
             duration-start="starts_at" duration-end="ends_at" autocomplete="off" />
         <div class="sm:col-span-2">
             <x-datetime-quick id="due_date" name="due_date" :label="__('ui.agenda.due')" type="datetime-local"
-                :value="isset($task) && $task->due_date ? $task->due_date->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : (isset($defaultDate) && $defaultDate ? $defaultDate.'T17:00' : '')"
+                :value="old('due_date', isset($task) && $task->due_date ? $task->due_date->timezone(auth()->user()->timezone)->format('Y-m-d\TH:i') : (! empty($quickAdd['time']) ? '' : (isset($defaultDate) && $defaultDate ? $defaultDate.'T17:00' : '')))"
                 help="Pilih batas waktu jika tugas perlu selesai sebelum waktu tertentu."
                 :error="$errors->first('due_date')" optional autocomplete="off" />
         </div>

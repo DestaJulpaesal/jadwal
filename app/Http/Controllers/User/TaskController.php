@@ -16,6 +16,7 @@ use App\Services\TaskRecurrence;
 use App\Services\TaskBulkOperations;
 use App\Support\Db as DatabaseTransaction;
 use App\Support\Feedback;
+use App\Support\UserClock;
 use Illuminate\Http\Request;
 use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
@@ -61,16 +62,26 @@ class TaskController extends Controller
         ]);
     }
 
-    public function create(Request $request)
+    public function create(Request $request, UserClock $clock)
     {
         $this->authorize('create', Task::class);
         $selectedDate = $request->validate([
             'date' => ['nullable', 'date_format:Y-m-d'],
         ])['date'] ?? null;
+        $quickAdd = $request->session()->pull('quick_add.prefill');
+        if (! is_array($quickAdd) || ($quickAdd['user_id'] ?? null) !== $request->user()->id || ($quickAdd['kind'] ?? null) !== 'task') {
+            $quickAdd = null;
+        }
+        $defaultDate = $selectedDate ?? $quickAdd['date'] ?? null;
+        $quickAddStartsAt = $quickAdd && $quickAdd['time']
+            ? ($defaultDate ?? $clock->date($request->user())).'T'.$quickAdd['time']
+            : null;
 
         return view('user.tasks.create', [
             ...$this->formData($request->user()),
-            'defaultDate' => $selectedDate,
+            'defaultDate' => $defaultDate,
+            'quickAdd' => $quickAdd,
+            'quickAddStartsAt' => $quickAddStartsAt,
         ]);
     }
 

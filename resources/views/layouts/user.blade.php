@@ -158,6 +158,9 @@
 
     <x-bottom-sheet name="global-create" title="Mau tambah apa?">
         <div class="grid gap-2 sm:grid-cols-2">
+            <x-button href="{{ route('user.quick-add.index') }}" variant="secondary" class="min-h-16 justify-start gap-3 sm:col-span-2">
+                <span class="cute-chip-icon tone-violet"><x-icon name="spark" class="h-7 w-7" /></span><span class="text-left"><strong class="block">Tambah cepat</strong><span class="text-xs text-muted">Catat tugas, kebiasaan, atau uang dalam satu kalimat.</span></span>
+            </x-button>
             <x-button href="{{ route('user.tasks.create') }}" variant="secondary" class="min-h-16 justify-start gap-3">
                 <span class="cute-chip-icon tone-mint"><x-icon name="tk" class="h-7 w-7" /></span><span class="text-left"><strong class="block">Tugas</strong><span class="text-xs text-muted">Catat hal yang perlu dikerjakan.</span></span>
             </x-button>

@@ -31,7 +31,15 @@ class MoneyController extends Controller
             return redirect()->route('user.reports.index', $request->only('month'));
         }
 
-        return view('user.money.index', $pageData->forRequest($request));
+        $quickAdd = $request->session()->pull('quick_add.prefill');
+        if (! is_array($quickAdd) || ($quickAdd['user_id'] ?? null) !== $request->user()->id || ($quickAdd['kind'] ?? null) !== 'transaction') {
+            $quickAdd = null;
+        }
+
+        return view('user.money.index', [
+            ...$pageData->forRequest($request),
+            'quickAdd' => $quickAdd,
+        ]);
     }
 
     public function storeWallet(Request $request)

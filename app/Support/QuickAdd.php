@@ -65,7 +65,10 @@ class QuickAdd
     {
         $dayNames = implode('|', array_keys(self::DAYS));
 
-        if (preg_match('/\s(?:tiap|setiap|every)\s+('.$dayNames.')\b/u', $text, $m)) {
+        if (preg_match('/\s(?:tiap|setiap)\s+minggu\b|\smingguan\b|\sweekly\b/u', $text, $m)) {
+            return ['weekly', null, str_replace($m[0], ' ', $text)];
+        }
+        if (preg_match('/\s(?:tiap|setiap|every)\s+(?:hari\s+)?('.$dayNames.')\b/u', $text, $m)) {
             return ['weekly', self::DAYS[$m[1]], str_replace($m[0], ' ', $text)];
         }
         if (preg_match('/\s(?:tiap|setiap)\s+hari\s+kerja\b|\sweekdays?\b/u', $text, $m)) {
@@ -73,9 +76,6 @@ class QuickAdd
         }
         if (preg_match('/\s(?:tiap|setiap|every)\s+(?:hari|day)\b|\sharian\b|\sdaily\b/u', $text, $m)) {
             return ['daily', null, str_replace($m[0], ' ', $text)];
-        }
-        if (preg_match('/\s(?:tiap|setiap)\s+minggu\b|\smingguan\b|\sweekly\b/u', $text, $m)) {
-            return ['weekly', null, str_replace($m[0], ' ', $text)];
         }
 
         return [null, null, $text];

@@ -479,8 +479,8 @@
                 <form method="POST" action="{{ route('user.money.transactions.store') }}" class="space-y-4" data-dirty-guard data-offline-queue>
                     @csrf
                     <input type="hidden" name="form_context" value="transaction-create">
-                    <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="old('type', 'expense')" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />
-                    <x-money-input id="transaction_amount" name="amount" label="Nominal" :error="$errors->first('amount')" />
+                    <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="old('type', $quickAdd['direction'] ?? 'expense')" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />
+                    <x-money-input id="transaction_amount" name="amount" label="Nominal" :value="$quickAdd['amount'] ?? ''" :error="$errors->first('amount')" />
                     <x-select id="transaction_wallet_id" name="wallet_id" label="Dompet" help="Pilih dompet yang dipakai. Untuk pindah dana, ini dompet asalnya." required :error="$errors->first('wallet_id')">
                         <option value="">Pilih dompet</option>
                         @foreach ($wallets as $wallet)
@@ -495,7 +495,7 @@
                             @endforeach
                         </x-select>
                     </div>
-                    <x-datetime-quick id="transaction_date" name="occurred_on" label="Tanggal transaksi" type="date" :value="old('occurred_on', $today)" :error="$errors->first('occurred_on')" required help="Tanggal ini dipakai untuk laporan bulanan." />
+                    <x-datetime-quick id="transaction_date" name="occurred_on" label="Tanggal transaksi" type="date" :value="old('occurred_on', $quickAdd['date'] ?? $today)" :error="$errors->first('occurred_on')" required help="Tanggal ini dipakai untuk laporan bulanan." />
                     <div data-conditional-field data-condition-name="type" data-condition-except="transfer">
                         <x-select id="transaction_category_id" name="money_category_id" label="Kategori" help="Kategori membantu merangkum pemasukan dan pengeluaran." optional data-match-field="type">
                             <option value="">{{ __('ui.money.uncategorized') }}</option>
@@ -504,7 +504,7 @@
                             @endforeach
                         </x-select>
                     </div>
-                    <x-textarea id="transaction_note" name="note" label="Catatan" help="Tambahkan keterangan transaksi (opsional)." optional :error="$errors->first('note')" :value="old('note')" rows="2" maxlength="255" autocomplete="off" />
+                    <x-textarea id="transaction_note" name="note" label="Catatan" help="Tambahkan keterangan transaksi (opsional)." optional :error="$errors->first('note')" :value="old('note', $quickAdd['title'] ?? '')" rows="2" maxlength="255" autocomplete="off" />
                     <details class="rounded-lg border border-line p-3" @if (request('scan') === '1') open @endif>
                         <summary class="min-h-11 cursor-pointer py-2 font-semibold">Scan struk (opsional)</summary>
                         <div data-receipt-scan class="space-y-2 pt-2">

@@ -77,11 +77,42 @@ class HabitController extends Controller
     {
         $this->authorize('create', Habit::class);
 
+        $quickAdd = $request->session()->pull('quick_add.prefill');
+        if (! is_array($quickAdd) || ($quickAdd['user_id'] ?? null) !== $request->user()->id || ($quickAdd['kind'] ?? null) !== 'habit') {
+            $quickAdd = null;
+        }
         $presets = config('presets.habits');
         $preset = $request->query('preset');
         $values = is_numeric($preset) && array_key_exists((int) $preset, $presets)
             ? $presets[(int) $preset]
             : ['frequency' => HabitFrequency::Daily->value, 'starts_on' => $clock->date($request->user())];
+        if ($quickAdd) {
+            $weekdayNumbers = [
+                'monday' => 1, 'tuesday' => 2, 'wednesday' => 3, 'thursday' => 4,
+                'friday' => 5, 'saturday' => 6, 'sunday' => 7,
+            ];
+            $frequency = $quickAdd['frequency'];
+            $weekdays = match ($frequency) {
+                'weekdays' => [1, 2, 3, 4, 5],
+                'weekly' => isset($quickAdd['weekday']) ? [$weekdayNumbers[$quickAdd['weekday']]] : null,
+                default => null,
+            };
+            $values = [
+                ...$values,
+                'title' => $quickAdd['title'],
+                'frequency' => match ($frequency) {
+                    'weekly' => $weekdays === null ? HabitFrequency::WeeklyCount->value : HabitFrequency::Weekdays->value,
+                    'weekdays' => HabitFrequency::Weekdays->value,
+                    default => HabitFrequency::Daily->value,
+                },
+                'weekdays' => $weekdays,
+                'weekly_target' => $frequency === 'weekly' && $weekdays === null ? 1 : null,
+                'preferred_time' => $quickAdd['time'],
+                'schedule_times' => $quickAdd['time'] && $weekdays
+                    ? array_fill_keys($weekdays, $quickAdd['time'])
+                    : null,
+            ];
+        }
 
         return view('user.habits.create', [
             'habit' => new Habit($values),

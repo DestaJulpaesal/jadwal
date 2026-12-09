@@ -147,9 +147,9 @@ Verifikasi tahap ini: 63 tes terkait lulus (415 assertions), `npm run build`, `n
 ## Quick-add dan PWA (2026-12-04)
 
 - `App\Support\QuickAdd::parse($kalimat)` mengubah kalimat bebas menjadi isian terstruktur: jenis (tugas, kebiasaan, transaksi), judul, tanggal (hari ini, besok, lusa, nama hari, tgl N), jam (jam 8, jam 7 malam), nominal (150rb, 5jt, 1.200.000, 12,5rb), arah transaksi (pemasukan atau pengeluaran), dan pengulangan (tiap hari, tiap senin). Berbasis aturan, tanpa AI. Tes: `tests/Unit/QuickAddTest.php`.
-  - Belum ada antarmukanya. Perlu kotak input, route, dan layar konfirmasi yang mengisi form tugas/kebiasaan/transaksi dari hasil parser.
+  - Antarmuka tersedia lewat Tambah baru > Tambah cepat: kalimat diparse untuk pratinjau, lalu formulir tugas/kebiasaan/transaksi yang sesuai dibuka dengan isian awal. Pengguna tetap memeriksa dan menyimpan lewat formulir standar.
 - PWA: `public/manifest.webmanifest` dan ikon maskot di `public/icons` (192, 512, maskable, apple-touch); metadata manifest dan ikon Apple sudah dipasang lewat `layouts.partials.pwa-head` di `layouts/base`.
-- Quick-add parser belum memiliki antarmuka, route, atau layar konfirmasi; baru helper parsing dan tes unit yang termasuk dalam patch.
+- Quick-add memiliki route dan layar konfirmasi yang mengisi formulir standar tugas, kebiasaan, atau transaksi; seluruh penyimpanan tetap melewati validasi yang sudah ada.
 
 ## Pencarian cepat dan antrean offline (2026-12-06)
 
@@ -161,3 +161,9 @@ Verifikasi tahap ini: 63 tes terkait lulus (415 assertions), `npm run build`, `n
 - Verifikasi akhir: `php artisan test` lulus (380 tes, 2.601 assertions); `npm run test:e2e` lulus (11 tes); `npm run check:bundle` lulus (JS 49,45/50 KB gzip, CSS 29,01/36 KB gzip); Pint dan `git diff --check` lulus.
 - Lighthouse 13.7 Accessibility: Dashboard, Tugas, Kebiasaan, dan form tambah tugas masing-masing mendapat skor 100; audit nama kontrol yang terlihat tidak cocok dengan accessible name juga bersih. CLI dijalankan sementara tanpa menambah dependency proyek.
 - Focus modal pencarian kini diarahkan ke input, dikembalikan ke pemicu saat ditutup, dan diuji dengan keyboard. Sisa verifikasi visual hanyalah pengujian pada perangkat HP fisik.
+
+## Antarmuka Quick-add (2026-12-09)
+
+- Tombol Tambah baru membuka Quick-add satu kalimat untuk tugas, kebiasaan, atau transaksi. Hasil parser ditampilkan lebih dulu, lalu mengisi formulir standar terkait agar pengguna tetap dapat memeriksa dan mengedit sebelum menyimpan.
+- Tanggal mengikuti zona waktu pengguna; pola mingguan (termasuk pembedaan "tiap minggu" dari "tiap hari Minggu") dan nominal tugas dipetakan ke kolom formulir yang sesuai. Route parsing dibatasi laju permintaannya dan hasil pratinjau disimpan sementara di sesi.
+- Verifikasi terpilih: 67 tes lulus (351 assertions; alur Quick-add, tugas, kebiasaan, transaksi, dan parser); Pint serta `git diff --check` lulus.

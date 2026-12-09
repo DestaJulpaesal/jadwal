@@ -13,6 +13,7 @@ use App\Http\Controllers\User\HabitController;
 use App\Http\Controllers\User\LoanController;
 use App\Http\Controllers\User\MoneyController;
 use App\Http\Controllers\User\ObligationController;
+use App\Http\Controllers\User\QuickAddController;
 use App\Http\Controllers\User\ReportController;
 use App\Http\Controllers\User\SearchController;
 use App\Http\Controllers\User\StreakController;
@@ -114,6 +115,9 @@ Route::middleware($dashboardMiddleware)->group(function () {
         ])
             ->header('Cache-Control', 'no-store, private'))->name('sync.token');
         Route::get('/search', SearchController::class)->name('search');
+        Route::get('/quick-add', [QuickAddController::class, 'index'])->name('quick-add.index');
+        Route::post('/quick-add/parse', [QuickAddController::class, 'parse'])->middleware('throttle:30,1')->name('quick-add.parse');
+        Route::post('/quick-add/continue', [QuickAddController::class, 'continue'])->middleware('throttle:30,1')->name('quick-add.continue');
         Route::patch('tasks/{task}/complete', [UserTaskController::class, 'complete'])->middleware('throttle:60,1')->name('tasks.complete');
         Route::patch('tasks/{task}/undo-complete', [UserTaskController::class, 'undoComplete'])->middleware('signed')->name('tasks.undo-complete');
         Route::patch('tasks/bulk', [UserTaskController::class, 'bulk'])->middleware('throttle:60,1')->name('tasks.bulk');
