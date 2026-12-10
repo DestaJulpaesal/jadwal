@@ -109,6 +109,8 @@ class TaskController extends Controller
                 'due_date' => $validated['due_date'] ?? null,
                 'starts_at' => $validated['starts_at'] ?? null,
                 'ends_at' => $validated['ends_at'] ?? null,
+                'reminder_minutes_before' => $validated['reminder_minutes_before'] ?? null,
+                'reminder_minutes_before' => $validated['reminder_minutes_before'] ?? null,
                 'recurrence' => $validated['recurrence'],
                 'recurrence_days' => $validated['recurrence_days'],
                 'recurrence_until' => $validated['recurrence_until'],

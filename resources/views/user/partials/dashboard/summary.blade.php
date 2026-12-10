@@ -8,6 +8,8 @@
         <span class="dashboard-disclosure-icon" aria-hidden="true"></span>
     </summary>
     <div id="dashboard-summary-content" class="dashboard-collapsible-content">
+        @include('user.partials.dashboard.weekly')
+
         @if (in_array('goals', $dashboardSections, true))
             @include('user.partials.dashboard.goals')
         @endif

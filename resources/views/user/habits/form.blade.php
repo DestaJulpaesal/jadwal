@@ -114,5 +114,13 @@
             <select id="category_id" name="category_id" class="form-control"><option value="">{{ __('ui.money.uncategorized') }}</option>@foreach ($categories as $category)<option value="{{ $category->id }}" @selected(old('category_id', $habit->category_id) == $category->id)>{{ $category->name }}</option>@endforeach</select>
             <p class="field-help">Kategori dikelola admin agar pilihan tetap rapi dan konsisten.</p>
         </div>
+        <label class="habit-form-field habit-form-field-wide settings-toggle">
+            <span>
+                <span class="block font-semibold">Kirim pengingat push</span>
+                <span class="mt-1 block text-sm text-muted">Mengikuti jam hari tertentu atau jam default kebiasaan ini.</span>
+            </span>
+            <input type="hidden" name="reminder_enabled" value="0">
+            <input type="checkbox" name="reminder_enabled" value="1" @checked(old('reminder_enabled', $habit->reminder_enabled))>
+        </label>
     </div>
 </section>

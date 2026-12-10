@@ -138,6 +138,31 @@
                         <p class="field-error">{{ $message }}</p>
                     @enderror
                 </fieldset>
+
+                <div class="border-t border-border pt-5">
+                    <label class="settings-toggle">
+                        <span>
+                            <span class="block font-semibold">Ringkasan mingguan</span>
+                            <span class="mt-1 block text-sm text-muted">Tinjau tugas, kebiasaan, keuangan, dan target dari minggu sebelumnya.</span>
+                        </span>
+                        <input type="hidden" name="weekly_summary_enabled" value="0">
+                        <input type="checkbox" name="weekly_summary_enabled" value="1" @checked(old('weekly_summary_enabled', $user->weekly_summary_enabled))>
+                    </label>
+                    <div class="mt-4 grid gap-4 sm:grid-cols-2">
+                        <div>
+                            <label for="weekly_summary_day" class="field-label">Hari ringkasan</label>
+                            <select id="weekly_summary_day" name="weekly_summary_day" class="form-control">
+                                @foreach ([1 => 'Senin', 2 => 'Selasa', 3 => 'Rabu', 4 => 'Kamis', 5 => 'Jumat', 6 => 'Sabtu', 7 => 'Minggu'] as $day => $label)
+                                    <option value="{{ $day }}" @selected((int) old('weekly_summary_day', $user->weekly_summary_day) === $day)>{{ $label }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                        <div>
+                            <label for="weekly_summary_time" class="field-label">Jam ringkasan</label>
+                            <input id="weekly_summary_time" name="weekly_summary_time" type="time" value="{{ old('weekly_summary_time', $user->weekly_summary_time ?: '09:00') }}" class="form-control">
+                        </div>
+                    </div>
+                </div>
             </section>
 
             <section class="surface-card space-y-4 p-5 sm:p-7" aria-labelledby="push-heading">

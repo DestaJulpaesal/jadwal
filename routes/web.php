@@ -14,6 +14,8 @@ use App\Http\Controllers\User\LoanController;
 use App\Http\Controllers\User\MoneyController;
 use App\Http\Controllers\User\ObligationController;
 use App\Http\Controllers\User\QuickAddController;
+use App\Http\Controllers\User\RecurringTransactionController;
+use App\Http\Controllers\User\ReminderController;
 use App\Http\Controllers\User\ReportController;
 use App\Http\Controllers\User\SearchController;
 use App\Http\Controllers\User\StreakController;
@@ -116,6 +118,9 @@ Route::middleware($dashboardMiddleware)->group(function () {
             ->header('Cache-Control', 'no-store, private'))->name('sync.token');
         Route::get('/search', SearchController::class)->name('search');
         Route::get('/quick-add', [QuickAddController::class, 'index'])->name('quick-add.index');
+        Route::get('/reminders/{delivery}/snooze', [ReminderController::class, 'snooze'])
+            ->middleware(['signed', 'throttle:30,1'])
+            ->name('reminders.snooze');
         Route::post('/quick-add/parse', [QuickAddController::class, 'parse'])->middleware('throttle:30,1')->name('quick-add.parse');
         Route::post('/quick-add/continue', [QuickAddController::class, 'continue'])->middleware('throttle:30,1')->name('quick-add.continue');
         Route::patch('tasks/{task}/complete', [UserTaskController::class, 'complete'])->middleware('throttle:60,1')->name('tasks.complete');
@@ -159,6 +164,11 @@ Route::middleware($dashboardMiddleware)->group(function () {
         Route::post('/money/transactions/{transaction}/restore', [MoneyController::class, 'restoreTransaction'])->middleware('throttle:60,1')->name('money.transactions.restore');
         Route::patch('/money/transactions/{transaction}', [MoneyController::class, 'updateTransaction'])->middleware('throttle:60,1')->name('money.transactions.update');
         Route::delete('/money/transactions/{transaction}', [MoneyController::class, 'destroyTransaction'])->middleware('throttle:60,1')->name('money.transactions.destroy');
+        Route::post('/money/recurring', [RecurringTransactionController::class, 'store'])->middleware('throttle:60,1')->name('money.recurring.store');
+        Route::patch('/money/recurring/{recurring}', [RecurringTransactionController::class, 'update'])->middleware('throttle:60,1')->name('money.recurring.update');
+        Route::patch('/money/recurring/{recurring}/archive', [RecurringTransactionController::class, 'archive'])->middleware('throttle:60,1')->name('money.recurring.archive');
+        Route::post('/money/recurring/{recurring}/restore', [RecurringTransactionController::class, 'restore'])->middleware('throttle:60,1')->name('money.recurring.restore');
+        Route::delete('/money/recurring/{recurring}', [RecurringTransactionController::class, 'destroy'])->middleware('throttle:60,1')->name('money.recurring.destroy');
         Route::post('/money/categories', [MoneyController::class, 'storeCategory'])->middleware('throttle:60,1')->name('money.categories.store');
         Route::patch('/money/categories/{moneyCategory}', [MoneyController::class, 'updateCategory'])->middleware('throttle:60,1')->name('money.categories.update');
         Route::patch('/money/categories/{moneyCategory}/archive', [MoneyController::class, 'archiveCategory'])->middleware('throttle:60,1')->name('money.categories.archive');

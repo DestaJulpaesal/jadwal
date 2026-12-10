@@ -24,6 +24,7 @@ class Habit extends Model
     protected $fillable = [
         'category_id', 'title', 'description', 'frequency', 'weekdays', 'weekly_target',
         'goal_value', 'goal_unit', 'preferred_time', 'schedule_times', 'starts_on', 'ends_on', 'archived_at', 'icon',
+        'reminder_enabled',
     ];
 
     protected $casts = [
@@ -33,6 +34,7 @@ class Habit extends Model
         'starts_on' => 'date',
         'ends_on' => 'date',
         'archived_at' => 'datetime',
+        'reminder_enabled' => 'boolean',
     ];
 
     /** @return BelongsTo<User, $this> */

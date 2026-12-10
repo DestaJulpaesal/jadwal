@@ -299,12 +299,22 @@ self.addEventListener('push', (event) => {
         body: payload.body || 'Ada pengingat untuk hari ini.',
         icon: '/icons/jadwal-192.png',
         badge: '/icons/jadwal-192.png',
-        data: { url: payload.url || '/dashboard' },
+        actions: payload.snooze_url ? [{ action: 'snooze', title: 'Tunda 15 menit' }] : [],
+        data: {
+            url: payload.url || '/dashboard',
+            snoozeUrl: payload.snooze_url || null,
+        },
     }));
 });
 
 self.addEventListener('notificationclick', (event) => {
     event.notification.close();
+    if (event.action === 'snooze' && event.notification.data?.snoozeUrl) {
+        event.waitUntil(fetch(event.notification.data.snoozeUrl, {
+            headers: { 'X-Requested-With': 'XMLHttpRequest' },
+        }).catch(() => {}));
+        return;
+    }
     const target = new URL(event.notification.data?.url || '/dashboard', self.location.origin);
     if (target.origin !== self.location.origin) {
         return;

@@ -167,3 +167,21 @@ Verifikasi tahap ini: 63 tes terkait lulus (415 assertions), `npm run build`, `n
 - Tombol Tambah baru membuka Quick-add satu kalimat untuk tugas, kebiasaan, atau transaksi. Hasil parser ditampilkan lebih dulu, lalu mengisi formulir standar terkait agar pengguna tetap dapat memeriksa dan mengedit sebelum menyimpan.
 - Tanggal mengikuti zona waktu pengguna; pola mingguan (termasuk pembedaan "tiap minggu" dari "tiap hari Minggu") dan nominal tugas dipetakan ke kolom formulir yang sesuai. Route parsing dibatasi laju permintaannya dan hasil pratinjau disimpan sementara di sesi.
 - Verifikasi terpilih: 67 tes lulus (351 assertions; alur Quick-add, tugas, kebiasaan, transaksi, dan parser); Pint serta `git diff --check` lulus.
+
+## Pengingat terjadwal (2026-12-10)
+
+- Tugas dapat memilih pengingat push 15 menit, 30 menit, 1 jam, 1 hari, atau 1 minggu sebelum waktu mulai/jatuh tempo.
+- Kebiasaan dapat mengaktifkan pengingat push yang mengikuti jam hari tertentu atau jam default kebiasaan.
+- Tagihan/cicilan dapat mengaktifkan pengingat push pada jumlah hari sebelumnya yang sudah ada serta jam pengiriman pilihan.
+- Scheduler `app:send-scheduled-reminders` berjalan tiap menit dan mencatat pengiriman pada `reminder_deliveries` supaya satu kejadian tidak dikirim berulang.
+- Notifikasi mendukung aksi "Tunda 15 menit"; tautan penundaan bersifat sementara dan tersambung ke akun pemilik pengingat.
+- Verifikasi terpilih: migrasi berhasil dijalankan, tes fitur pengingat lulus, build produksi lulus, dan PHP Blade berhasil dikompilasi.
+
+## Ringkasan mingguan pribadi (2026-12-10)
+
+- Pengaturan menyediakan hari dan jam pengiriman ringkasan mingguan.
+- Ringkasan menghitung minggu sebelumnya berdasarkan awal minggu akun: tugas selesai, tugas yang melewati jadwal periode itu, catatan kebiasaan, pemasukan/pengeluaran, serta progres target aktif.
+- Dashboard menampilkan kartu ringkasan mingguan di bagian Ringkasan; nominal keuangan tetap mengikuti pilihan privasi pengguna.
+- Email dan push dapat dikirim pada hari/jam pilihan, dengan pencatatan tanggal pengiriman agar tidak dikirim dua kali pada hari yang sama.
+- Scheduler `app:send-weekly-summary` berjalan tiap menit.
+- Migrasi dan tes agregasi/pengaturan/pengiriman telah ditambahkan.

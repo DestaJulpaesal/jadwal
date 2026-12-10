@@ -9,6 +9,7 @@ use App\Services\AgendaService;
 use App\Services\DashboardAttention;
 use App\Services\GoalProgress;
 use App\Services\MonthlySummary;
+use App\Services\WeeklySummary;
 use App\Services\WalletBalance;
 use App\Support\Feedback;
 use App\Support\UserClock;
@@ -26,6 +27,7 @@ class UserController extends Controller
         MonthlySummary $summary,
         WalletBalance $balances,
         GoalProgress $goalProgress,
+        WeeklySummary $weeklySummary,
     ) {
         $user = $request->user();
         $today = $clock->date($user);
@@ -147,6 +149,7 @@ class UserController extends Controller
             ];
             $showOnboarding = collect($onboardingSteps)->contains(fn (array $step) => ! $step['completed']);
         }
+        $weeklySummary = $weeklySummary->forUser($user, Carbon::parse($today, $user->timezone));
 
         return view('user.dashboard', compact(
             'todayTasks',
@@ -163,7 +166,8 @@ class UserController extends Controller
             'activeGoals',
             'showOnboarding',
             'onboardingSteps',
-            'dashboardSections'
+            'dashboardSections',
+            'weeklySummary'
         ));
     }
 

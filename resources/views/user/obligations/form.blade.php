@@ -38,6 +38,17 @@
         <x-field id="remind_days_before" label="Pemberitahuan (hari sebelumnya)" help="Tentukan berapa hari sebelum jatuh tempo pemberitahuan ditampilkan." :error="$errors->first('remind_days_before')" required>
             <input id="remind_days_before" name="remind_days_before" type="number" min="0" max="30" inputmode="numeric" pattern="[0-9]*" value="{{ old('remind_days_before', $obligation->remind_days_before ?? 3) }}" required class="form-control">
         </x-field>
+        <label class="settings-toggle">
+            <span>
+                <span class="block font-semibold">Kirim pengingat push</span>
+                <span class="mt-1 block text-sm text-muted">Aktifkan notifikasi sebelum tagihan atau cicilan jatuh tempo.</span>
+            </span>
+            <input type="hidden" name="reminder_enabled" value="0">
+            <input type="checkbox" name="reminder_enabled" value="1" @checked(old('reminder_enabled', $obligation->reminder_enabled))>
+        </label>
+        <x-field id="reminder_time" label="Jam pengingat" help="Mengikuti zona waktu akunmu." :error="$errors->first('reminder_time')">
+            <input id="reminder_time" name="reminder_time" type="time" value="{{ old('reminder_time', $obligation->reminder_time ?? '07:00') }}" class="form-control">
+        </x-field>
         <x-select id="obligation_wallet_id" name="wallet_id" label="Dompet pembayaran" help="Pilih dompet yang biasa dipakai; boleh ditentukan nanti." optional>
             <option value="">Pilih nanti</option>
             @foreach ($wallets as $wallet)

@@ -29,6 +29,7 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'name', 'email', 'password', 'timezone', 'digest_enabled', 'push_enabled',
         'week_starts_on', 'theme', 'digest_time', 'digest_days',
         'hide_financial_amounts', 'dashboard_sections',
+        'weekly_summary_enabled', 'weekly_summary_day', 'weekly_summary_time', 'weekly_summary_last_sent_on',
     ];
 
     protected $hidden = [
@@ -47,6 +48,8 @@ class User extends Authenticatable implements MustVerifyEmailContract
         'push_last_sent_on' => 'date',
         'money_presets_seeded_at' => 'datetime',
         'onboarding_dismissed_at' => 'datetime',
+        'weekly_summary_enabled' => 'boolean',
+        'weekly_summary_last_sent_on' => 'date',
     ];
 
     protected static function booted(): void
@@ -131,6 +134,12 @@ class User extends Authenticatable implements MustVerifyEmailContract
     public function transactions(): HasMany
     {
         return $this->hasMany(Transaction::class);
+    }
+
+    /** @return HasMany<RecurringTransaction, $this> */
+    public function recurringTransactions(): HasMany
+    {
+        return $this->hasMany(RecurringTransaction::class);
     }
 
     /** @return HasMany<Obligation, $this> */

@@ -21,6 +21,7 @@ class Obligation extends Model
     protected $fillable = [
         'kind', 'title', 'amount', 'wallet_id', 'money_category_id', 'due_day', 'starts_on',
         'installments_total', 'remind_days_before', 'note', 'archived_at',
+        'reminder_enabled', 'reminder_time',
     ];
 
     protected $casts = [
@@ -28,6 +29,7 @@ class Obligation extends Model
         'amount' => 'integer',
         'starts_on' => 'date',
         'archived_at' => 'datetime',
+        'reminder_enabled' => 'boolean',
     ];
 
     /** @return BelongsTo<User, $this> */

@@ -38,6 +38,75 @@
         @include('user.money.budgets')
         @include('user.money.partials.planned')
         @endif
+        @if ($section === 'recurring')
+        <section class="surface-card p-5" aria-labelledby="recurring-heading">
+            <div class="concept-card-header">
+                <div class="concept-heading mb-0">
+                    <x-icon name="leaf" />
+                    <div>
+                        <h2 id="recurring-heading" class="text-lg font-semibold">Transaksi berulang</h2>
+                        <p class="text-sm">Buat pengeluaran dan pemasukan rutin agar tidak perlu mencatatnya berulang.</p>
+                    </div>
+                </div>
+                @if ($status === 'active')
+                    <x-button type="button" variant="primary" icon="tambah" x-data x-on:click="$dispatch('open-modal', 'recurring-create')">Tambah</x-button>
+                @endif
+            </div>
+
+            <form method="GET" action="{{ route('user.money.index') }}" class="mt-4 surface-card p-4" data-auto-submit>
+                <input type="hidden" name="section" value="recurring">
+                <x-segmented name="status" :label="'Status transaksi berulang'" :options="$statusOptions" :value="$status" />
+                <x-button type="submit" class="sr-only" data-submit-default>Tampilkan</x-button>
+            </form>
+
+            <ul class="concept-list mt-4">
+                @forelse ($recurringTransactions as $recurring)
+                    @php
+                        $frequencyLabel = match ($recurring->frequency) {
+                            'daily' => 'Setiap '.$recurring->interval.' hari',
+                            'weekly' => 'Setiap '.$recurring->interval.' minggu',
+                            default => 'Setiap '.$recurring->interval.' bulan',
+                        };
+                    @endphp
+                    <li class="concept-item flex-wrap">
+                        <span class="min-w-0 flex-1">
+                            <strong>{{ $recurring->title }}</strong>
+                            <span class="mt-1 block text-sm text-muted">
+                                {{ $recurring->type->label() }} · {{ $frequencyLabel }} · tanggal {{ $recurring->next_occurrence->translatedFormat('j M Y') }}
+                            </span>
+                        </span>
+                        <strong class="tabular-nums" data-private>{{ rupiah($recurring->amount) }}</strong>
+                        @if ($status === 'archived')
+                            <form method="POST" action="{{ route('user.money.recurring.restore', $recurring) }}">
+                                @csrf
+                                <x-button size="sm" variant="secondary" icon="kembali">Aktifkan kembali</x-button>
+                            </form>
+                            <form method="POST" action="{{ route('user.money.recurring.destroy', $recurring) }}">
+                                @csrf
+                                @method('DELETE')
+                                <x-button type="submit" size="sm" variant="danger" icon="hapus">Hapus</x-button>
+                            </form>
+                        @else
+                            <x-button type="button" size="sm" variant="secondary" icon="ubah" x-data x-on:click="$dispatch('open-modal', 'recurring-edit-{{ $recurring->id }}')">Ubah</x-button>
+                            <x-confirm-action :action="route('user.money.recurring.archive', $recurring)" method="PATCH"
+                                title="Nonaktifkan transaksi berulang?"
+                                message="Transaksi yang sudah dibuat tetap tersimpan. Pencatatan berikutnya akan dihentikan."
+                                label="Nonaktifkan" tone="secondary" icon="nonaktifkan" />
+                        @endif
+                    </li>
+                @empty
+                    <li class="list-none">
+                        <x-empty-state mascot="mascot-fox"
+                            title="{{ $status === 'archived' ? 'Tidak ada transaksi berulang yang dinonaktifkan.' : 'Belum ada transaksi berulang.' }}"
+                            description="Tambahkan gaji, langganan, belanja rutin, atau transfer berkala."
+                        >
+                            <x-slot:icon><x-icon name="leaf" /></x-slot:icon>
+                        </x-empty-state>
+                    </li>
+                @endforelse
+            </ul>
+        </section>
+        @endif
         @if ($section === 'wallets')
         <section class="surface-card p-5">
             <div class="concept-card-header">

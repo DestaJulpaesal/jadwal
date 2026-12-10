@@ -32,9 +32,7 @@
                 @include('user.partials.dashboard.week')
             @endif
 
-            @if (in_array('goals', $dashboardSections, true) || in_array('finance', $dashboardSections, true) || $showOnboarding)
-                @include('user.partials.dashboard.summary')
-            @endif
+            @include('user.partials.dashboard.summary')
         @endif
     </div>
 @endsection

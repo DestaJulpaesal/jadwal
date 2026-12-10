@@ -59,6 +59,16 @@
                 help="Pilih batas waktu jika tugas perlu selesai sebelum waktu tertentu."
                 :error="$errors->first('due_date')" optional autocomplete="off" />
         </div>
+        <div class="sm:col-span-2">
+            <x-select id="reminder_minutes_before" name="reminder_minutes_before" label="Pengingat push"
+                help="Kirim notifikasi sebelum waktu mulai atau jatuh tempo tugas."
+                :error="$errors->first('reminder_minutes_before')" optional>
+                <option value="">Tanpa pengingat</option>
+                @foreach ([0 => 'Saat waktu tiba', 15 => '15 menit sebelumnya', 30 => '30 menit sebelumnya', 60 => '1 jam sebelumnya', 1440 => '1 hari sebelumnya', 10080 => '1 minggu sebelumnya'] as $minutes => $label)
+                    <option value="{{ $minutes }}" @selected((string) old('reminder_minutes_before', $task->reminder_minutes_before ?? '') === (string) $minutes)>{{ $label }}</option>
+                @endforeach
+            </x-select>
+        </div>
     </div>
 </x-form-section>
 

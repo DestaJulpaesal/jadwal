@@ -31,6 +31,7 @@ class Task extends Model
         'recurrence_until' => 'date',
         'recurrence_anchor_day' => 'integer',
         'occurrence_date' => 'date',
+        'reminder_minutes_before' => 'integer',
     ];
 
     protected $fillable = [
@@ -42,6 +43,7 @@ class Task extends Model
         'due_date',
         'starts_at',
         'ends_at',
+        'reminder_minutes_before',
         'completed_at',
         'recurrence',
         'recurrence_days',

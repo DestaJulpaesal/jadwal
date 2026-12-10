@@ -30,7 +30,7 @@ class MoneyPageData
         $today = $this->clock->date($user);
         $filters = $request->validate([
             'month' => ['nullable', 'date_format:Y-m'],
-            'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets'])],
+            'section' => ['nullable', Rule::in(['overview', 'transactions', 'wallets', 'recurring'])],
             'status' => ['nullable', Rule::in(['active', 'archived'])],
             'wallet_id' => ['nullable', 'integer', Rule::exists('wallets', 'id')->where('user_id', $user->id)->whereNull('deleted_at')],
             'category_id' => ['nullable', 'integer', Rule::exists('money_categories', 'id')->where('user_id', $user->id)->whereNull('deleted_at')],
@@ -45,7 +45,7 @@ class MoneyPageData
             'active' => __('ui.entity_status.active'),
             'archived' => __('ui.entity_status.archived'),
         ];
-        $needsWalletData = in_array($section, ['transactions', 'wallets'], true);
+        $needsWalletData = in_array($section, ['transactions', 'wallets', 'recurring'], true);
         $wallets = $needsWalletData
             ? $this->balances->forUser($user, $section === 'wallets' && $status === 'archived')
             : collect();
@@ -183,13 +183,25 @@ class MoneyPageData
             ->sum('planned_amount');
 
         $walletTypes = WalletType::cases();
+        $recurringTransactions = $section === 'recurring'
+            ? $user->recurringTransactions()
+                ->with(['wallet', 'destinationWallet', 'moneyCategory'])
+                ->when(
+                    $status === 'archived',
+                    fn ($query) => $query->whereNotNull('archived_at'),
+                    fn ($query) => $query->whereNull('archived_at')
+                )
+                ->orderBy('next_occurrence')
+                ->orderBy('title')
+                ->get()
+            : collect();
 
         return compact(
             'wallets', 'negativeWallets', 'transactions', 'dailyTotals', 'transactionFilterCount', 'categories', 'totals',
             'month', 'monthLabel', 'today', 'walletTypes', 'filters',
             'plannedObligations', 'plannedTotal', 'plannedLoans',
             'plannedLoanIncome', 'plannedLoanExpense', 'section', 'status',
-            'statusOptions', 'budgetProgress', 'budgetCategories'
+            'statusOptions', 'budgetProgress', 'budgetCategories', 'recurringTransactions'
         );
     }
 }
