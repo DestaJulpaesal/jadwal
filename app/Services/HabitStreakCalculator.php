@@ -10,6 +10,36 @@ class HabitStreakCalculator
 {
     /**
      * @param  array<string, string>  $logs  Map of ISO date to "done" or "skipped".
+     * @return array{done: int, target: int, remaining: int, percent: int}
+     */
+    public function weeklyProgress(
+        string $startsOn,
+        int $target,
+        array $logs,
+        CarbonInterface $today,
+        int $weekStartsAt = CarbonImmutable::MONDAY
+    ): array {
+        $today = CarbonImmutable::instance($today)->startOfDay();
+        $start = CarbonImmutable::parse($startsOn)->startOfDay();
+        $weekStart = $today->startOfWeek($weekStartsAt)->max($start);
+        $done = 0;
+
+        for ($date = $weekStart; $date->lte($today); $date = $date->addDay()) {
+            if (($logs[$date->toDateString()] ?? null) === 'done') {
+                $done++;
+            }
+        }
+
+        return [
+            'done' => $done,
+            'target' => $target,
+            'remaining' => max(0, $target - $done),
+            'percent' => min(100, (int) round($done * 100 / $target)),
+        ];
+    }
+
+    /**
+     * @param  array<string, string>  $logs  Map of ISO date to "done" or "skipped".
      * @return array{current: int, longest: int, completion_percent: int}
      */
     public function statistics(

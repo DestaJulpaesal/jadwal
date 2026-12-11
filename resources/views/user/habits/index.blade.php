@@ -79,6 +79,24 @@
                         <div class="concept-meter" role="progressbar" aria-label="Penyelesaian 30 hari terakhir" aria-valuenow="{{ $habit->statistics['completion_percent'] }}" aria-valuemin="0" aria-valuemax="100">
                             <span style="width: {{ min(100, max(0, $habit->statistics['completion_percent'])) }}%"></span>
                         </div>
+                        @if ($habit->frequency === \App\Enums\HabitFrequency::WeeklyCount && $habit->week_progress)
+                            <div class="mt-4">
+                                <div class="flex flex-wrap items-center justify-between gap-2 text-sm">
+                                    <span class="font-medium">Target minggu ini</span>
+                                    <span class="text-muted">{{ $habit->week_progress['done'] }} dari {{ $habit->week_progress['target'] }} kali</span>
+                                </div>
+                                <div class="concept-meter mt-2" role="progressbar" aria-label="Progres target mingguan {{ $habit->title }}" aria-valuenow="{{ $habit->week_progress['percent'] }}" aria-valuemin="0" aria-valuemax="100">
+                                    <span style="width: {{ $habit->week_progress['percent'] }}%"></span>
+                                </div>
+                                <p class="mt-1 text-sm text-muted">
+                                    @if ($habit->week_progress['remaining'] > 0)
+                                        {{ $habit->week_progress['remaining'] }} kali lagi untuk capai target.
+                                    @else
+                                        Target minggu ini tercapai.
+                                    @endif
+                                </p>
+                            </div>
+                        @endif
                         <div class="habit-stats habit-metrics mt-3">
                             <div class="habit-stat"><b>{{ $habit->statistics['current'] }}</b><span>Hari beruntun</span></div>
                             <div class="habit-stat"><b>{{ $habit->statistics['longest'] }}</b><span>Rekor terbaik</span></div>

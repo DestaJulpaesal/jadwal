@@ -59,7 +59,21 @@ class TaskController extends Controller
             ...$list,
             'categories' => $categories,
             'filters' => $filters,
+            'deletedTaskCount' => $request->user()->tasks()->onlyTrashed()->count(),
         ]);
+    }
+
+    public function trash(Request $request)
+    {
+        $this->authorize('viewAny', Task::class);
+
+        $tasks = $request->user()->tasks()
+            ->onlyTrashed()
+            ->orderByDesc('deleted_at')
+            ->orderByDesc('id')
+            ->paginate(20);
+
+        return view('user.tasks.trash', compact('tasks'));
     }
 
     public function create(Request $request, UserClock $clock)
@@ -303,7 +317,9 @@ class TaskController extends Controller
         );
 
         return Feedback::success(
-            redirect()->route('user.tasks.index'),
+            $request->query('from') === 'trash'
+                ? redirect()->route('user.tasks.trash')
+                : redirect()->route('user.tasks.index'),
             __('ui.feedback.task_restored')
         );
     }

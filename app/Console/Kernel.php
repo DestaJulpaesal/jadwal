@@ -15,6 +15,7 @@ class Kernel extends ConsoleKernel
         $schedule->command('app:send-daily-digest')->everyMinute()->withoutOverlapping();
         $schedule->command('app:send-scheduled-reminders')->everyMinute()->withoutOverlapping();
         $schedule->command('app:send-weekly-summary')->everyMinute()->withoutOverlapping();
+        $schedule->command('app:generate-recurring-transactions')->everyMinute()->withoutOverlapping();
         $schedule->command('queue:work --stop-when-empty --max-time=50')->everyMinute()->withoutOverlapping();
         $schedule->command('app:backup-database')->dailyAt('02:30')->onOneServer()->withoutOverlapping();
         $schedule->command('app:backup-status')->dailyAt('03:30')->onOneServer()->withoutOverlapping();

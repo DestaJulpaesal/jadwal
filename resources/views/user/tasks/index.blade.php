@@ -5,6 +5,11 @@
 @section('content')
     <div class="mx-auto max-w-6xl">
         <x-page-header class="mb-5" eyebrow="Ruang kerja pribadi" title="Daftar tugas" description="Fokus pada yang harus dikerjakan sekarang.">
+            @if ($deletedTaskCount > 0)
+                <x-button href="{{ route('user.tasks.trash') }}" variant="secondary" class="min-h-11">
+                    Sampah <span class="ml-1 rounded-full bg-surface px-2 py-0.5 text-sm">{{ $deletedTaskCount }}</span>
+                </x-button>
+            @endif
             <x-button href="{{ route('user.tasks.create') }}" variant="primary" class="min-h-11 md:inline-flex"><x-icon name="tk" class="h-5 w-5" />Tambah tugas</x-button>
         </x-page-header>
 

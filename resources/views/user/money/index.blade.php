@@ -107,6 +107,113 @@
             </ul>
         </section>
         @endif
+        @if ($section === 'recurring')
+            <x-bottom-sheet name="recurring-create" title="Tambah transaksi berulang" :show="old('form_context') === 'recurring-create' && $errors->any()">
+                @if (old('form_context') === 'recurring-create')
+                    <x-error-summary :errors="$errors->messages()" title="Transaksi berulang belum tersimpan. Periksa isian berikut:" />
+                @endif
+                <form method="POST" action="{{ route('user.money.recurring.store') }}" class="space-y-4" data-dirty-guard>
+                    @csrf
+                    <input type="hidden" name="form_context" value="recurring-create">
+                    <x-field id="recurring_title" label="Nama" required :error="$errors->first('title')">
+                        <input id="recurring_title" name="title" value="{{ old('title') }}" maxlength="120" required class="form-control">
+                    </x-field>
+                    <x-segmented name="type" label="Jenis" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="old('type', 'expense')" required />
+                    <x-money-input id="recurring_amount" name="amount" label="Nominal" :value="old('amount')" :error="$errors->first('amount')" />
+                    <x-select id="recurring_wallet_id" name="wallet_id" label="Dompet" required :error="$errors->first('wallet_id')">
+                        <option value="">Pilih dompet</option>
+                        @foreach ($wallets as $wallet)
+                            <option value="{{ $wallet->id }}" @selected(old('wallet_id') == $wallet->id)>{{ $wallet->name }}</option>
+                        @endforeach
+                    </x-select>
+                    <div data-conditional-field data-condition-name="type" data-condition-value="transfer" data-condition-required hidden>
+                        <x-select id="recurring_to_wallet_id" name="to_wallet_id" label="Dompet tujuan" required :error="$errors->first('to_wallet_id')">
+                            <option value="">Pilih dompet tujuan</option>
+                            @foreach ($wallets as $wallet)
+                                <option value="{{ $wallet->id }}" @selected(old('to_wallet_id') == $wallet->id)>{{ $wallet->name }}</option>
+                            @endforeach
+                        </x-select>
+                    </div>
+                    <div data-conditional-field data-condition-name="type" data-condition-except="transfer">
+                        <x-select id="recurring_category_id" name="money_category_id" label="Kategori" optional>
+                            <option value="">Tanpa kategori</option>
+                            @foreach ($categories as $category)
+                                <option value="{{ $category->id }}" @selected(old('money_category_id') == $category->id)>{{ $category->type->label() }} · {{ $category->name }}</option>
+                            @endforeach
+                        </x-select>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-select id="recurring_frequency" name="frequency" label="Frekuensi" required>
+                            <option value="daily" @selected(old('frequency') === 'daily')>Harian</option>
+                            <option value="weekly" @selected(old('frequency') === 'weekly')>Mingguan</option>
+                            <option value="monthly" @selected(old('frequency', 'monthly') === 'monthly')>Bulanan</option>
+                        </x-select>
+                        <x-field id="recurring_interval" label="Setiap" required :error="$errors->first('interval')">
+                            <input id="recurring_interval" name="interval" type="number" min="1" max="12" value="{{ old('interval', 1) }}" required class="form-control">
+                        </x-field>
+                    </div>
+                    <div class="grid gap-4 sm:grid-cols-2">
+                        <x-datetime-quick id="recurring_starts_on" name="starts_on" label="Mulai" type="date" :value="old('starts_on', $today)" required />
+                        <x-datetime-quick id="recurring_ends_on" name="ends_on" label="Berakhir" type="date" :value="old('ends_on')" optional />
+                    </div>
+                    <x-textarea id="recurring_note" name="note" label="Catatan" optional :value="old('note')" rows="2" maxlength="255" />
+                    <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                        <x-button type="button" variant="secondary" icon="kembali" x-on:click="$dispatch('close')">Batal</x-button>
+                        <x-button type="submit" variant="primary" icon="selesai" loading-text="Menyimpan…">Simpan transaksi berulang</x-button>
+                    </div>
+                </form>
+            </x-bottom-sheet>
+            @foreach ($recurringTransactions as $recurring)
+                @if ($status === 'active')
+                    <x-bottom-sheet name="recurring-edit-{{ $recurring->id }}" title="Ubah transaksi berulang">
+                        <form method="POST" action="{{ route('user.money.recurring.update', $recurring) }}" class="space-y-4" data-dirty-guard>
+                            @csrf
+                            @method('PATCH')
+                            <x-field :id="'recurring_title_'.$recurring->id" label="Nama" required>
+                                <input :id="'recurring_title_'.$recurring->id" name="title" value="{{ $recurring->title }}" maxlength="120" required class="form-control">
+                            </x-field>
+                            <x-segmented name="type" label="Jenis" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="$recurring->type->value" required />
+                            <x-money-input :id="'recurring_amount_'.$recurring->id" name="amount" label="Nominal" :value="$recurring->amount" />
+                            <x-select :id="'recurring_wallet_'.$recurring->id" name="wallet_id" label="Dompet" required>
+                                @foreach ($wallets as $wallet)
+                                    <option value="{{ $wallet->id }}" @selected($recurring->wallet_id == $wallet->id)>{{ $wallet->name }}</option>
+                                @endforeach
+                            </x-select>
+                            <div data-conditional-field data-condition-name="type" data-condition-value="transfer" data-condition-required hidden>
+                                <x-select :id="'recurring_to_wallet_'.$recurring->id" name="to_wallet_id" label="Dompet tujuan" required>
+                                    @foreach ($wallets as $wallet)
+                                        <option value="{{ $wallet->id }}" @selected($recurring->to_wallet_id == $wallet->id)>{{ $wallet->name }}</option>
+                                    @endforeach
+                                </x-select>
+                            </div>
+                            <div data-conditional-field data-condition-name="type" data-condition-except="transfer">
+                                <x-select :id="'recurring_category_'.$recurring->id" name="money_category_id" label="Kategori" optional>
+                                    <option value="">Tanpa kategori</option>
+                                    @foreach ($categories as $category)
+                                        <option value="{{ $category->id }}" @selected($recurring->money_category_id == $category->id)>{{ $category->type->label() }} · {{ $category->name }}</option>
+                                    @endforeach
+                                </x-select>
+                            </div>
+                            <x-select :id="'recurring_frequency_'.$recurring->id" name="frequency" label="Frekuensi" required>
+                                <option value="daily" @selected($recurring->frequency === 'daily')>Harian</option>
+                                <option value="weekly" @selected($recurring->frequency === 'weekly')>Mingguan</option>
+                                <option value="monthly" @selected($recurring->frequency === 'monthly')>Bulanan</option>
+                            </x-select>
+                            <x-field :id="'recurring_interval_'.$recurring->id" label="Interval" required>
+                                <input :id="'recurring_interval_'.$recurring->id" name="interval" type="number" min="1" max="12" value="{{ $recurring->interval }}" required class="form-control">
+                            </x-field>
+                            <x-datetime-quick :id="'recurring_starts_'.$recurring->id" name="starts_on" label="Mulai" type="date" :value="$recurring->starts_on->toDateString()" required />
+                            <x-datetime-quick :id="'recurring_ends_'.$recurring->id" name="ends_on" label="Berakhir" type="date" :value="$recurring->ends_on?->toDateString()" optional />
+                            <x-textarea :id="'recurring_note_'.$recurring->id" name="note" label="Catatan" optional :value="$recurring->note" rows="2" maxlength="255" />
+                            <div class="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
+                                <x-button type="button" variant="secondary" icon="kembali" x-on:click="$dispatch('close')">Batal</x-button>
+                                <x-button type="submit" variant="primary" icon="ubah" loading-text="Memperbarui…">Simpan perubahan</x-button>
+                            </div>
+                        </form>
+                    </x-bottom-sheet>
+                @endif
+            @endforeach
+        @endif
         @if ($section === 'wallets')
         <section class="surface-card p-5">
             <div class="concept-card-header">

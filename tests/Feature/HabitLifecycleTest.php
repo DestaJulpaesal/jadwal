@@ -60,6 +60,34 @@ class HabitLifecycleTest extends TestCase
         }
     }
 
+    public function test_weekly_target_progress_is_shown_for_weekly_count_habits(): void
+    {
+        $this->travelTo(\Illuminate\Support\Carbon::parse('2026-11-04 03:00:00', 'UTC'));
+        $user = User::factory()->create([
+            'timezone' => 'Asia/Jakarta',
+            'week_starts_on' => 'monday',
+        ]);
+        $habit = $user->habits()->create([
+            'title' => 'Olahraga',
+            'frequency' => HabitFrequency::WeeklyCount,
+            'weekly_target' => 3,
+            'starts_on' => '2026-11-02',
+        ]);
+        $user->habitLogs()->createMany([
+            ['habit_id' => $habit->id, 'log_date' => '2026-11-02', 'status' => 'done'],
+            ['habit_id' => $habit->id, 'log_date' => '2026-11-03', 'status' => 'done'],
+            ['habit_id' => $habit->id, 'log_date' => '2026-11-04', 'status' => 'skipped'],
+        ]);
+
+        $this->actingAs($user)
+            ->get(route('user.habits.index'))
+            ->assertOk()
+            ->assertSee('Target minggu ini')
+            ->assertSee('2 dari 3 kali')
+            ->assertSee('1 kali lagi untuk capai target.')
+            ->assertSee('aria-valuenow="67"', false);
+    }
+
     public function test_habit_icon_can_be_selected_updated_and_is_validated(): void
     {
         $user = User::factory()->create();

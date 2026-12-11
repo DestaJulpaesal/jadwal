@@ -2,7 +2,6 @@
 
 namespace App\Http\Controllers\User;
 
-use App\Enums\MoneyCategoryType;
 use App\Enums\TransactionType;
 use App\Http\Controllers\Controller;
 use App\Models\RecurringTransaction;
@@ -67,6 +66,10 @@ class RecurringTransactionController extends Controller
             $data['money_category_id'] = null;
         } else {
             $data['to_wallet_id'] = null;
+            if (! empty($data['money_category_id'])) {
+                $category = $request->user()->moneyCategories()->findOrFail($data['money_category_id']);
+                abort_unless($category->type->value === $data['type'], 422, __('ui.feedback.money_category_type_mismatch'));
+            }
         }
         if ($recurring->last_generated_on === null) {
             $data['next_occurrence'] = $data['starts_on'];

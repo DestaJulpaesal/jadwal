@@ -52,17 +52,28 @@ class HabitController extends Controller
                 $logs = $habit->logs->mapWithKeys(fn ($log) => [
                     $log->log_date->toDateString() => $log->status->value,
                 ])->all();
-                $habit->setAttribute('statistics', app(\App\Services\HabitStreakCalculator::class)->statistics(
+                $streakCalculator = app(\App\Services\HabitStreakCalculator::class);
+                $weekStartsAt = $request->user()->week_starts_on === 'sunday'
+                    ? \Carbon\CarbonImmutable::SUNDAY
+                    : \Carbon\CarbonImmutable::MONDAY;
+                $habit->setAttribute('statistics', $streakCalculator->statistics(
                     $habit->frequency,
                     $habit->starts_on->toDateString(),
                     $habit->weekdays,
                     $habit->weekly_target,
                     $logs,
                     \Illuminate\Support\Carbon::parse($today),
-                    $request->user()->week_starts_on === 'sunday'
-                        ? \Carbon\CarbonImmutable::SUNDAY
-                        : \Carbon\CarbonImmutable::MONDAY
+                    $weekStartsAt
                 ));
+                if ($habit->frequency === HabitFrequency::WeeklyCount && $habit->weekly_target) {
+                    $habit->setAttribute('week_progress', $streakCalculator->weeklyProgress(
+                        $habit->starts_on->toDateString(),
+                        (int) $habit->weekly_target,
+                        $logs,
+                        \Illuminate\Support\Carbon::parse($today),
+                        $weekStartsAt
+                    ));
+                }
                 $habit->setAttribute('today_log', $habit->logs->first(
                     fn ($log) => $log->log_date->toDateString() === $today
                 ));

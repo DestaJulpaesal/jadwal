@@ -118,6 +118,43 @@ class UserTaskTest extends TestCase
             ->assertSee(route('user.tasks.create', ['date' => '2026-10-01']), false);
     }
 
+    public function test_deleted_tasks_can_be_found_and_restored_only_by_their_owner(): void
+    {
+        $user = User::factory()->create();
+        $otherUser = User::factory()->create();
+        $deletedTask = $user->tasks()->create(['title' => 'Tugas yang bisa dipulihkan']);
+        $deletedTask->delete();
+        $foreignTask = $otherUser->tasks()->create(['title' => 'Tugas milik akun lain']);
+        $foreignTask->delete();
+
+        $this->actingAs($user)
+            ->get(route('user.tasks.index'))
+            ->assertOk()
+            ->assertSee('Sampah')
+            ->assertSee('>1</span>', false);
+
+        $this->get(route('user.tasks.trash'))
+            ->assertOk()
+            ->assertSee('Tugas yang bisa dipulihkan')
+            ->assertSee('Disimpan sampai')
+            ->assertDontSee('Tugas milik akun lain');
+
+        $this->post(route('user.tasks.restore', ['task' => $foreignTask->id, 'from' => 'trash']))
+            ->assertNotFound();
+
+        $this->post(route('user.tasks.restore', ['task' => $deletedTask->id, 'from' => 'trash']))
+            ->assertRedirect(route('user.tasks.trash'));
+
+        $this->assertDatabaseHas('tasks', [
+            'id' => $deletedTask->id,
+            'deleted_at' => null,
+        ]);
+        $this->get(route('user.tasks.trash'))
+            ->assertOk()
+            ->assertSee('Sampah tugas kosong')
+            ->assertDontSee('Tugas yang bisa dipulihkan');
+    }
+
     public function test_calendar_task_creation_uses_the_selected_date_for_start_and_due_defaults(): void
     {
         $user = User::factory()->create(['email_verified_at' => now()]);

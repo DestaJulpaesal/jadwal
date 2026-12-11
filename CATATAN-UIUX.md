@@ -185,3 +185,23 @@ Verifikasi tahap ini: 63 tes terkait lulus (415 assertions), `npm run build`, `n
 - Email dan push dapat dikirim pada hari/jam pilihan, dengan pencatatan tanggal pengiriman agar tidak dikirim dua kali pada hari yang sama.
 - Scheduler `app:send-weekly-summary` berjalan tiap menit.
 - Migrasi dan tes agregasi/pengaturan/pengiriman telah ditambahkan.
+
+## Transaksi berulang (2026-12-10)
+
+- Halaman Keuangan memiliki tab Berulang untuk mengelola pola pemasukan, pengeluaran, atau transfer berkala.
+- Template mendukung frekuensi harian, mingguan, dan bulanan dengan interval 1–12 serta tanggal mulai/selesai.
+- Pengingat pencatatan dijalankan otomatis oleh `app:generate-recurring-transactions` setiap menit dan mencegah duplikasi transaksi pada tanggal kejadian.
+- Template dapat diubah, dinonaktifkan, diaktifkan kembali, atau dihapus setelah dinonaktifkan.
+- Migrasi, penyimpanan, pembangkitan transaksi jatuh tempo, dan penghentian saat tanggal selesai telah diuji.
+
+## Sampah tugas (2026-12-11)
+
+- Halaman Sampah dapat dibuka dari daftar tugas saat ada tugas terhapus dan menampilkan tugas yang masih tersimpan dalam masa pemulihan 30 hari.
+- Setiap tugas dapat dipulihkan satu per satu; item dan pemulihan tetap dibatasi pada akun pemilik.
+- Halaman menampilkan waktu penghapusan dan tanggal akhir penyimpanan, serta menyediakan status kosong dan navigasi kembali ke daftar tugas.
+
+## Progres target kebiasaan mingguan (2026-12-11)
+
+- Kebiasaan dengan target mingguan menampilkan jumlah selesai minggu ini, sisa jumlah yang dibutuhkan, dan bilah progres.
+- Perhitungan mengikuti awal minggu pilihan akun, mengabaikan catatan berstatus dilewati dan tanggal setelah hari ini, serta memperhitungkan tanggal mulai kebiasaan.
+- Kebiasaan harian dan hari tertentu tetap memakai tampilan sebelumnya tanpa indikator tambahan.
