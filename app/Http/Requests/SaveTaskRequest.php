@@ -68,4 +68,37 @@ class SaveTaskRequest extends FormRequest
             'recurrence_until' => 'batas pengulangan',
         ];
     }
+
+    public function withValidator($validator): void
+    {
+        $validator->after(function ($validator): void {
+            $recurrence = $this->input('recurrence', 'none');
+            $until = $this->input('recurrence_until');
+            if ($recurrence === 'none' || ! $until) {
+                return;
+            }
+
+            $scheduleValues = array_filter([
+                $this->input('starts_at'),
+                $this->input('due_date'),
+            ]);
+            if ($scheduleValues === []) {
+                return;
+            }
+
+            $untilDate = \Illuminate\Support\Carbon::parse($until)->startOfDay();
+            $scheduleDates = array_map(
+                static fn (string $value): \Illuminate\Support\Carbon => \Illuminate\Support\Carbon::parse($value)->startOfDay(),
+                $scheduleValues
+            );
+            $scheduleDate = collect($scheduleDates)->min();
+
+            if ($scheduleDate && $untilDate->lt($scheduleDate)) {
+                $validator->errors()->add(
+                    'recurrence_until',
+                    'Batas pengulangan tidak boleh mendahului tanggal mulai atau jatuh tempo tugas.'
+                );
+            }
+        });
+    }
 }

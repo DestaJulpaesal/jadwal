@@ -24,6 +24,7 @@ class TaskRecurrenceTest extends TestCase
             'task_status_id' => null,
             'starts_at' => '2026-11-01 02:00:00',
             'ends_at' => '2026-11-01 03:30:00',
+            'reminder_minutes_before' => 30,
             'recurrence' => 'daily',
             'recurrence_until' => '2026-11-03',
         ]);
@@ -39,6 +40,7 @@ class TaskRecurrenceTest extends TestCase
         $this->assertSame('2026-11-03 03:30:00', $occurrence->ends_at->format('Y-m-d H:i:s'));
         $this->assertSame('daily', $occurrence->recurrence);
         $this->assertSame(TaskPriority::High, $occurrence->priority);
+        $this->assertSame(30, $occurrence->reminder_minutes_before);
 
         $this->patch(route('user.tasks.complete', $task))
             ->assertSessionHas('feedback.message', 'Tugas ini sudah ditandai selesai.');
@@ -218,6 +220,22 @@ class TaskRecurrenceTest extends TestCase
             ])
             ->assertRedirect(route('user.tasks.create'))
             ->assertSessionHasErrors('recurrence_days.0');
+    }
+
+    public function test_recurrence_until_cannot_be_before_the_task_schedule(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->from(route('user.tasks.create'))
+            ->post(route('user.tasks.store'), [
+                'title' => 'Tugas berulang',
+                'starts_at' => '2026-12-15T09:00',
+                'recurrence' => 'daily',
+                'recurrence_until' => '2026-12-10',
+            ])
+            ->assertRedirect(route('user.tasks.create'))
+            ->assertSessionHasErrors('recurrence_until');
     }
 
     public function test_stopping_a_series_deletes_only_the_selected_task_and_disables_remaining_occurrences(): void

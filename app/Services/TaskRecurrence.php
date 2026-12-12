@@ -66,6 +66,7 @@ class TaskRecurrence
                 'starts_at' => $startAt,
                 'ends_at' => $endAt,
                 'due_date' => $dueDate,
+                'reminder_minutes_before' => $task->reminder_minutes_before,
                 'recurrence' => $task->recurrence,
                 'recurrence_days' => $task->recurrence_days,
                 'recurrence_until' => $task->recurrence_until?->toDateString(),

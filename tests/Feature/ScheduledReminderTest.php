@@ -49,6 +49,29 @@ class ScheduledReminderTest extends TestCase
         ]);
     }
 
+    public function test_task_reminder_preference_is_saved_when_task_is_updated(): void
+    {
+        $user = User::factory()->create();
+        $task = $user->tasks()->create([
+            'title' => 'Rapat',
+            'starts_at' => '2026-12-10 09:00:00',
+            'reminder_minutes_before' => 15,
+        ]);
+
+        $this->actingAs($user)
+            ->put(route('user.tasks.update', $task), [
+                'title' => 'Rapat diperbarui',
+                'starts_at' => '2026-12-10T10:00',
+                'ends_at' => '2026-12-10T11:00',
+                'reminder_minutes_before' => 60,
+                'recurrence' => 'none',
+            ])
+            ->assertRedirect()
+            ->assertSessionHasNoErrors();
+
+        $this->assertSame(60, $task->fresh()->reminder_minutes_before);
+    }
+
     public function test_task_reminder_is_sent_once_and_is_deduplicated(): void
     {
         Carbon::setTestNow(Carbon::parse('2026-12-10 09:00:00', 'UTC'));
