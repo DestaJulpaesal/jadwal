@@ -266,6 +266,20 @@
     margin-top: 24px;
 }
 
+.home-install {
+    margin-top: 12px;
+}
+
+.home-install-status {
+    margin: 8px 0 0;
+    color: var(--color-muted);
+    font-size: 12px;
+}
+
+.home-install [data-pwa-install][hidden] {
+    display: none;
+}
+
 .home-privacy {
     display: flex;
     align-items: center;
@@ -287,8 +301,8 @@
     right: 12px;
     bottom: 6px;
     display: grid;
-    width: 112px;
-    height: 112px;
+    width: 82px;
+    height: 76px;
     place-items: end center;
     pointer-events: none;
 }
@@ -344,6 +358,7 @@
     transform: rotate(-4deg);
     white-space: nowrap;
     animation: home-mascot-note-float 2.8s ease-in-out infinite;
+    display: none;
 }
 
 .home-mascot-note span {
@@ -353,8 +368,8 @@
 .home-mascot {
     position: relative;
     z-index: 1;
-    width: 100px;
-    height: 92px;
+    width: 72px;
+    height: 68px;
     filter: drop-shadow(2px 3px 0 rgb(27 27 27 / 20%));
     transform-origin: center bottom;
     animation: home-mascot-bob var(--dur-decoration-long) ease-in-out infinite;

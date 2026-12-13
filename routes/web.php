@@ -39,6 +39,13 @@ Route::get('/', function () {
     return view('welcome');
 })->name('home');
 
+Route::view('/kebijakan-privasi', 'public.privacy')->name('public.privacy');
+Route::view('/syarat-penggunaan', 'public.terms')->name('public.terms');
+Route::view('/bantuan', 'public.help')->name('public.help');
+Route::get('/kontak', fn () => view('public.contact', [
+    'supportEmail' => config('support.email'),
+]))->name('public.contact');
+
 Route::get('/offline', function () {
     return response()->file(public_path('offline.html'), [
         'Cache-Control' => 'no-store',

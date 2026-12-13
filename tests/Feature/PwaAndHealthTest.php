@@ -30,7 +30,11 @@ class PwaAndHealthTest extends TestCase
         $this->get('/')
             ->assertOk()
             ->assertSee('manifest.webmanifest')
-            ->assertSee('apple-mobile-web-app-capable');
+            ->assertSee('apple-mobile-web-app-capable')
+            ->assertSee('data-pwa-install', false)
+            ->assertSee('id="pwa-install-status"', false)
+            ->assertSee('data-pwa-ios-help', false)
+            ->assertSee('Pasang aplikasi');
 
         $manifest = json_decode((string) file_get_contents(public_path('manifest.webmanifest')), true);
         $this->assertIsArray($manifest);

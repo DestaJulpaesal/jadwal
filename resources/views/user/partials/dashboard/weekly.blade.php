@@ -32,9 +32,11 @@
                 <span class="text-sm text-muted">Pengeluaran</span>
             </div>
         @endif
-        <div class="rounded-xl bg-canvas p-3">
-            <strong class="block text-xl">{{ count($weeklySummary['goals']) }}</strong>
-            <span class="text-sm text-muted">Target aktif</span>
-        </div>
+        @if (in_array('goals', $dashboardSections, true))
+            <div class="rounded-xl bg-canvas p-3">
+                <strong class="block text-xl">{{ count($weeklySummary['goals']) }}</strong>
+                <span class="text-sm text-muted">Target aktif</span>
+            </div>
+        @endif
     </div>
 </section>

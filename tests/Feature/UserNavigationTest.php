@@ -197,9 +197,9 @@ class UserNavigationTest extends TestCase
 
         $xpath = new \DOMXPath($document);
         $links = $xpath->query('//nav[@aria-label="Sub-menu Keuangan"]/div/a');
-        $this->assertCount(6, iterator_to_array($links));
+        $this->assertCount(7, iterator_to_array($links));
 
-        foreach (['#trophy', '#rc', '#wl', '#bk', '#dt', '#cloud'] as $index => $expectedIcon) {
+        foreach (['#trophy', '#rc', '#wl', '#leaf', '#bk', '#dt', '#cloud'] as $index => $expectedIcon) {
             $icons = $xpath->query('.//svg/use', $links->item($index));
             $this->assertSame($expectedIcon, $icons->item(0)->getAttribute('href'));
         }

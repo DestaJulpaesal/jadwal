@@ -98,7 +98,10 @@ test('theme preview changes immediately and form reset restores the saved theme'
 
 test('bottom-sheet handle closes an untouched sheet with a downward touch swipe', async ({ page }) => {
     await page.goto('/dashboard/money?section=wallets');
-    await page.getByRole('button', { name: 'Tambah dompet' }).click();
+    await page
+        .getByRole('button', { name: /Tambah dompet/ })
+        .first()
+        .click();
     const sheet = page.locator('[data-modal-name="wallet-create"]');
     const handle = sheet.locator('[data-bottom-sheet-handle]');
 

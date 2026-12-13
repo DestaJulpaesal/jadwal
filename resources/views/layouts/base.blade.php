@@ -39,7 +39,7 @@
             }
         })();
     </script>
-    @if (request()->routeIs('home', 'login', 'register'))
+    @if (request()->routeIs('home', 'login', 'register', 'public.*'))
         @vite(['resources/css/public.css', 'resources/js/app.js'])
     @else
         @vite(['resources/css/app.css', 'resources/js/app.js'])

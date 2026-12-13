@@ -12,6 +12,7 @@ Aplikasi pengelolaan jadwal multi-user berbasis Laravel 13 dan PHP 8.3+. Data pr
 - Laporan keuangan bulanan dengan kategori pengeluaran terbesar dan perbandingan bulan sebelumnya.
 - Target angka/tabungan/kebiasaan, mode privasi nominal, serta ringkasan harian email dan push opsional.
 - PWA, pencarian global, ekspor data, serta pemindaian struk dengan OCR di browser.
+- Landing page publik dengan kebijakan privasi, syarat penggunaan, bantuan/FAQ, dan kontak.
 - Pengaturan zona waktu, awal minggu, tema, jadwal ringkasan email, privasi nominal, dan kartu dashboard.
 - Kategori berwarna, verifikasi email opsional, foto profil privat yang dapat dikelola dari halaman Profil, dan panel admin untuk mencari/filter akun, melihat ringkasan akun, mengelola status dan role, serta mengirim tautan reset password.
 - Backup SQLite dan foto profil terenkripsi, dengan dukungan salinan offsite ke S3.
@@ -60,6 +61,8 @@ Buka `http://localhost:8000`. Seeder menyiapkan status tugas bawaan. Untuk membu
 Pada environment `local`, `php artisan migrate --seed` atau `php artisan db:seed` juga menyiapkan data demo yang aman diulang. Akun demo: `demo@example.test` dengan password `password`; ganti atau hapus akun ini sebelum aplikasi dapat diakses pihak lain. Seeder demo tidak berjalan di testing atau production.
 
 Secara default, verifikasi email dinonaktifkan agar pendaftaran dan login lokal tidak mengirim email. Untuk mengaktifkannya, atur `AUTH_EMAIL_VERIFICATION=true` dan konfigurasi mailer (contohnya `MAIL_MAILER=log` untuk mencatat email verifikasi lokal di `storage/logs/laravel.log`). Untuk penggunaan online, atur provider email yang benar dan HTTPS.
+
+Atur `SUPPORT_EMAIL` ke alamat dukungan publik sebelum membuka aplikasi. Alamat ini ditampilkan di halaman Kontak dan tautan email pengguna.
 
 Registrasi dapat ditutup dengan `REGISTRATION_ENABLED=false`. Ringkasan email dan pengingat push bersifat opsional. Pengguna mengatur ringkasan di Pengaturan; push diaktifkan per perangkat dan memerlukan HTTPS serta kunci VAPID. Buat satu pasangan kunci dengan `php -r "require 'vendor/autoload.php'; echo json_encode(Minishlink\\WebPush\\VAPID::createVapidKeys(), JSON_PRETTY_PRINT);"`; simpan `VAPID_PRIVATE_KEY` hanya di secret manager, lalu atur `VAPID_PUBLIC_KEY`, `VAPID_PRIVATE_KEY`, dan `VAPID_SUBJECT`. Jangan buat ulang kunci pada setiap rilis.
 
@@ -112,6 +115,7 @@ Halaman pratinjau komponen tersedia di `/styleguide` saat lingkungan aplikasi `l
 
 - Atur `APP_ENV=production` dan `APP_DEBUG=false`; buat `APP_KEY` sekali dan simpan dengan aman.
 - Pastikan `.env`, file database SQLite, kunci backup, dan kunci VAPID tidak dimasukkan ke repository publik. Tutup registrasi jika aplikasi tidak menerima pengguna umum.
+- Tinjau kebijakan privasi dan syarat penggunaan terhadap provider serta praktik retensi yang benar-benar dipakai pada deployment.
 - Aktifkan HTTPS, atur SMTP untuk verifikasi email, dan pastikan izin folder `storage` serta `bootstrap/cache` benar.
 - Jalankan `php artisan migrate --force` saat deployment, lalu build aset dengan `npm run build` (memerlukan jaringan jika data OCR belum tersedia).
 - Gunakan `php artisan config:cache`, `php artisan route:cache`, dan `php artisan view:cache` setelah konfigurasi produksi siap.

@@ -45,6 +45,15 @@
                         <a href="{{ route('user.dashboard') }}" class="home-button home-button-primary"><x-icon name="home" class="" />Lihat jadwalku</a>
                     @endguest
                 </div>
+                <div class="home-install">
+                    <button type="button" class="home-button home-button-secondary" data-pwa-install hidden>
+                        <x-icon name="ic-phone" class="" />Pasang aplikasi
+                    </button>
+                    <p id="pwa-install-status" class="home-install-status" role="status" aria-live="polite">
+                        Jika tombol belum muncul, pilih “Install app” atau “Tambahkan ke layar utama” dari menu browser.
+                    </p>
+                    <p class="home-install-status" data-pwa-ios-help hidden>Di Safari, pilih Bagikan → Tambah ke Layar Utama.</p>
+                </div>
                 <p class="home-privacy"><x-icon name="lk" class="" />Jadwalmu hanya bisa dilihat oleh akunmu.</p>
                 <div class="home-mascot-wrap" aria-hidden="true">
                     <span class="home-mascot-halo"></span>
@@ -131,7 +140,11 @@
                 </div>
             </div>
             @guest
-                <a href="{{ route('register') }}" class="home-button home-button-primary footer-cta"><x-icon name="tambah" class="home-plus h-5 w-5" />Mulai gratis</a>
+                @if (config('auth.registration_enabled'))
+                    <a href="{{ route('register') }}" class="home-button home-button-primary footer-cta"><x-icon name="tambah" class="home-plus h-5 w-5" />Mulai gratis</a>
+                @else
+                    <a href="{{ route('login') }}" class="home-button home-button-primary footer-cta"><x-icon name="us" class="" />Masuk</a>
+                @endif
             @else
                 <a href="{{ route('user.dashboard') }}" class="home-button home-button-primary footer-cta">Lihat jadwalku</a>
             @endguest
@@ -157,7 +170,11 @@
             <div class="footer-bottom-right">
                 <div class="footer-nav-group">
                     <span class="footer-nav-label">Jelajahi</span>
-                    <nav class="footer-links" aria-label="Tautan akun">
+                    <nav class="footer-links" aria-label="Tautan publik">
+                        <a href="{{ route('public.help') }}">Bantuan & FAQ</a>
+                        <a href="{{ route('public.contact') }}">Kontak</a>
+                        <a href="{{ route('public.privacy') }}">Kebijakan privasi</a>
+                        <a href="{{ route('public.terms') }}">Syarat penggunaan</a>
                         @auth
                             <a href="{{ route('user.dashboard') }}">Berandaku</a>
                         @else
