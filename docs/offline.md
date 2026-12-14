@@ -13,9 +13,9 @@ Antrean dan snapshot kebiasaan disimpan di IndexedDB pada perangkat, dipisahkan 
 
 `localStorage` hanya menyimpan ID akun terakhir untuk mengaitkan halaman offline dengan antrean yang benar. Token CSRF tidak disimpan bersama antrean: aplikasi mengambil token baru dari endpoint terautentikasi sebelum mengirim data. Endpoint token tidak boleh dicache. Data offline tidak dikirim jika akun yang aktif berbeda dengan pemilik antrean.
 
-UUID klien dan indeks unik per pengguna mencegah pembuatan tugas/transaksi ganda ketika respons pertama hilang lalu permintaan dikirim ulang. Check-in menggunakan pasangan kebiasaan/tanggal yang sudah unik; penyelesaian tugas dan perubahan data aman untuk dikirim ulang. Pengiriman dilakukan berurutan. Jika server menolak perubahan, item tetap ada di IndexedDB, status gagal ditampilkan, dan pengguna dapat mencoba lagi.
+UUID klien dan indeks unik per pengguna mencegah pembuatan tugas/transaksi ganda ketika respons pertama hilang lalu permintaan dikirim ulang. Check-in menggunakan pasangan kebiasaan/tanggal yang sudah unik; penyelesaian tugas dan perubahan data aman untuk dikirim ulang. Pengiriman dilakukan berurutan. Jika server menolak perubahan, item tetap ada di IndexedDB. Kegagalan sementara dapat dicoba lagi; konflik perlu ditinjau dan tidak dikirim ulang otomatis.
 
-Untuk perubahan bersamaan dari perangkat lain, server menerapkan perubahan offline saat sinkronisasi; perubahan yang dikirim paling akhir menjadi nilai terakhir pada field yang sama. Tidak ada penggabungan otomatis. Periksa kembali data setelah menyinkronkan jika catatan yang sama diubah dari beberapa perangkat.
+Perubahan ubah tugas dan ubah transaksi memeriksa versi catatan saat form dibuka. Jika data sudah berubah dari perangkat lain saat sinkronisasi, server menolak pembaruan dengan status konflik. Konflik ditandai terpisah dari kegagalan sementara, tidak dikirim ulang otomatis, dan menyediakan tautan untuk membuka data server terbaru. Setelah meninjau dan menerapkan ulang perubahan yang diinginkan secara online, pengguna dapat membuang salinan offline yang sudah ditangani. Tidak ada penggabungan otomatis untuk konflik.
 
 ## Memasang dan mengecek
 

@@ -11,6 +11,7 @@
             <form method="POST" action="{{ route('user.tasks.update', $task) }}" class="space-y-5" data-dirty-guard data-offline-queue>
                 @csrf
                 @method('PUT')
+                <input type="hidden" name="base_updated_at" value="{{ $task->updated_at?->toIso8601String() }}">
                 @include('user.tasks.form')
                 <x-form-actions :cancel-url="route('user.tasks.index')" submit-label="Simpan perubahan" submit-icon="tugas" loading-label="Menyimpan perubahan…" />
             </form>

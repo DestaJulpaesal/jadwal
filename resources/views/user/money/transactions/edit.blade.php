@@ -12,6 +12,7 @@
             <form method="POST" action="{{ route('user.money.transactions.update', $transaction) }}" class="space-y-5" data-dirty-guard data-offline-queue>
                 @csrf
                 @method('PATCH')
+                <input type="hidden" name="base_updated_at" value="{{ $transaction->updated_at?->toIso8601String() }}">
                 <x-segmented name="type" label="Jenis transaksi" :options="['expense' => 'Pengeluaran', 'income' => 'Pemasukan', 'transfer' => 'Pindah dana']" :value="$transaction->type->value" required help="Pilih arah uang sebelum mengisi dompet dan kategori." />
                 <x-money-input id="transaction_amount" name="amount" label="Nominal" :value="$transaction->amount" :error="$errors->first('amount')" />
                 <x-select id="transaction_wallet_id" name="wallet_id" label="Dompet asal" help="Pilih dompet sumber transaksi." required :error="$errors->first('wallet_id')">

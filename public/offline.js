@@ -95,7 +95,11 @@
         list.replaceChildren();
         records.forEach((record) => {
             const item = document.createElement('li');
-            item.textContent = `${record.title}${record.state === 'failed' ? ` — gagal: ${record.error}` : ' — menunggu sinkronisasi'}`;
+            item.textContent = `${record.title}${record.state === 'conflict'
+                ? ` — konflik: ${record.error}`
+                : (record.state === 'failed'
+                    ? ` — gagal: ${record.error}`
+                    : ' — menunggu sinkronisasi')}`;
             list.append(item);
         });
         const habits = (await readHabitSnapshots()).sort((left, right) => left.title.localeCompare(right.title));

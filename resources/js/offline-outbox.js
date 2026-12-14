@@ -130,28 +130,63 @@ const updateNetworkBanner = async () => {
     const banner = document.querySelector('[data-network-banner]');
     const message = banner?.querySelector('[data-network-message]');
     const retry = banner?.querySelector('[data-outbox-retry]');
+    const review = banner?.querySelector('[data-outbox-conflict-review]');
+    const discard = banner?.querySelector('[data-outbox-conflict-discard]');
     if (!(banner instanceof HTMLElement) || !(message instanceof HTMLElement)) {
         return;
     }
 
     const records = await currentUserRecords();
     const failedCount = records.filter((record) => record.state === 'failed').length;
-    const pendingCount = records.length - failedCount;
+    const conflicts = records.filter((record) => record.state === 'conflict');
+    const conflictCount = conflicts.length;
+    const pendingCount = records.filter((record) => record.state === 'pending').length;
     const offline = !navigator.onLine;
 
     banner.hidden = !offline && records.length === 0;
     retry?.toggleAttribute('hidden', offline || failedCount === 0);
+    discard?.toggleAttribute('hidden', offline || conflictCount === 0);
+    const conflictUrl = conflicts.length ? conflictReviewUrl(conflicts[0]) : null;
+    if (review instanceof HTMLAnchorElement) {
+        review.hidden = offline || conflictUrl === null;
+        if (conflictUrl) {
+            review.href = conflictUrl;
+            review.textContent = `Tinjau “${conflicts[0].title}”`;
+        }
+    }
     if (offline) {
         message.textContent = records.length
             ? `Offline · ${records.length} perubahan menunggu sinkronisasi.`
             : document.body.dataset.offlineMessage;
     } else if (syncing) {
         message.textContent = `Menyinkronkan ${pendingCount} perubahan...`;
+    } else if (conflictCount > 0) {
+        message.textContent = `${conflictCount} perubahan konflik. Tinjau data terbaru sebelum mengirim ulang; salinan offline tetap tersimpan.`;
     } else if (failedCount > 0) {
         message.textContent = `Gagal · ${failedCount} perubahan belum tersinkron. Data tetap tersimpan di perangkat.`;
     } else if (records.length > 0) {
         message.textContent = `Online · ${records.length} perubahan menunggu sinkronisasi.`;
     }
+};
+
+const conflictReviewUrl = (record) => {
+    let url;
+    try {
+        url = new URL(record.url, window.location.origin);
+    } catch (error) {
+        console.error('Offline conflict has an invalid review URL.', error);
+        return null;
+    }
+    if (url.origin !== window.location.origin) {
+        return null;
+    }
+
+    if (/^\/dashboard\/tasks\/\d+$/.test(url.pathname)
+        || /^\/dashboard\/money\/transactions\/\d+$/.test(url.pathname)) {
+        return `${url.pathname}/edit`;
+    }
+
+    return null;
 };
 
 const notifyStateChanged = () => {
@@ -194,13 +229,19 @@ export async function queueOfflineForm(form, submitter = null) {
         values.push(['client_uuid', id]);
     }
 
+    const taskMatch = /^\/dashboard\/tasks\/(\d+)$/.exec(url.pathname);
+    const transactionMatch = /^\/dashboard\/money\/transactions\/(\d+)$/.exec(url.pathname);
+    const title = values.find(([name]) => name === 'title')?.[1]
+        ?? form.dataset.offlineQueueLabel
+        ?? (taskMatch ? `Tugas #${taskMatch[1]}` : null)
+        ?? (transactionMatch ? `Transaksi #${transactionMatch[1]}` : 'Perubahan');
     const record = {
         id,
         userId: activeUserId,
         url: `${url.pathname}${url.search}`,
         method: 'POST',
         fields: values,
-        title: values.find(([name]) => name === 'title')?.[1] ?? form.dataset.offlineQueueLabel ?? 'Perubahan',
+        title,
         state: 'pending',
         createdAt: Date.now(),
     };
@@ -284,8 +325,9 @@ const sendRecord = async (record, token) => {
     }
     if (response.status < 200 || response.status >= 400) {
         let detail = `Server menolak perubahan (${response.status}).`;
+        let payload = null;
         try {
-            const payload = await response.json();
+            payload = await response.json();
             const validationError = Object.values(payload.errors ?? {}).flat().find((item) => typeof item === 'string');
             if (validationError) {
                 detail = validationError;
@@ -297,7 +339,9 @@ const sendRecord = async (record, token) => {
                 throw error;
             }
         }
-        throw new Error(detail);
+        const error = new Error(detail);
+        error.conflict = response.status === 409 && payload?.conflict === true;
+        throw error;
     }
 };
 
@@ -339,7 +383,11 @@ export async function syncOfflineOutbox() {
                     id: record.id,
                     error,
                 });
-                await saveRecord({ ...record, state: 'failed', error: error.message });
+                await saveRecord({
+                    ...record,
+                    state: error.conflict ? 'conflict' : 'failed',
+                    error: error.message,
+                });
                 break;
             }
             notifyStateChanged();
@@ -396,6 +444,21 @@ export function initializeOfflineOutbox() {
             await syncOfflineOutbox();
         })().catch((error) => {
             console.error('Offline changes could not be retried.', error);
+        });
+    });
+
+    document.querySelector('[data-outbox-conflict-discard]')?.addEventListener('click', () => {
+        void (async () => {
+            const conflict = (await currentUserRecords()).find((record) => record.state === 'conflict');
+            if (!conflict || !window.confirm(`Buang salinan offline “${conflict.title}”? Data di server tidak berubah.`)) {
+                return;
+            }
+
+            await deleteRecord(conflict.id);
+            notifyStateChanged();
+            await syncOfflineOutbox();
+        })().catch((error) => {
+            console.error('Offline conflict could not be discarded.', error);
         });
     });
 

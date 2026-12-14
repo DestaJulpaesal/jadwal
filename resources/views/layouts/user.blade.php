@@ -22,7 +22,9 @@
     <x-icon-sprite />
     <div data-network-banner role="status" aria-live="polite" hidden class="fixed inset-x-0 top-0 z-[60] bg-warning-soft px-4 py-2 text-center text-sm font-semibold text-warning">
         <span data-network-message>{{ __('ui.feedback.offline') }}</span>
+        <a class="ml-2 underline" data-outbox-conflict-review hidden>Tinjau perubahan</a>
         <button type="button" class="ml-2 underline" data-outbox-retry hidden>Coba sinkron lagi</button>
+        <button type="button" class="ml-2 underline" data-outbox-conflict-discard hidden>Buang versi offline</button>
     </div>
     <header class="user-header fixed inset-x-0 top-0 z-30">
         <div class="user-header-inner flex h-[calc(4rem+env(safe-area-inset-top))] items-center justify-between gap-4 px-4 sm:px-6">

@@ -18,6 +18,7 @@ use App\Support\UserClock;
 use Closure;
 use Illuminate\Http\Request;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Support\Carbon;
 use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
@@ -348,8 +349,36 @@ class MoneyController extends Controller
         }
 
         $data = $this->validatedTransactionData($request);
+        $baseUpdatedAt = $request->input('base_updated_at');
         unset($data['client_uuid']);
-        DatabaseTransaction::immediate(fn () => $transaction->update($data));
+        unset($data['base_updated_at']);
+
+        $conflict = DatabaseTransaction::immediate(function () use ($request, $transaction, $data, $baseUpdatedAt): bool {
+            $locked = $request->user()->transactions()
+                ->lockForUpdate()
+                ->findOrFail($transaction->id);
+
+            if (is_string($baseUpdatedAt) && $baseUpdatedAt !== '' && $locked->updated_at) {
+                if (! Carbon::parse($baseUpdatedAt)->equalTo($locked->updated_at)) {
+                    return true;
+                }
+            }
+
+            $locked->update($data);
+
+            return false;
+        });
+
+        if ($conflict) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Transaksi berubah dari perangkat lain. Muat ulang halaman dan tinjau perbedaannya sebelum mencoba lagi.',
+                    'conflict' => true,
+                ], 409);
+            }
+
+            return Feedback::error(back(), 'Transaksi berubah dari perangkat lain. Muat ulang halaman dan tinjau perbedaannya sebelum mencoba lagi.');
+        }
 
         if ($request->expectsJson()) {
             return response()->json(['message' => __('ui.feedback.transaction_updated')]);
@@ -423,6 +452,7 @@ class MoneyController extends Controller
             ],
             'note' => ['nullable', 'string', 'max:255'],
             'client_uuid' => ['nullable', 'uuid'],
+            'base_updated_at' => ['nullable', 'date'],
         ]);
         if ($data['type'] === TransactionType::Transfer->value) {
             $request->validate(['to_wallet_id' => ['required', 'different:wallet_id']]);

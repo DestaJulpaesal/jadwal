@@ -175,11 +175,22 @@ class TaskController extends Controller
     public function update(SaveTaskRequest $request, Task $task)
     {
         $validated = $this->normalizeRecurrence($request->validated(), $request->user(), $task);
+        $baseUpdatedAt = $validated['base_updated_at'] ?? null;
+        unset($validated['base_updated_at']);
         $validated = $this->normalizeScheduleTimes($validated, $request->user());
         $isCompleted = $this->isCompletedStatus($validated['task_status_id'] ?? null);
 
-        $recurrenceStopReason = DatabaseTransaction::immediate(function () use ($validated, $request, $task, $isCompleted): ?string {
+        $updateResult = DatabaseTransaction::immediate(function () use ($validated, $baseUpdatedAt, $request, $task, $isCompleted): array {
             $task = $request->user()->tasks()->lockForUpdate()->findOrFail($task->id);
+            if (is_string($baseUpdatedAt) && $baseUpdatedAt !== '' && $task->updated_at) {
+                if (! Carbon::parse($baseUpdatedAt)->equalTo($task->updated_at)) {
+                    return [
+                        'conflict' => true,
+                        'recurrence_stop_reason' => null,
+                    ];
+                }
+            }
+
             $wasCompleted = $task->status()->where('is_completed', true)->exists();
             $completedAt = $this->taskCompletion->forStatusTransition($wasCompleted, $isCompleted, $task->completed_at);
             $category = $this->resolveCategory($validated, $request);
@@ -204,12 +215,31 @@ class TaskController extends Controller
             if (! $wasCompleted && $isCompleted) {
                 $completedTask = $task->fresh();
                 if ($this->taskRecurrence->createNext($completedTask, $request->user()) === null) {
-                    return $this->taskRecurrence->stopReason($completedTask, $request->user());
+                    return [
+                        'conflict' => false,
+                        'recurrence_stop_reason' => $this->taskRecurrence->stopReason($completedTask, $request->user()),
+                    ];
                 }
             }
 
-            return null;
+            return [
+                'conflict' => false,
+                'recurrence_stop_reason' => null,
+            ];
         });
+
+        if ($updateResult['conflict']) {
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'message' => 'Tugas berubah dari perangkat lain. Muat ulang halaman dan tinjau perbedaannya sebelum mencoba lagi.',
+                    'conflict' => true,
+                ], 409);
+            }
+
+            return Feedback::error(back(), 'Tugas berubah dari perangkat lain. Muat ulang halaman dan tinjau perbedaannya sebelum mencoba lagi.');
+        }
+
+        $recurrenceStopReason = $updateResult['recurrence_stop_reason'];
         $message = $this->recurrenceStopMessage($recurrenceStopReason, $task)
             ?? __('ui.feedback.task_updated');
 
