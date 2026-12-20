@@ -20,6 +20,10 @@ class QuickAdd
 
     private const MONEY_WORDS = ['bayar', 'beli', 'jajan', 'belanja', 'transfer', 'isi', 'top up', 'topup', 'tarik', 'donasi', 'sedekah'];
 
+    private const CALENDAR_WORDS = ['agenda', 'jadwal', 'rapat', 'meeting', 'acara', 'kelas', 'kuliah', 'konsultasi'];
+
+    private const OBLIGATION_WORDS = ['tagihan', 'cicilan', 'subscription', 'langganan'];
+
     /**
      * @return array{kind: string, title: string, date: ?string, time: ?string, amount: ?int, direction: ?string, frequency: ?string, weekday: ?string}
      */
@@ -40,6 +44,10 @@ class QuickAdd
 
         if ($frequency !== null) {
             $kind = 'habit';
+        } elseif (self::containsAny($words, self::OBLIGATION_WORDS)) {
+            $kind = 'obligation';
+        } elseif (self::containsAny($words, self::CALENDAR_WORDS) && ($date !== null || $time !== null)) {
+            $kind = 'calendar';
         } elseif ($amount !== null && $isMoney && ! $isFuture) {
             $kind = 'transaction';
         } else {

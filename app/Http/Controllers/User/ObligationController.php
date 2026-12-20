@@ -23,6 +23,12 @@ class ObligationController extends Controller
     public function index(Request $request, UserClock $clock, ObligationSchedule $obligationSchedule)
     {
         $this->authorize('viewAny', Obligation::class);
+        $quickAdd = $request->session()->pull('quick_add.prefill');
+        if (! is_array($quickAdd)
+            || ($quickAdd['user_id'] ?? null) !== $request->user()->id
+            || ($quickAdd['kind'] ?? null) !== 'obligation') {
+            $quickAdd = null;
+        }
         $statusOptions = [
             'active' => __('ui.entity_status.active'),
             'archived' => __('ui.entity_status.archived'),
@@ -86,9 +92,15 @@ class ObligationController extends Controller
         $categories = $request->user()->moneyCategories()->where('type', MoneyCategoryType::Expense->value)
             ->whereNull('archived_at')->orderBy('name')->get();
 
-        $obligation = new Obligation;
+        $obligation = new Obligation([
+            'kind' => ObligationKind::Bill->value,
+            'title' => $quickAdd['title'] ?? null,
+            'amount' => $quickAdd['amount'] ?? null,
+            'due_day' => $quickAdd && isset($quickAdd['date']) ? (int) substr($quickAdd['date'], -2) : null,
+            'starts_on' => $quickAdd['date'] ?? $today,
+        ]);
 
-        return view('user.obligations.index', compact('obligations', 'wallets', 'categories', 'today', 'obligation', 'status', 'statusOptions'));
+        return view('user.obligations.index', compact('obligations', 'wallets', 'categories', 'today', 'obligation', 'status', 'statusOptions', 'quickAdd'));
     }
 
     public function archive(Request $request, Obligation $obligation)

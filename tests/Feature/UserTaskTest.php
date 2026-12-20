@@ -682,6 +682,46 @@ class UserTaskTest extends TestCase
         $this->assertDatabaseMissing('tasks', ['user_id' => $user->id, 'title' => 'Waktu tidak valid']);
     }
 
+    public function test_calendar_move_preserves_time_and_duration_and_returns_undo(): void
+    {
+        $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+        $task = $user->tasks()->create([
+            'title' => 'Rapat pelanggan',
+            'starts_at' => '2026-10-15 03:00:00',
+            'ends_at' => '2026-10-15 04:30:00',
+        ]);
+
+        $this->actingAs($user)
+            ->patchJson(route('user.tasks.move', $task), ['date' => '2026-10-17'])
+            ->assertOk()
+            ->assertJsonPath('date', '2026-10-17')
+            ->assertJsonPath('undo.fields.0.value', '2026-10-15');
+
+        $task->refresh();
+        $this->assertSame('2026-10-17 10:00', $task->starts_at->timezone('Asia/Jakarta')->format('Y-m-d H:i'));
+        $this->assertSame('2026-10-17 11:30', $task->ends_at->timezone('Asia/Jakarta')->format('Y-m-d H:i'));
+    }
+
+    public function test_calendar_move_preserves_due_time_and_rejects_unscheduled_task(): void
+    {
+        $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+        $task = $user->tasks()->create([
+            'title' => 'Bayar tagihan',
+            'due_date' => '2026-10-15 10:30:00',
+        ]);
+
+        $this->actingAs($user)
+            ->patchJson(route('user.tasks.move', $task), ['date' => '2026-10-18'])
+            ->assertOk();
+        $task->refresh();
+        $this->assertSame('2026-10-18 17:30', $task->due_date->timezone('Asia/Jakarta')->format('Y-m-d H:i'));
+
+        $unscheduled = $user->tasks()->create(['title' => 'Tanpa jadwal']);
+        $this->patchJson(route('user.tasks.move', $unscheduled), ['date' => '2026-10-18'])
+            ->assertStatus(409)
+            ->assertJsonFragment(['conflict' => true]);
+    }
+
     public function test_schedule_conflicts_warn_without_blocking_and_only_check_the_owners_tasks(): void
     {
         $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);

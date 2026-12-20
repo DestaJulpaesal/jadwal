@@ -133,6 +133,7 @@ Route::middleware($dashboardMiddleware)->group(function () {
         Route::patch('tasks/{task}/complete', [UserTaskController::class, 'complete'])->middleware('throttle:60,1')->name('tasks.complete');
         Route::patch('tasks/{task}/undo-complete', [UserTaskController::class, 'undoComplete'])->middleware('signed')->name('tasks.undo-complete');
         Route::patch('tasks/bulk', [UserTaskController::class, 'bulk'])->middleware('throttle:60,1')->name('tasks.bulk');
+        Route::patch('tasks/{task}/move', [UserTaskController::class, 'move'])->middleware('throttle:120,1')->name('tasks.move');
         Route::post('tasks/restore', [UserTaskController::class, 'restoreMany'])->middleware('throttle:60,1')->name('tasks.restore-many');
         Route::post('tasks/{task}/restore', [UserTaskController::class, 'restore'])->middleware('throttle:60,1')->name('tasks.restore');
         Route::delete('tasks/{task}/series', [UserTaskController::class, 'destroySeries'])->middleware('throttle:60,1')->name('tasks.destroy-series');

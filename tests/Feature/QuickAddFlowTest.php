@@ -24,7 +24,7 @@ class QuickAddFlowTest extends TestCase
             ->assertSee('Periksa sebelum disimpan')
             ->assertViewHas('parsed', fn (array $parsed) => $parsed['kind'] === 'task' && $parsed['title'] === 'Bayar listrik');
 
-        $this->post(route('user.quick-add.continue'))
+        $this->post(route('user.quick-add.continue'), ['kind' => 'task'])
             ->assertRedirect(route('user.tasks.create'));
 
         $this->get(route('user.tasks.create'))
@@ -41,7 +41,7 @@ class QuickAddFlowTest extends TestCase
         $this->actingAs($user)
             ->post(route('user.quick-add.parse'), ['sentence' => 'olahraga tiap senin jam 8'])
             ->assertOk();
-        $this->post(route('user.quick-add.continue'))
+        $this->post(route('user.quick-add.continue'), ['kind' => 'habit'])
             ->assertRedirect(route('user.habits.create'));
 
         $this->get(route('user.habits.create'))
@@ -53,7 +53,7 @@ class QuickAddFlowTest extends TestCase
                 && $habit->schedule_times === [1 => '08:00']);
 
         $this->post(route('user.quick-add.parse'), ['sentence' => 'olahraga tiap minggu'])->assertOk();
-        $this->post(route('user.quick-add.continue'))->assertRedirect(route('user.habits.create'));
+        $this->post(route('user.quick-add.continue'), ['kind' => 'habit'])->assertRedirect(route('user.habits.create'));
         $this->get(route('user.habits.create'))
             ->assertViewHas('habit', fn (Habit $habit) => $habit->frequency === HabitFrequency::WeeklyCount
                 && $habit->weekly_target === 1
@@ -67,7 +67,7 @@ class QuickAddFlowTest extends TestCase
         $this->actingAs($user)
             ->post(route('user.quick-add.parse'), ['sentence' => 'beli kopi 25k'])
             ->assertOk();
-        $this->post(route('user.quick-add.continue'))
+        $this->post(route('user.quick-add.continue'), ['kind' => 'transaction'])
             ->assertRedirect(route('user.money.index', ['section' => 'transactions', 'create' => 'transaction']));
 
         $this->get(route('user.money.index', ['section' => 'transactions', 'create' => 'transaction']))
@@ -83,5 +83,37 @@ class QuickAddFlowTest extends TestCase
         $this->actingAs(User::factory()->create())
             ->post(route('user.quick-add.continue'))
             ->assertStatus(409);
+    }
+
+    public function test_quick_add_allows_manual_kind_override(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('user.quick-add.parse'), ['sentence' => 'rapat tim besok jam 9 pagi'])
+            ->assertOk();
+        $this->post(route('user.quick-add.continue'), ['kind' => 'task'])
+            ->assertRedirect(route('user.tasks.create'));
+
+        $this->get(route('user.tasks.create'))
+            ->assertOk()
+            ->assertSee('value="Rapat tim"', false);
+    }
+
+    public function test_obligation_result_prefills_the_existing_obligation_sheet(): void
+    {
+        $user = User::factory()->create();
+
+        $this->actingAs($user)
+            ->post(route('user.quick-add.parse'), ['sentence' => 'tagihan listrik 500rb tanggal 20'])
+            ->assertOk();
+        $this->post(route('user.quick-add.continue'), ['kind' => 'obligation'])
+            ->assertRedirect(route('user.obligations.index', ['create' => 'obligation']));
+
+        $this->get(route('user.obligations.index', ['create' => 'obligation']))
+            ->assertOk()
+            ->assertViewHas('obligation', fn ($obligation) => $obligation->title === 'Tagihan listrik'
+                && $obligation->amount === 500000
+                && $obligation->due_day === 20);
     }
 }

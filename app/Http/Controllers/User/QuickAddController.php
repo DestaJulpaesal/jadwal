@@ -45,12 +45,16 @@ class QuickAddController extends Controller
             is_array($pending)
                 && ($pending['user_id'] ?? null) === $request->user()->id
                 && is_array($pending['result'] ?? null)
-                && in_array($pending['result']['kind'] ?? null, ['task', 'habit', 'transaction'], true),
+                && in_array($pending['result']['kind'] ?? null, ['task', 'habit', 'calendar', 'transaction', 'obligation'], true),
             409,
             'Hasil Quick-add sudah tidak tersedia. Silakan masukkan kalimat lagi.'
         );
 
         $parsed = [...$pending['result'], 'user_id' => $request->user()->id];
+        $kind = $request->validate([
+            'kind' => ['required', 'string', 'in:task,habit,calendar,transaction,obligation'],
+        ])['kind'];
+        $parsed['kind'] = $kind;
         if ($parsed['kind'] === 'task' && $parsed['amount'] !== null) {
             $parsed['description'] = 'Nominal: Rp '.number_format($parsed['amount'], 0, ',', '.');
         }
@@ -58,11 +62,13 @@ class QuickAddController extends Controller
 
         return match ($parsed['kind']) {
             'task' => redirect()->route('user.tasks.create'),
+            'calendar' => redirect()->route('user.tasks.create'),
             'habit' => redirect()->route('user.habits.create'),
             'transaction' => redirect()->route('user.money.index', [
                 'section' => 'transactions',
                 'create' => 'transaction',
             ]),
+            'obligation' => redirect()->route('user.obligations.index', ['create' => 'obligation']),
         };
     }
 }

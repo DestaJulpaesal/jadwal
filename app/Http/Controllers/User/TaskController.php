@@ -83,7 +83,9 @@ class TaskController extends Controller
             'date' => ['nullable', 'date_format:Y-m-d'],
         ])['date'] ?? null;
         $quickAdd = $request->session()->pull('quick_add.prefill');
-        if (! is_array($quickAdd) || ($quickAdd['user_id'] ?? null) !== $request->user()->id || ($quickAdd['kind'] ?? null) !== 'task') {
+        if (! is_array($quickAdd)
+            || ($quickAdd['user_id'] ?? null) !== $request->user()->id
+            || ! in_array($quickAdd['kind'] ?? null, ['task', 'calendar'], true)) {
             $quickAdd = null;
         }
         $defaultDate = $selectedDate ?? $quickAdd['date'] ?? null;
@@ -250,6 +252,103 @@ class TaskController extends Controller
         return Feedback::success(
             redirect()->route('user.tasks.index')->with('schedule_conflicts', $this->scheduleConflicts($task->refresh())),
             $message
+        );
+    }
+
+    public function move(Request $request, Task $task)
+    {
+        $this->authorize('update', $task);
+
+        $data = $request->validate([
+            'date' => ['required', 'date_format:Y-m-d'],
+            'base_updated_at' => ['nullable', 'date'],
+        ]);
+        $user = $request->user();
+        abort_if($task->user_id !== $user->id, 404);
+
+        $targetDate = Carbon::createFromFormat('Y-m-d', $data['date'], $user->timezone)->startOfDay();
+        abort_unless($targetDate->year >= 2000 && $targetDate->year <= 2100, 422);
+
+        $previous = DatabaseTransaction::immediate(function () use ($task, $user, $targetDate, $data): array {
+            $locked = $user->tasks()->lockForUpdate()->findOrFail($task->id);
+            $baseUpdatedAt = $data['base_updated_at'] ?? null;
+            if (is_string($baseUpdatedAt) && $baseUpdatedAt !== '' && $locked->updated_at) {
+                if (! Carbon::parse($baseUpdatedAt)->equalTo($locked->updated_at)) {
+                    return ['conflict' => true, 'previous_date' => null];
+                }
+            }
+
+            $previousStartsAt = $locked->starts_at
+                ? $locked->starts_at->timezone($user->timezone)
+                : null;
+            $previousDueDate = $locked->due_date
+                ? $locked->due_date->timezone($user->timezone)
+                : null;
+            $previousDate = ($previousStartsAt ?? $previousDueDate)?->toDateString();
+
+            if ($previousStartsAt) {
+                $newStartsAt = $previousStartsAt->copy()
+                    ->setDate($targetDate->year, $targetDate->month, $targetDate->day);
+                $durationSeconds = $locked->ends_at
+                    ? $locked->ends_at->getTimestamp() - $locked->starts_at->getTimestamp()
+                    : 0;
+                $newEndsAt = $locked->ends_at
+                    ? $newStartsAt->copy()->addSeconds($durationSeconds)
+                    : null;
+                $locked->update([
+                    'starts_at' => $newStartsAt->utc()->format('Y-m-d H:i:s'),
+                    'ends_at' => $newEndsAt?->utc()->format('Y-m-d H:i:s'),
+                ]);
+            } elseif ($previousDueDate) {
+                $newDueDate = $previousDueDate->copy()
+                    ->setDate($targetDate->year, $targetDate->month, $targetDate->day);
+                $locked->update([
+                    'due_date' => $newDueDate->utc()->format('Y-m-d H:i:s'),
+                ]);
+            } else {
+                return ['conflict' => true, 'previous_date' => null];
+            }
+
+            return ['conflict' => false, 'previous_date' => $previousDate];
+        });
+
+        if ($previous['conflict']) {
+            if ($previous['previous_date'] === null && $task->starts_at === null && $task->due_date === null) {
+                $message = 'Tugas ini belum dijadwalkan. Tambahkan waktu atau jatuh tempo dulu.';
+            } else {
+                $message = 'Tugas berubah dari perangkat lain. Muat ulang kalender lalu coba lagi.';
+            }
+
+            if ($request->expectsJson()) {
+                return response()->json(['message' => $message, 'conflict' => true], 409);
+            }
+
+            return Feedback::error(back(), $message);
+        }
+
+        $previousDate = $previous['previous_date'];
+        $undo = [
+            'label' => 'Urungkan',
+            'url' => route('user.tasks.move', $task),
+            'method' => 'PATCH',
+            'fields' => [
+                ['name' => 'date', 'value' => $previousDate],
+            ],
+        ];
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'message' => 'Jadwal dipindahkan ke '.$targetDate->translatedFormat('j M Y').'.',
+                'date' => $data['date'],
+                'undo' => $undo,
+                'conflicts' => $this->scheduleConflicts($task->refresh()),
+            ]);
+        }
+
+        return Feedback::success(
+            redirect()->route('user.calendar'),
+            'Jadwal dipindahkan ke '.$targetDate->translatedFormat('j M Y').'.',
+            $undo
         );
     }
 

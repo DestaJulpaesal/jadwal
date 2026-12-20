@@ -4,7 +4,7 @@
 
 @section('content')
     @php
-        $kindLabels = ['task' => 'Tugas', 'habit' => 'Kebiasaan', 'transaction' => 'Transaksi'];
+        $kindLabels = ['task' => 'Tugas', 'habit' => 'Kebiasaan', 'calendar' => 'Kalender', 'transaction' => 'Transaksi', 'obligation' => 'Tagihan'];
         $weekdayLabels = ['monday' => 'Senin', 'tuesday' => 'Selasa', 'wednesday' => 'Rabu', 'thursday' => 'Kamis', 'friday' => 'Jumat', 'saturday' => 'Sabtu', 'sunday' => 'Minggu'];
         $frequencyLabels = ['daily' => 'Setiap hari', 'weekdays' => 'Hari kerja', 'weekly' => $parsed['weekday'] ? 'Setiap '.$weekdayLabels[$parsed['weekday']] : 'Setiap minggu'];
     @endphp
@@ -60,6 +60,11 @@
                 <x-button href="{{ route('user.quick-add.index') }}" variant="secondary" icon="kembali">Buat ulang</x-button>
                 <form method="POST" action="{{ route('user.quick-add.continue') }}">
                     @csrf
+                    <x-select id="quick_add_kind" name="kind" label="Simpan sebagai" required>
+                        @foreach ($kindLabels as $kind => $label)
+                            <option value="{{ $kind }}" @selected($parsed['kind'] === $kind)>{{ $label }}</option>
+                        @endforeach
+                    </x-select>
                     <x-button type="submit" variant="primary" icon="selesai">Lanjut ke formulir</x-button>
                 </form>
             </div>

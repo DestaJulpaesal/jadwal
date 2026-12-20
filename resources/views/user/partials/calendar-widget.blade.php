@@ -55,7 +55,7 @@
                         @php
                             $dayKey = $day['date']->toDateString();
                         @endphp
-                        <div class="min-h-12 border-b border-r border-line p-0.5 last:border-r-0 sm:min-h-32 sm:p-2 {{ $day['in_month'] ? 'bg-white' : 'bg-gray-50 text-gray-600' }}">
+                        <div class="min-h-12 border-b border-r border-line p-0.5 last:border-r-0 sm:min-h-32 sm:p-2 {{ $day['in_month'] ? 'bg-white' : 'bg-gray-50 text-gray-600' }}" data-calendar-drop="{{ $dayKey }}" data-calendar-drop-label="{{ $day['date']->translatedFormat('l, j F Y') }}">
                             <x-button
                                 type="button"
                                 class="mx-auto flex h-11 w-11 items-center justify-center rounded-full text-sm font-medium hover:bg-primary-50 sm:mx-0 {{ $day['date']->isToday() ? 'bg-primary-700 text-white hover:bg-primary-800' : '' }}"
@@ -71,7 +71,7 @@
                                         $endsAt = $task->ends_at?->timezone(auth()->user()->timezone);
                                         $dueDate = $task->due_date?->timezone(auth()->user()->timezone);
                                     @endphp
-                                    <a href="{{ route('user.tasks.edit', $task) }}" class="block truncate rounded-md bg-primary-50 px-2 py-1 text-xs font-medium text-primary-900 hover:bg-primary-100" title="{{ $task->title }}">
+                                    <a href="{{ route('user.tasks.edit', $task) }}" draggable="true" data-calendar-task-id="{{ $task->id }}" data-calendar-move-url="{{ route('user.tasks.move', $task) }}" data-calendar-task-title="{{ $task->title }}" class="block truncate rounded-md bg-primary-50 px-2 py-1 text-xs font-medium text-primary-900 hover:bg-primary-100" title="{{ $task->title }} — geser untuk memindahkan">
                                         @if ($task->category)
                                             <span class="mr-1 inline-block h-2 w-2 rounded-full align-middle" style="background-color: {{ $task->category->displayColor() }}" aria-hidden="true"></span>
                                         @endif
@@ -119,7 +119,7 @@
                                 $endsAt = $task->ends_at?->timezone(auth()->user()->timezone);
                                 $dueDate = $task->due_date?->timezone(auth()->user()->timezone);
                             @endphp
-                            <a href="{{ route('user.tasks.edit', $task) }}" class="mt-3 flex min-h-14 items-center gap-3 border-t border-line py-3">
+                            <a href="{{ route('user.tasks.edit', $task) }}" data-calendar-mobile-task-id="{{ $task->id }}" data-calendar-move-url="{{ route('user.tasks.move', $task) }}" class="mt-3 flex min-h-14 items-center gap-3 border-t border-line py-3">
                                 @if ($task->category)
                                     <span class="h-3 w-3 shrink-0 rounded-full" style="background-color: {{ $task->category->displayColor() }}" aria-hidden="true"></span>
                                 @else

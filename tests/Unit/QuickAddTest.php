@@ -26,7 +26,7 @@ class QuickAddTest extends TestCase
             ['minum obat jam 8 tiap hari', ['kind' => 'habit', 'title' => 'Minum obat', 'time' => '08:00', 'frequency' => 'daily']],
             ['beli kopi 25k', ['kind' => 'transaction', 'direction' => 'expense', 'amount' => 25000]],
             ['terima gaji 5jt', ['kind' => 'transaction', 'direction' => 'income', 'amount' => 5000000]],
-            ['meeting klien senin jam 9 pagi', ['kind' => 'task', 'date' => '2026-12-07', 'time' => '09:00']],
+            ['meeting klien senin jam 9 pagi', ['kind' => 'calendar', 'date' => '2026-12-07', 'time' => '09:00']],
             ['olahraga tiap senin', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => 'monday']],
             ['olahraga tiap minggu', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => null]],
             ['jalan tiap hari minggu', ['kind' => 'habit', 'frequency' => 'weekly', 'weekday' => 'sunday']],
@@ -35,6 +35,8 @@ class QuickAddTest extends TestCase
             ['servis motor tgl 2', ['date' => '2027-01-02']],
             ['jajan 12,5rb', ['amount' => 12500]],
             ['baca buku', ['kind' => 'task', 'title' => 'Baca buku', 'date' => null, 'amount' => null]],
+            ['rapat tim besok jam 9 pagi', ['kind' => 'calendar', 'title' => 'Rapat tim', 'date' => '2026-12-05', 'time' => '09:00']],
+            ['tagihan listrik 500rb tanggal 20', ['kind' => 'obligation', 'title' => 'Tagihan listrik', 'amount' => 500000, 'date' => '2026-12-20']],
         ];
     }
 }
