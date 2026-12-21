@@ -174,6 +174,97 @@ class TaskController extends Controller
         return view('user.tasks.edit', array_merge($this->formData($task->user), compact('task')));
     }
 
+    public function conflictCheck(Request $request)
+    {
+        $validated = $request->validate([
+            'starts_at' => ['required', 'date'],
+            'ends_at' => ['required', 'date', 'after_or_equal:starts_at'],
+            'exclude_task_id' => ['nullable', 'integer'],
+        ]);
+
+        $timezone = $request->user()->timezone;
+        $startsAt = Carbon::parse($validated['starts_at'], $timezone)->timezone('UTC');
+        $endsAt = Carbon::parse($validated['ends_at'], $timezone)->timezone('UTC');
+        $durationMinutes = max(1, $startsAt->diffInMinutes($endsAt));
+
+        $taskQuery = $request->user()->tasks()
+            ->whereNotNull('starts_at')
+            ->whereNotNull('ends_at')
+            ->where('starts_at', '<', $endsAt)
+            ->where('ends_at', '>', $startsAt);
+
+        if (! empty($validated['exclude_task_id'])) {
+            $taskQuery->whereKeyNot($validated['exclude_task_id']);
+        }
+
+        $conflicts = $taskQuery
+            ->orderBy('starts_at')
+            ->limit(5)
+            ->get(['id', 'title', 'starts_at', 'ends_at'])
+            ->map(fn (Task $task) => [
+                'title' => $task->title,
+                'starts_at' => $task->starts_at->timezone($timezone)->format('d/m/Y H:i'),
+                'ends_at' => $task->ends_at->timezone($timezone)->format('d/m/Y H:i'),
+            ])
+            ->all();
+
+        $localStart = Carbon::parse($validated['starts_at'], $timezone);
+        $dayStart = $localStart->copy()->startOfDay()->timezone('UTC');
+        $dayEnd = $dayStart->copy()->addDay();
+        $occupiedQuery = $request->user()->tasks()
+            ->whereNotNull('starts_at')
+            ->whereNotNull('ends_at')
+            ->where('starts_at', '<', $dayEnd)
+            ->where('ends_at', '>', $dayStart);
+
+        if (! empty($validated['exclude_task_id'])) {
+            $occupiedQuery->whereKeyNot($validated['exclude_task_id']);
+        }
+
+        $occupied = $occupiedQuery
+            ->orderBy('starts_at')
+            ->get(['starts_at', 'ends_at'])
+            ->map(fn (Task $task) => [
+                'start' => $task->starts_at->timestamp,
+                'end' => $task->ends_at->timestamp,
+            ])
+            ->all();
+
+        $searchStart = $localStart->copy()->startOfDay()->addHours(8)->timezone('UTC');
+        $searchEnd = $searchStart->copy()->addHours(14);
+        $suggestions = [];
+        for ($candidate = $searchStart->copy(); $candidate->copy()->addMinutes($durationMinutes)->lte($searchEnd); $candidate->addMinutes(30)) {
+            $candidateEnd = $candidate->copy()->addMinutes($durationMinutes);
+            $overlaps = collect($occupied)->contains(fn (array $interval) =>
+                $candidate->timestamp < $interval['end'] && $candidateEnd->timestamp > $interval['start']
+            );
+            if (! $overlaps) {
+                $distance = abs($candidate->timestamp - $startsAt->timestamp);
+                $suggestions[] = [
+                    'distance' => $distance,
+                    'starts_at' => $candidate->timezone($timezone)->format('Y-m-d\TH:i'),
+                    'ends_at' => $candidateEnd->timezone($timezone)->format('Y-m-d\TH:i'),
+                    'label' => $candidate->timezone($timezone)->format('d/m/Y H:i').' - '.$candidateEnd->timezone($timezone)->format('H:i'),
+                ];
+            }
+        }
+
+        usort($suggestions, fn (array $a, array $b) => $a['distance'] <=> $b['distance']);
+        $suggestions = array_map(
+            fn (array $suggestion) => [
+                'starts_at' => $suggestion['starts_at'],
+                'ends_at' => $suggestion['ends_at'],
+                'label' => $suggestion['label'],
+            ],
+            array_slice($suggestions, 0, 3)
+        );
+
+        return response()->json([
+            'conflicts' => $conflicts,
+            'suggestions' => $suggestions,
+        ]);
+    }
+
     public function update(SaveTaskRequest $request, Task $task)
     {
         $validated = $this->normalizeRecurrence($request->validated(), $request->user(), $task);

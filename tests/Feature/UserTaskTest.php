@@ -722,6 +722,29 @@ class UserTaskTest extends TestCase
             ->assertJsonFragment(['conflict' => true]);
     }
 
+    public function test_schedule_conflict_check_returns_conflicts_and_free_slot_suggestions(): void
+    {
+        $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);
+        $user->tasks()->create([
+            'title' => 'Rapat pagi',
+            'starts_at' => '2026-10-15 03:00:00',
+            'ends_at' => '2026-10-15 04:00:00',
+        ]);
+
+        $response = $this->actingAs($user)->getJson(route('user.tasks.conflicts.check', [
+            'starts_at' => '2026-10-15T10:30',
+            'ends_at' => '2026-10-15T11:30',
+        ]));
+
+        $response->assertOk()
+            ->assertJsonFragment(['title' => 'Rapat pagi'])
+            ->assertJsonCount(3, 'suggestions');
+
+        $suggestions = $response->json('suggestions');
+        $this->assertNotEmpty($suggestions);
+        $this->assertMatchesRegularExpression('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}$/', $suggestions[0]['starts_at']);
+    }
+
     public function test_schedule_conflicts_warn_without_blocking_and_only_check_the_owners_tasks(): void
     {
         $user = User::factory()->create(['timezone' => 'Asia/Jakarta']);

@@ -140,6 +140,7 @@ Route::middleware($dashboardMiddleware)->group(function () {
         Route::get('tasks/trash', [UserTaskController::class, 'trash'])->name('tasks.trash');
         Route::get('tasks', [UserTaskController::class, 'index'])->name('tasks.index');
         Route::get('tasks/create', [UserTaskController::class, 'create'])->name('tasks.create');
+        Route::get('tasks/conflicts/check', [UserTaskController::class, 'conflictCheck'])->name('tasks.conflicts.check');
         Route::get('tasks/{task}/edit', [UserTaskController::class, 'edit'])->name('tasks.edit');
         Route::post('tasks', [UserTaskController::class, 'store'])->middleware('throttle:60,1')->name('tasks.store');
         Route::match(['put', 'patch'], 'tasks/{task}', [UserTaskController::class, 'update'])->middleware('throttle:60,1')->name('tasks.update');

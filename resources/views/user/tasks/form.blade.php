@@ -70,6 +70,14 @@
             </x-select>
         </div>
     </div>
+    <div id="schedule-conflict-panel" class="mt-4 hidden rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm dark:border-amber-900/50 dark:bg-amber-950/30" role="status" aria-live="polite" data-schedule-conflict-panel>
+        <p class="font-semibold text-amber-900 dark:text-amber-100" data-schedule-conflict-title>Jadwal bertabrakan</p>
+        <ul class="mt-2 list-disc space-y-1 ps-5 text-amber-800 dark:text-amber-200" data-schedule-conflict-list></ul>
+        <div class="mt-3 hidden" data-schedule-suggestions-wrap>
+            <p class="font-semibold text-amber-900 dark:text-amber-100">Slot terdekat yang tersedia:</p>
+            <div class="mt-2 flex flex-wrap gap-2" data-schedule-suggestions></div>
+        </div>
+    </div>
 </x-form-section>
 
 <x-form-section :title="__('ui.task.recurrence.section_title')" :description="__('ui.task.recurrence.section_description')" icon="leaf" tone="mint">

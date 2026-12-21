@@ -8,7 +8,7 @@
         <div class="surface-card mt-3 p-5 sm:p-8">
             <x-form-hero eyebrow="Perbarui rencana" title="Ubah tugas" description="Rapikan detail rencanamu, lalu simpan." icon="tk" tone="violet" />
             <x-error-summary :errors="$errors->messages()" title="Perubahan belum tersimpan. Periksa isian berikut:" />
-            <form method="POST" action="{{ route('user.tasks.update', $task) }}" class="space-y-5" data-dirty-guard data-offline-queue>
+            <form method="POST" action="{{ route('user.tasks.update', $task) }}" class="space-y-5" data-dirty-guard data-offline-queue data-schedule-conflict-form data-schedule-check-url="{{ route('user.tasks.conflicts.check') }}" data-exclude-task-id="{{ $task->id }}">
                 @csrf
                 @method('PUT')
                 <input type="hidden" name="base_updated_at" value="{{ $task->updated_at?->toIso8601String() }}">

@@ -195,11 +195,98 @@ const updateConditionalFields = (form) => {
     });
 };
 
+const initializeScheduleConflictCheck = (form) => {
+    const startsAt = form.elements.namedItem('starts_at');
+    const endsAt = form.elements.namedItem('ends_at');
+    const panel = form.querySelector('[data-schedule-conflict-panel]');
+    const conflictList = form.querySelector('[data-schedule-conflict-list]');
+    const suggestionsWrap = form.querySelector('[data-schedule-suggestions-wrap]');
+    const suggestions = form.querySelector('[data-schedule-suggestions]');
+    if (!startsAt || !endsAt || !panel || !conflictList || !suggestionsWrap || !suggestions) {
+        return;
+    }
+
+    let requestId = 0;
+    let timer = null;
+    const check = async () => {
+        const currentRequest = ++requestId;
+        if (!startsAt.value || !endsAt.value) {
+            panel.classList.add('hidden');
+            return;
+        }
+
+        const params = new URLSearchParams({
+            starts_at: startsAt.value,
+            ends_at: endsAt.value,
+        });
+        if (form.dataset.excludeTaskId) {
+            params.set('exclude_task_id', form.dataset.excludeTaskId);
+        }
+
+        try {
+            const response = await fetch(`${form.dataset.scheduleCheckUrl}?${params}`, {
+                headers: { Accept: 'application/json', 'X-Requested-With': 'XMLHttpRequest' },
+                credentials: 'same-origin',
+            });
+            if (!response.ok) {
+                return;
+            }
+            const result = await response.json();
+            if (currentRequest !== requestId) {
+                return;
+            }
+
+            conflictList.replaceChildren();
+            suggestions.replaceChildren();
+            suggestionsWrap.classList.toggle('hidden', !result.suggestions?.length);
+
+            if (!result.conflicts?.length) {
+                panel.classList.add('hidden');
+                return;
+            }
+
+            result.conflicts.forEach((conflict) => {
+                const item = document.createElement('li');
+                item.textContent = `${conflict.title} (${conflict.starts_at} - ${conflict.ends_at})`;
+                conflictList.append(item);
+            });
+
+            result.suggestions?.forEach((suggestion) => {
+                const button = document.createElement('button');
+                button.type = 'button';
+                button.className = 'button button--secondary button--sm';
+                button.textContent = suggestion.label;
+                button.addEventListener('click', () => {
+                    startsAt.value = suggestion.starts_at;
+                    endsAt.value = suggestion.ends_at;
+                    startsAt.dispatchEvent(new Event('change', { bubbles: true }));
+                    endsAt.dispatchEvent(new Event('change', { bubbles: true }));
+                    check();
+                });
+                suggestions.append(button);
+            });
+
+            panel.classList.remove('hidden');
+        } catch {
+            panel.classList.add('hidden');
+        }
+    };
+
+    const scheduleCheck = () => {
+        window.clearTimeout(timer);
+        timer = window.setTimeout(check, 300);
+    };
+
+    startsAt.addEventListener('change', scheduleCheck);
+    endsAt.addEventListener('change', scheduleCheck);
+};
+
 const initializeForms = () => {
     document.querySelectorAll('form[data-dirty-guard]').forEach((form) => {
         form.dataset.dirtyBaseline = formSnapshot(form);
     });
     document.querySelectorAll('form').forEach(updateConditionalFields);
+    document.querySelectorAll('form[data-schedule-conflict-form]').forEach(initializeScheduleConflictCheck);
 
     document.querySelectorAll('textarea[data-autoresize]').forEach(updateTextarea);
 
