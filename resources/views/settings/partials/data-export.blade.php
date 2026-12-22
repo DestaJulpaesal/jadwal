@@ -30,4 +30,25 @@
                     </form>
                 @endforeach
             </div>
+            <div class="border-t border-line pt-5">
+                <h3 class="text-lg font-semibold">{{ __('ui.export.backup_title') }}</h3>
+                <p class="mt-1 text-sm text-muted">{{ __('ui.export.backup_description') }}</p>
+                <div class="mt-4 flex flex-col gap-5">
+                    <form method="GET" action="{{ route('settings.backups.tasks.download') }}">
+                        <x-button type="submit" variant="secondary">{{ __('ui.export.backup_download') }}</x-button>
+                    </form>
+                    <form method="POST" action="{{ route('settings.backups.tasks.restore') }}" enctype="multipart/form-data" class="space-y-3">
+                        @csrf
+                        <div>
+                            <label class="field-label" for="task-backup-file">{{ __('ui.export.backup_file') }}</label>
+                            <input id="task-backup-file" name="backup" type="file" accept="application/json,.json" class="form-control" required>
+                            @error('backup')
+                                <p class="field-error" role="alert">{{ $message }}</p>
+                            @enderror
+                        </div>
+                        <p class="text-sm text-muted">{{ __('ui.export.backup_restore_help') }}</p>
+                        <x-button type="submit" variant="secondary">{{ __('ui.export.backup_restore') }}</x-button>
+                    </form>
+                </div>
+            </div>
         </section>

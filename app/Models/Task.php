@@ -7,6 +7,7 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Str;
 
 /**
  * @property-read TaskStatus|null $status
@@ -53,6 +54,13 @@ class Task extends Model
         'occurrence_date',
         'client_uuid',
     ];
+
+    protected static function booted(): void
+    {
+        static::creating(function (Task $task): void {
+            $task->client_uuid ??= (string) Str::uuid();
+        });
+    }
 
     /** @return BelongsTo<User, $this> */
     public function user(): BelongsTo

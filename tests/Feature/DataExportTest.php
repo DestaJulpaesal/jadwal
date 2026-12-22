@@ -210,7 +210,10 @@ class DataExportTest extends TestCase
             ->assertSee(__('ui.export.title'))
             ->assertSee(__('ui.export.start_date'))
             ->assertSee(__('ui.export.end_date'))
-            ->assertSee(route('settings.exports', 'transactions'));
+            ->assertSee(route('settings.exports', 'transactions'))
+            ->assertSee(__('ui.export.backup_title'))
+            ->assertSee(route('settings.backups.tasks.download'))
+            ->assertSee(route('settings.backups.tasks.restore'));
     }
 
     /**

@@ -29,7 +29,7 @@
 
     <section>
         <h2>Bisakah data diunduh atau akun dihapus?</h2>
-        <p>Ya. Buka Profil untuk menemukan ekspor data dan penghapusan akun. Ekspor tersedia dalam CSV untuk transaksi, tugas, kebiasaan, dan catatan kebiasaan. Penghapusan akun bersifat permanen.</p>
+        <p>Ya. Buka Profil untuk menemukan ekspor data dan penghapusan akun. Ekspor tersedia dalam CSV untuk transaksi, tugas, kebiasaan, dan catatan kebiasaan. Di Pengaturan, kamu juga bisa mengunduh dan memulihkan cadangan jadwal dalam format JSON. Pemulihan menggabungkan tugas dari cadangan tanpa menghapus tugas lain. Penghapusan akun bersifat permanen.</p>
     </section>
 
     <section>

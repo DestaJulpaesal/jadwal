@@ -7,6 +7,7 @@ use App\Http\Controllers\DataExportController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\PushSubscriptionController;
 use App\Http\Controllers\SettingsController;
+use App\Http\Controllers\TaskBackupController;
 use App\Http\Controllers\User\BudgetController;
 use App\Http\Controllers\User\GoalController;
 use App\Http\Controllers\User\HabitController;
@@ -232,6 +233,12 @@ Route::middleware(['auth', 'auth.session', 'active'])->group(function () {
         ->whereIn('type', ['transactions', 'tasks', 'habits', 'habit-logs'])
         ->middleware('throttle:5,1')
         ->name('settings.exports');
+    Route::get('/settings/backups/tasks', [TaskBackupController::class, 'download'])
+        ->middleware('throttle:5,1')
+        ->name('settings.backups.tasks.download');
+    Route::post('/settings/backups/tasks/restore', [TaskBackupController::class, 'restore'])
+        ->middleware('throttle:5,1')
+        ->name('settings.backups.tasks.restore');
     Route::get('/profile/photo', [ProfileController::class, 'photo'])->name('profile.photo');
     Route::get('/profile', [ProfileController::class, 'edit'])->name('profile.edit');
     Route::patch('/profile', [ProfileController::class, 'update'])->middleware('throttle:60,1')->name('profile.update');
